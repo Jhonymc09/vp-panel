@@ -854,6 +854,28 @@
   </div>
 </div>
 
+<!-- Modal de Nueva Clave Generada (visible en cualquier posición de pantalla) -->
+<div id="pwdResultModal" class="modal-bg hide" style="z-index:9998" onclick="if(event.target===this)closePwdResultModal()">
+  <div class="modal" style="max-width:430px;border:1px solid rgba(56,189,248,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>Nueva Contraseña Generada</span>
+      </h3>
+      <button type="button" class="btn-sec btn-sm" onclick="closePwdResultModal()">Cerrar</button>
+    </div>
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;margin-bottom:14px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px" id="pwdResEmail">-</div>
+      <div id="pwdResValue" style="font-size:26px;font-weight:900;letter-spacing:2px;color:#38bdf8;font-family:monospace;margin:6px 0;user-select:all">--------</div>
+      <div style="font-size:11.5px;color:#94a3b8">La clave anterior dejó de ser válida inmediatamente.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-sec btn-sm" style="flex:1" onclick="copyLastGenPwdOnly()">Copiar Solo Clave</button>
+      <button type="button" class="btn-success btn-sm" style="flex:1" onclick="copyAdmWa();closePwdResultModal()">Copiar para WhatsApp</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Elegante de Confirmación VP Play+ (reemplaza confirm nativo del navegador) -->
 <div id="vpConfirmModal" class="modal-bg hide" style="z-index:9999" onclick="if(event.target===this)resolveVpConfirm(false)">
   <div class="modal" style="max-width:460px;padding:20px 22px;border:1px solid rgba(56,189,248,.35);box-shadow:0 24px 60px rgba(0,0,0,.72)">
@@ -1029,7 +1051,7 @@ async function _fetchOnNode(nodeBase, pathOrUrl, baseOpts){
   try{
     const r = await fetch(fullUrl, reqOpts);
     if(timer) clearTimeout(timer);
-    if(r.status === 502 || r.status === 503 || r.status === 504){
+    if(r.status === 405 || r.status === 502 || r.status === 503 || r.status === 504){
       return {needFailover: true, status: r.status, data: {ok:false, error:`Nodo en mantenimiento (HTTP ${r.status})`}};
     }
     const txt = await r.text();
@@ -1081,13 +1103,25 @@ function toggleEye(){
   p.type = (p.type === "password") ? "text" : "password";
 }
 async function reqForgotPwd(){
-  document.getElementById("lErr").textContent="";
-  document.getElementById("lOk").textContent="";
-  const email = (document.getElementById("lEmail").value || "").trim() || prompt("Ingresa tu correo (ej: carlos@vpmas.com) o usuario:");
-  if(!email) return;
+  const errEl = document.getElementById("lErr");
+  const okEl = document.getElementById("lOk");
+  errEl.textContent = "";
+  okEl.textContent = "";
+  const inp = document.getElementById("lEmail");
+  let email = (inp.value || "").trim();
+  if(!email){
+    try{ email = (prompt("Ingresa tu correo o nombre de usuario:") || "").trim(); }catch(_e){}
+  }
+  if(!email){
+    inp.focus();
+    errEl.textContent = "Escribe primero tu correo o usuario en la casilla superior y vuelve a pulsar aquí.";
+    return;
+  }
+  okEl.textContent = "Enviando solicitud al Administrador...";
   const {data} = await api("/panel/api/forgot_password",{method:"POST",body:JSON.stringify({email})});
-  if(!data.ok){ document.getElementById("lErr").textContent = data.error; return; }
-  document.getElementById("lOk").textContent = data.message;
+  okEl.textContent = "";
+  if(!data.ok){ errEl.textContent = data.error || "No se pudo enviar la solicitud."; return; }
+  okEl.textContent = data.message;
 }
 let lastSyncTs = 0, syncBusy = false;
 async function loadMe(silent=false){
@@ -1218,6 +1252,7 @@ function canAutoSync(){
   if(!document.getElementById("vodReplaceModal").classList.contains("hide")) return false;
   if(!document.getElementById("playlistsOrderModal").classList.contains("hide")) return false;
   if(!document.getElementById("vpConfirmModal").classList.contains("hide")) return false;
+  if(!document.getElementById("pwdResultModal").classList.contains("hide")) return false;
   if(!document.getElementById("admRowMenu").classList.contains("hide")) return false;
   if(!document.getElementById("toolsDropdown").classList.contains("hide")) return false;
   return true;
@@ -1572,7 +1607,7 @@ function renderAdminTable(){
       ? ((!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr)))
           ? `<button type="button" class="btn-sec btn-sm" onclick="admEditRate('${escHtmlVr(x.email)}','${rolU}',${pCred},${cPct})">${vpSvg('dollar')}<span>Comisión</span></button>`
           : '')
-      : `<button type="button" class="btn-primary btn-sm" onclick="admQuickAdd('${escHtmlVr(x.usuario)}','${rolU}',${pCred})">${vpSvg('plus')}<span>Créditos</span></button>`;
+      : `<button type="button" class="btn-primary btn-sm" onclick="admQuickAdd('${escHtmlVr(x.email)}','${rolU}',${pCred})">${vpSvg('plus')}<span>Créditos</span></button>`;
 
     const menuBtn = `<button type="button" class="btn-sec btn-sm" onclick="openAdmActMenu(event,'${escHtmlVr(x.email)}')" title="Más opciones de cuenta">${vpSvg('more')}<span>Opciones</span></button>`;
 
@@ -1601,7 +1636,7 @@ function openAdmActMenu(ev, email){
 
   const items = [];
   if(!isSup && !isMgr && !isSub){
-    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admQuickAdd('${escHtmlVr(x.usuario)}','${rolU}',${pCred})">${vpSvg('plus','ico accent')}<span>Recargar Créditos</span></button>`);
+    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admQuickAdd('${escHtmlVr(x.email)}','${rolU}',${pCred})">${vpSvg('plus','ico accent')}<span>Recargar Créditos</span></button>`);
   }
   if(!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr))){
     items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admEditRate('${safeEmail}','${rolU}',${pCred},${cPct})">${vpSvg('dollar','ico accent')}<span>${(isMgr||isSub)?'Ajustar % Comisión':'Ajustar Precio / Crédito'}</span></button>`);
@@ -1949,12 +1984,13 @@ async function admEditRate(email, rolU, curPrecio, curPct){
     if(!data.ok) showToast(data.error,"err"); else { showToast(data.message,"ok"); loadMe(); }
   }
 }
-async function admQuickAdd(usuario, rolFila="RESELLER", savedPrecio=0){
+async function admQuickAdd(usuarioOrEmail, rolFila="RESELLER", savedPrecio=0){
+  const dispEmail = usuarioOrEmail.includes("@") ? usuarioOrEmail : (usuarioOrEmail + "@vpmas.com");
   const c = parseInt(document.getElementById("aCreds").value || "0", 10);
   const defCreds = (rolFila === "DISTRIBUTOR") ? 100 : 10;
   let creds = c > 0 ? c : 0;
   if(!creds){
-    const asked = prompt(`¿Cuántos créditos deseas sumar a ${usuario}@vpmas.com?`, String(defCreds));
+    const asked = prompt(`¿Cuántos créditos deseas sumar a ${dispEmail}?`, String(defCreds));
     if(asked === null) return;
     creds = parseInt(asked, 10);
     if(!creds || creds <= 0){ showToast("Ingresa una cantidad válida de créditos.","warn"); return; }
@@ -1962,15 +1998,15 @@ async function admQuickAdd(usuario, rolFila="RESELLER", savedPrecio=0){
   const formP = parseInt((document.getElementById("aPrecioCredito") ? document.getElementById("aPrecioCredito").value : "0") || "0", 10);
   let precio_credito = savedPrecio > 0 ? savedPrecio : (rolFila === "DISTRIBUTOR" ? (formP > 0 ? formP : 700) : 0);
   if(window.myRole !== "DISTRIBUTOR" && rolFila === "DISTRIBUTOR" && savedPrecio <= 0){
-    const pAsk = prompt(`¿A qué precio por crédito ($) acordaste esta carga de ${creds} créditos para ${usuario}@vpmas.com?`, String(precio_credito || 700));
+    const pAsk = prompt(`¿A qué precio por crédito ($) acordaste esta carga de ${creds} créditos para ${dispEmail}?`, String(precio_credito || 700));
     if(pAsk === null) return;
     precio_credito = Math.max(0, parseInt(pAsk, 10) || 700);
   }
   const pInfo = precio_credito > 0 ? `<div style="margin-top:6px;font-size:12px;color:#38bdf8">Precio aplicado: <b>$${precio_credito}/crédito</b> (Total: <b>${fmtMoney(creds * precio_credito)}</b>)</div>` : "";
-  if(!(await askVpConfirm({svg:"credit",tone:"success",badge:"Recarga de Créditos",title:`¿Sumar +${creds} créditos?`,okText:"Confirmar recarga",bodyHtml:`Se acreditarán <b>+${creds} crédito(s)</b> a la cuenta <code>${escHtmlVr(usuario)}@vpmas.com</code>.${pInfo}`}))) return;
+  if(!(await askVpConfirm({svg:"credit",tone:"success",badge:"Recarga de Créditos",title:`¿Sumar +${creds} créditos?`,okText:"Confirmar recarga",bodyHtml:`Se acreditarán <b>+${creds} crédito(s)</b> a la cuenta <code>${escHtmlVr(dispEmail)}</code>.${pInfo}`}))) return;
   const rolSelVal = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") ? document.getElementById("aRol").value : "RESELLER";
-  const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario,creditos:creds,demo_horas:0,modo:"recarga",rol:rolSelVal,precio_credito})});
-  if(!data.ok) showToast(data.error,"err"); else { document.getElementById("aCreds").value=""; showToast(`+${creds} créditos sumados a ${usuario}.`,"ok"); loadMe(); }
+  const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario:dispEmail,creditos:creds,demo_horas:0,modo:"recarga",rol:rolSelVal,precio_credito})});
+  if(!data.ok) showToast(data.error,"err"); else { document.getElementById("aCreds").value=""; showToast(`+${creds} créditos sumados a ${dispEmail}.`,"ok"); loadMe(); }
 }
 async function admToggle(email, estado){
   const {data} = await api("/panel/api/admin/toggle",{method:"POST",body:JSON.stringify({email,estado})});
@@ -2001,14 +2037,38 @@ async function admReward(email){
   const {data} = await api("/panel/api/admin/reward",{method:"POST",body:JSON.stringify({email,creditos,nota})});
   if(!data.ok) showToast(data.error,"err"); else { showToast(`+${creditos} crédito(s) de bono acreditados a ${email}.`,"ok"); loadMe(); }
 }
+let lastGenPlainPwd = "";
+function closePwdResultModal(){
+  const m = document.getElementById("pwdResultModal");
+  if(m) m.classList.add("hide");
+}
+function copyLastGenPwdOnly(){
+  if(!lastGenPlainPwd) return;
+  navigator.clipboard.writeText(lastGenPlainPwd);
+  showToast("Clave " + lastGenPlainPwd + " copiada al portapapeles.","ok");
+}
 async function admResetPwd(email){
-  if(!(await askVpConfirm({svg:"key",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 dígitos para <b>${escHtmlVr(email)}</b>.`}))) return;
-  const {data} = await api("/panel/api/admin/reset_pwd",{method:"POST",body:JSON.stringify({email})});
-  if(!data.ok){ showToast(data.error,"err"); return; }
+  if(!(await askVpConfirm({svg:"key",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 caracteres para <b>${escHtmlVr(email)}</b>.`}))) return;
+  showToast("Generando nueva clave de acceso...","info");
+  const {status, data} = await api("/panel/api/admin/reset_pwd",{method:"POST",body:JSON.stringify({email})});
+  if(!data || !data.ok){
+    showToast((data && data.error) ? data.error : ("No se pudo generar la clave (HTTP " + status + ")."),"err");
+    return;
+  }
+  lastGenPlainPwd = String(data.password || "");
+  lastAdmWa = `*Nueva Clave Panel VP Play+*\n\n*Panel Oficial:* ${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}\n*Nueva Clave:* ${data.password}`;
   const card = document.getElementById("admNewCard");
-  lastAdmWa = `*Nueva Clave Panel VP Play+*\n\n${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}\n*Nueva Clave:* ${data.password}`;
-  document.getElementById("admNewText").innerHTML = `<b>Nueva Clave Generada</b><br><b>Correo:</b> <code>${data.email}</code><br><b>Clave:</b> <code>${data.password}</code>`;
-  card.classList.remove("hide");
+  if(card){
+    document.getElementById("admNewText").innerHTML = `<b>Nueva Clave Generada</b><br><b>Correo:</b> <code>${escHtmlVr(data.email)}</code><br><b>Clave:</b> <code>${escHtmlVr(data.password)}</code>`;
+    card.classList.remove("hide");
+  }
+  const pm = document.getElementById("pwdResultModal");
+  if(pm){
+    document.getElementById("pwdResEmail").textContent = data.email;
+    document.getElementById("pwdResValue").textContent = data.password;
+    pm.classList.remove("hide");
+  }
+  showToast("Nueva clave generada para " + data.email,"ok");
 }
 function onSearch(resetPage=true){
   const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
