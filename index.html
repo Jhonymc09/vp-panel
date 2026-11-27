@@ -1097,7 +1097,7 @@ function renderAdminTable(){
     const rateBtn = (!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr)))
       ? `<button class="btn-sec btn-sm" title="Editar precio por crédito o % comisión" onclick="admEditRate('${x.email}','${rolU}',${pCred},${cPct})">${(isMgr||isSub) ? '% Com.' : '$ Precio'}</button>`
       : '';
-    const rewardBtn = (!isSup && !isMgr && !isSub && (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER")) ? `<button class="btn-success btn-sm" onclick="admReward('${x.email}')">Premio</button>` : '';
+    const rewardBtn = (!isSup && !isMgr && !isSub && (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER")) ? `<button class="btn-sec btn-sm" style="border-color:rgba(52,211,153,.4);color:#6ee7b7" title="Bono opcional sin cobro (ej. +10 créditos por traer un revendedor)" onclick="admReward('${x.email}')">🎁 Premio</button>` : '';
     const pwdBtn = `<button class="btn-sec btn-sm" onclick="admResetPwd('${x.email}')">Clave</button>`;
     const delAdmBtn = isSup ? '' : `<button class="btn-danger btn-sm" onclick="admDelete('${x.email}')">Eliminar</button>`;
     const credsCell = (isSup || isMgr || isSub) ? '<span style="color:#94a3b8;font-size:11.5px">Sin tope</span>' : x.creditos;
@@ -1296,12 +1296,24 @@ async function admDelete(email){
   if(!data.ok) showToast(data.error,"err"); else { showToast("Revendedor eliminado.","ok"); loadMe(); }
 }
 async function admReward(email){
-  const raw = prompt("¿Cuántos créditos de PREMIO deseas otorgar a " + email + "?", "1");
+  const raw = prompt("¿Cuántos créditos de BONO / PREMIO opcional deseas otorgar a " + email + "? (Ej: 10 por traer un nuevo revendedor)", "10");
   if(raw === null) return;
   const creditos = parseInt(raw, 10);
-  if(!creditos || creditos < 1 || creditos > 50){ showToast("Ingresa una cantidad válida (1 a 50).","warn"); return; }
-  const {data} = await api("/panel/api/admin/reward",{method:"POST",body:JSON.stringify({email,creditos})});
-  if(!data.ok) showToast(data.error,"err"); else { showToast(`+${creditos} crédito(s) de premio registrado(s) para ${email}.`,"ok"); loadMe(); }
+  if(!creditos || creditos < 1 || creditos > 100){ showToast("Ingresa una cantidad válida (1 a 100).","warn"); return; }
+  const notaRaw = prompt("Motivo opcional del premio (queda registrado sin cobro $0):", "Trajo nuevo revendedor");
+  if(notaRaw === null) return;
+  const nota = (notaRaw || "Trajo nuevo revendedor").trim();
+  const ok = await askVpConfirm({
+    icon: "🎁",
+    tone: "success",
+    badge: "Bono Opcional ($0 Sin Cobro)",
+    title: `¿Otorgar +${creditos} créditos de premio?`,
+    okText: "Sí, acreditar bono",
+    bodyHtml: `Se acreditarán <b>+${creditos} crédito(s)</b> de cortesía a <code>${escHtmlVr(email)}</code>.<br><div style="margin-top:6px;font-size:12px;color:#94a3b8">• <b>Motivo:</b> ${escHtmlVr(nota)}<br>• <b>Costo en liquidación:</b> <b style="color:#4ade80">$0</b> (no suma deuda al Manager ni se activa por ventas automáticas).</div>`
+  });
+  if(!ok) return;
+  const {data} = await api("/panel/api/admin/reward",{method:"POST",body:JSON.stringify({email,creditos,nota})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast(`+${creditos} crédito(s) de bono acreditados a ${email}.`,"ok"); loadMe(); }
 }
 async function admResetPwd(email){
   if(!(await askVpConfirm({icon:"🔑",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 dígitos para <b>${escHtmlVr(email)}</b>.`}))) return;
