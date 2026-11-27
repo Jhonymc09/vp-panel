@@ -118,6 +118,40 @@
   .toast-close{margin-left:auto;background:transparent;color:var(--muted);padding:0 4px;font-size:15px;line-height:1}
   .toast-close:hover{color:#fff}
   @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .ws-nav{display:flex;align-items:center;gap:6px;background:#0b111e;border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ws-tab{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:all .15s;flex-shrink:0}
+  .ws-tab:hover{color:#f8fafc;background:rgba(30,41,59,.45)}
+  .ws-tab.active{background:#162033;color:#f8fafc;border-color:rgba(56,189,248,.35);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .ws-tab .tab-cnt{background:rgba(148,163,184,.16);color:#cbd5e1;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700}
+  .ws-tab.active .tab-cnt{background:rgba(56,189,248,.2);color:#38bdf8}
+  .sub-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+  .sub-pill{background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+  .sub-pill:hover{color:#e2e8f0;border-color:var(--border2)}
+  .sub-pill.active{background:rgba(2,132,199,.18);color:#e0f2fe;border-color:rgba(56,189,248,.45)}
+  .sub-pill b{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,.75);color:#94a3b8}
+  .sub-pill.active b{background:rgba(56,189,248,.22);color:#7dd3fc}
+  .drawer-box{background:var(--card2);border:1px solid rgba(56,189,248,.32);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .menu-wrap{position:relative;display:inline-block}
+  .drop-panel{position:absolute;right:0;top:calc(100% + 6px);min-width:235px;background:#0f172a;border:1px solid var(--border2);border-radius:11px;padding:6px;box-shadow:0 18px 42px rgba(0,0,0,.6);z-index:80;display:flex;flex-direction:column;gap:2px}
+  .drop-item{width:100%;background:transparent;color:#e2e8f0;border:0;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:flex-start;gap:9px;text-align:left}
+  .drop-item:hover{background:#1e293b;color:#fff}
+  .drop-item.danger{color:#fca5a5}
+  .drop-item.danger:hover{background:rgba(220,38,38,.18);color:#fecaca}
+  .drop-sep{height:1px;background:var(--border);margin:4px 2px}
+  .float-menu{position:fixed;min-width:215px;background:#0f172a;border:1px solid var(--border2);border-radius:11px;padding:6px;box-shadow:0 20px 48px rgba(0,0,0,.68);z-index:120;display:flex;flex-direction:column;gap:2px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .dot.ok-d{background:#34d399;box-shadow:0 0 0 2px rgba(52,211,153,.2)}
+  .dot.warn-d{background:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.2)}
+  .dot.bad-d{background:#f87171;box-shadow:0 0 0 2px rgba(248,113,113,.2)}
+  .role-tag{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .role-mgr{background:rgba(14,116,144,.28);color:#7dd3fc;border:1px solid rgba(56,189,248,.28)}
+  .role-sub{background:rgba(109,40,217,.24);color:#ddd6fe;border:1px solid rgba(167,139,250,.3)}
+  .role-dist{background:rgba(180,83,9,.25);color:#fde68a;border:1px solid rgba(251,191,36,.28)}
+  .role-res{background:rgba(30,41,59,.7);color:#cbd5e1;border:1px solid rgba(148,163,184,.22)}
+  .acct-cell{display:flex;flex-direction:column;gap:2px}
+  .acct-sub{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .country-chip{background:rgba(30,41,59,.75);border:1px solid var(--border2);padding:2px 7px;border-radius:5px;color:#cbd5e1;font-size:11px;display:inline-flex;align-items:center;gap:4px}
+  .country-chip span{color:var(--accent);font-weight:700;font-size:10px;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -136,7 +170,10 @@
       </button>
     </div>
     <button class="btn-primary" style="width:100%" onclick="doLogin()">Iniciar Sesión</button>
-    <button id="btnInstallPwaLogin" type="button" class="btn-sec hide" style="width:100%;margin-top:8px;border-color:rgba(56,189,248,.45);color:#e0f2fe" onclick="installPwa()">📲 Instalar App del Panel en mi dispositivo</button>
+    <button id="btnInstallPwaLogin" type="button" class="btn-sec hide" style="width:100%;margin-top:8px;border-color:rgba(56,189,248,.45);color:#e0f2fe" onclick="installPwa()">
+      <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      Instalar App del Panel
+    </button>
     <div style="text-align:center;margin-top:10px">
       <button type="button" class="btn-link" onclick="reqForgotPwd()">¿Olvidaste tu clave? Solicitar nueva clave</button>
     </div>
@@ -146,52 +183,71 @@
 
   <div id="dashBox" class="hide">
     <div class="topbar">
-      <div>
-        <h2 style="margin:0;font-size:20px">Panel <span class="accent" id="dName"></span></h2>
-        <small id="dEmail" style="color:var(--muted);font-size:12.5px"></small>
+      <div style="display:flex;align-items:center;gap:11px;min-width:0">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.32);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg class="ico-lg accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="margin:0;font-size:18px;line-height:1.2"><span id="dName"></span></h2>
+            <span id="dRolePill" class="role-tag role-res">Revendedor</span>
+            <span id="adminNodePill" class="badge hide" style="font-size:11px;white-space:nowrap"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px">
+            <small id="dEmail" style="color:var(--muted);font-size:12px"></small>
+            <span id="syncPill" style="font-size:11px;color:#64748b;white-space:nowrap"></span>
+          </div>
+        </div>
       </div>
       <div class="topbar-actions">
-        <span id="adminNodePill" class="badge hide" style="font-size:11px;white-space:nowrap"></span>
-        <span id="syncPill" style="font-size:11.5px;color:var(--muted);white-space:nowrap"></span>
-        <button class="btn-sec btn-sm" onclick="loadMe(false)" title="Actualizar datos ahora">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          Actualizar
-        </button>
-        <button class="btn-ghost btn-sm" onclick="openDownloadsModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <div id="toolsMenuWrap" class="menu-wrap hide">
+          <button type="button" class="btn-sec btn-sm" onclick="toggleToolsMenu(event)">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Herramientas
+            <svg class="ico" style="width:13px;height:13px;opacity:.75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="toolsDropdown" class="drop-panel hide">
+            <button id="btnFinances" type="button" class="drop-item hide" onclick="closeAllMenus();openFinModal()">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+              <span>Finanzas y Liquidaciones</span>
+            </button>
+            <button id="btnPlaylistsOrder" type="button" class="drop-item hide" onclick="closeAllMenus();openPlaylistsOrderModal()">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>Orden de Listas IPTV</span>
+            </button>
+            <button id="btnVodReplace" type="button" class="drop-item hide" onclick="closeAllMenus();openVodReplaceModal()">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              <span>Catálogo Películas / VOD</span>
+            </button>
+            <button id="btnTestList" type="button" class="drop-item hide" onclick="closeAllMenus();openTestListModal()">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Probador de Señal M3U</span>
+            </button>
+          </div>
+        </div>
+        <button class="btn-sec btn-sm" onclick="openDownloadsModal()">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Descargas
         </button>
-        <button id="btnTestList" class="btn-ghost btn-sm hide" onclick="openTestListModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Probar Lista
-        </button>
-        <button id="btnPlaylistsOrder" class="btn-ghost btn-sm hide" onclick="openPlaylistsOrderModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          Orden de Listas
-        </button>
-        <button id="btnVodReplace" class="btn-ghost btn-sm hide" onclick="openVodReplaceModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
-          Películas / VOD
-        </button>
-        <button id="btnFinances" class="btn-ghost btn-sm hide" onclick="openFinModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
-          Finanzas
+        <button class="btn-sec btn-sm" onclick="openPriceModal()">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Precios
         </button>
         <button id="btnInstallPwa" class="btn-primary btn-sm hide" onclick="installPwa()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           Instalar App
         </button>
-        <button class="btn-ghost btn-sm" onclick="openPriceModal()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          Catálogo de Precios
+        <button class="btn-sec btn-sm" onclick="loadMe(false)" title="Sincronizar datos ahora">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
-        <button class="btn-sec btn-sm" onclick="doLogout()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <button class="btn-sec btn-sm" onclick="doLogout()" title="Cerrar sesión">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Salir
         </button>
       </div>
     </div>
 
-    <div id="apkUpdateAlert" class="hide" style="background:rgba(12,74,110,.65);border:1px solid rgba(56,189,248,.45);color:#e0f2fe;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div id="apkUpdateAlert" class="hide" style="background:rgba(12,74,110,.55);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:220px">
         <div><b>Nueva versión disponible:</b> <span id="apkUpdLabel">VP Play+</span>. Comparte el código Downloader y enlace con tus clientes.</div>
         <div id="apkUpdNotes" class="hide" style="margin-top:4px;font-size:12px;color:#bae6fd"></div>
@@ -204,97 +260,116 @@
 
     <div id="lowAlert" class="alert-low hide">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <span><b>Saldo bajo:</b> Puedes solicitar una recarga abajo adjuntando tu comprobante para validación inmediata.</span>
+      <span><b>Saldo bajo:</b> Puedes solicitar una recarga en la pestaña Soporte y Recargas adjuntando tu comprobante.</span>
     </div>
 
     <div class="grid">
-      <div class="stat"><div class="num" id="dCreds">0</div><div class="lbl">Créditos (1 = 1 Mes)</div></div>
-      <div class="stat"><div class="num" id="dSold">0</div><div class="lbl">Créditos Vendidos</div></div>
-      <div class="stat"><div class="num">Ilimitado</div><div class="lbl">Demos Hoy: <span id="dDemosHoy">0</span></div></div>
+      <div class="stat"><div class="num" id="dCreds">0</div><div class="lbl" id="dCredsLbl">Créditos Disponibles</div></div>
+      <div class="stat"><div class="num" id="dSold">0</div><div class="lbl" id="dSoldLbl">Créditos Activados</div></div>
+      <div class="stat"><div class="num" id="dDemosHoy">0</div><div class="lbl">Demos Generados Hoy</div></div>
       <div class="stat"><div class="num" id="dDl">-</div><div class="lbl">Código Downloader</div></div>
     </div>
 
-    <!-- Tarjeta Informativa de Liquidación Mensual (Visible para Manager 40/60 y Socio 30/70) -->
-    <div id="settlementBox" class="card hide" style="border-color:rgba(56,189,248,.42);background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(15,23,42,.82))">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 class="ttl" style="margin:0">
-            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            <span id="settleTitle">Mi Liquidación Mensual Informativa</span>
-          </h3>
-          <span id="settleStatusBadge" class="badge warn-b">⏳ Pendiente de enviar</span>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <select id="mySettleMonth" style="width:auto;margin:0;padding:5px 10px;height:32px;font-size:12px" onchange="changeMySettlementMonth(this.value)"></select>
-          <button class="btn-success btn-sm" onclick="copyMySettlementSummary()">📋 Copiar Resumen del Mes</button>
-        </div>
-      </div>
-      <div class="grid" style="margin-bottom:8px">
-        <div class="stat"><div class="num" id="stCreds" style="font-size:20px">0</div><div class="lbl">Créditos Activados (Mes)</div></div>
-        <div class="stat"><div class="num" id="stBruto" style="font-size:20px">$0</div><div class="lbl">Total Recaudado (100%)</div></div>
-        <div class="stat"><div class="num" id="stMia" style="font-size:20px;color:#4ade80">$0</div><div class="lbl" id="stMiaLbl">Tu Ganancia (30%)</div></div>
-        <div class="stat" style="border-color:rgba(56,189,248,.5)"><div class="num" id="stAdmin" style="font-size:20px;color:#38bdf8">$0</div><div class="lbl" id="stAdminLbl">A Enviar al Admin (70%)</div></div>
-      </div>
-      <div style="font-size:11.5px;color:var(--muted)">💡 <i>Cálculo informativo automático según los créditos que activaste este mes y el precio pactado de cada operación.</i></div>
-      <div id="supSubmgrBox" class="hide" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
-        <div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px">👁️ Supervisión Mensual de Socios a tu Cargo</div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Socio</th><th>Reparto</th><th>Créd. Mes</th><th>Recaudado</th><th>Ganancia Socio</th><th>A Enviar al Admin</th><th>Estado</th></tr></thead>
-            <tbody id="supSubmgrBody"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- Barra de Navegación por Secciones (evita saturar toda la información en una sola vista) -->
+    <div id="wsNavBar" class="ws-nav">
+      <button id="wsBtnNetwork" type="button" class="ws-tab hide" onclick="switchWsTab('network')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Red Comercial</span>
+        <span id="wsCntNetwork" class="tab-cnt">0</span>
+      </button>
+      <button id="wsBtnCodes" type="button" class="ws-tab" onclick="switchWsTab('codes')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Códigos y Clientes</span>
+        <span id="wsCntCodes" class="tab-cnt">0</span>
+      </button>
+      <button id="wsBtnSettle" type="button" class="ws-tab hide" onclick="switchWsTab('settlement')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Liquidación Mensual</span>
+        <span id="wsDotSettle" class="dot warn-d"></span>
+      </button>
+      <button id="wsBtnSupport" type="button" class="ws-tab" onclick="switchWsTab('support')">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Recargas y Soporte</span>
+      </button>
     </div>
 
-    <div id="adminBox" class="card hide" style="border-color:rgba(217,119,6,.45)">
+    <!-- SECCIÓN 1: RED COMERCIAL ORGANIZADA POR PERFILES -->
+    <div id="adminBox" class="card hide">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <h3 id="admTitle" class="ttl" style="margin:0">
-          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Gestión de Revendedores</span>
-        </h3>
-        <input id="admSearch" style="max-width:280px;margin:0" placeholder="Buscar revendedor o correo..." oninput="onAdmSearch()">
+        <div>
+          <h3 id="admTitle" class="ttl" style="margin:0">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Directorio de Red Comercial</span>
+          </h3>
+          <div id="distNote" class="hide" style="font-size:12px;color:var(--muted);margin-top:3px">Transfiere créditos de tu saldo disponible a tu red de revendedores.</div>
+          <div id="mgrNote" class="hide" style="font-size:12px;color:var(--muted);margin-top:3px">Gestiona tus Revendedores, Distribuidores con tarifa pactada y Socios supervisados.</div>
+          <div id="submgrNote" class="hide" style="font-size:12px;color:var(--muted);margin-top:3px">Crea y recarga Revendedores en modalidad comercial (para Distribuidores coordina con tu Manager).</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select id="admParentFilter" class="hide" style="width:auto;min-width:175px;margin:0;padding:7px 10px;font-size:12px" onchange="onAdmSearch(true)"></select>
+          <input id="admSearch" style="width:230px;max-width:100%;margin:0;padding:7px 11px;font-size:12.5px" placeholder="Buscar cuenta o nombre..." oninput="onAdmSearch()">
+          <button id="btnToggleCreateDrawer" type="button" class="btn-primary btn-sm" onclick="toggleAdmCreateDrawer()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nueva Cuenta</span>
+          </button>
+        </div>
       </div>
-      <div id="distNote" class="hide" style="font-size:12.5px;color:#fbbf24;margin-bottom:10px">Modo Distribuidor: puedes crear cuentas de revendedores para tu red y transferirles créditos descontándolos de tu propio saldo disponible.</div>
-      <div id="mgrNote" class="hide" style="font-size:12.5px;color:#38bdf8;margin-bottom:10px">Modo Manager: puedes crear y administrar Revendedores, Distribuidores (con precio por crédito pactado) y Socios 30/70 bajo tu supervisión.</div>
-      <div id="submgrNote" class="hide" style="font-size:12.5px;color:#a78bfa;margin-bottom:10px">Modo Socio Comercial: puedes crear y recargar Revendedores sin comprar créditos por adelantado. Si un cliente desea perfil Distribuidor, coordínalo con tu Manager directo.</div>
-      <div class="form-grid">
-        <input id="aUser" placeholder="Usuario (ej: carlos)">
-        <input id="aName" placeholder="Nombre completo">
-        <input id="aCreds" type="number" min="0" placeholder="Créditos (meses)">
-        <select id="aRol" class="hide" onchange="onAdmRolChange()">
-          <option value="RESELLER">Revendedor (solo vende)</option>
-          <option id="optRolDist" value="DISTRIBUTOR">Distribuidor (crea revendedores — mín. 100 créd.)</option>
-          <option id="optRolSubMgr" value="SUBMANAGER">Socio Comercial (30% ganancia / 70% Admin — solo revendedores)</option>
-          <option id="optRolMgr" value="MANAGER">Manager (40% ganancia / 60% Admin — red completa)</option>
-        </select>
-        <input id="aPrecioCredito" type="number" min="0" class="hide" placeholder="Precio pactado por crédito $ (ej: 700, 650, 800)">
-        <input id="aComisionPct" type="number" min="5" max="85" class="hide" placeholder="% Ganancia Socio/Manager (ej: 30 o 40)">
+
+      <!-- Sub-pestañas por Rol para no mezclar Managers, Socios, Distribuidores y Revendedores -->
+      <div id="admRoleTabs" class="sub-tabs hide"></div>
+
+      <!-- Formulario Colapsable de Creación de Cuenta -->
+      <div id="admCreateDrawer" class="drawer-box hide">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:12.5px;font-weight:700;color:#e0f2fe;display:inline-flex;align-items:center;gap:6px">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            Registrar Nueva Cuenta en la Red
+          </span>
+          <button type="button" class="btn-sec btn-sm" style="padding:4px 9px;font-size:11.5px" onclick="toggleAdmCreateDrawer(false)">Cerrar</button>
+        </div>
+        <div class="form-grid">
+          <select id="aRol" class="hide" onchange="onAdmRolChange()">
+            <option value="RESELLER">Perfil: Revendedor</option>
+            <option id="optRolDist" value="DISTRIBUTOR">Perfil: Distribuidor (mín. 100 créd.)</option>
+            <option id="optRolSubMgr" value="SUBMANAGER">Perfil: Socio Comercial (30/70)</option>
+            <option id="optRolMgr" value="MANAGER">Perfil: Manager (40/60)</option>
+          </select>
+          <input id="aUser" placeholder="Usuario (ej: carlos)">
+          <input id="aName" placeholder="Nombre completo">
+          <input id="aCreds" type="number" min="0" placeholder="Créditos iniciales (meses)">
+          <input id="aPrecioCredito" type="number" min="0" class="hide" placeholder="Precio por crédito $ (ej: 700)">
+          <input id="aComisionPct" type="number" min="5" max="85" class="hide" placeholder="% Comisión Gestor (ej: 30 o 40)">
+        </div>
+        <div class="plans" style="margin-top:8px">
+          <button id="admCreateBtn" class="btn-primary btn-sm" onclick="admCreate(0)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Crear Cuenta Activa
+          </button>
+          <button id="admDemo24Btn" class="btn-sec btn-sm" onclick="admCreate(24)">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Demo Panel 24h
+          </button>
+          <button id="admDemo48Btn" class="btn-sec btn-sm" onclick="admCreate(48)">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Demo Panel 48h
+          </button>
+        </div>
       </div>
-      <div class="plans" style="margin-bottom:12px">
-        <button id="admCreateBtn" class="btn-primary btn-sm" onclick="admCreate(0)">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          Crear Cuenta
-        </button>
-        <button id="admDemo24Btn" class="btn-warn btn-sm" onclick="admCreate(24)">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Demo Panel 24h
-        </button>
-        <button id="admDemo48Btn" class="btn-warn btn-sm" onclick="admCreate(48)">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Demo Panel 48h
-        </button>
-      </div>
-      <div id="admNewCard" class="res-card hide" style="margin-bottom:12px">
-        <div id="admNewText"></div>
+
+      <div id="admNewCard" class="res-card hide" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div id="admNewText" style="font-size:13px;line-height:1.55"></div>
+          <button type="button" class="btn-sec btn-sm" style="padding:3px 8px;font-size:11px" onclick="document.getElementById('admNewCard').classList.add('hide')">Ocultar</button>
+        </div>
         <button id="admCopyWaBtn" class="btn-success btn-sm" style="margin-top:10px" onclick="copyAdmWa()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          Copiar Datos para WhatsApp
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar Credenciales para WhatsApp
         </button>
       </div>
+
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Correo</th><th>Nombre</th><th>Créditos</th><th>Vendidos</th><th>Demos Hoy</th><th>Creado</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Cuenta</th><th>Perfil y Tarifa</th><th>Saldo</th><th>Actividad</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
           <tbody id="admBody"></tbody>
         </table>
       </div>
@@ -307,106 +382,155 @@
       </div>
     </div>
 
-    <div class="card">
-      <h3 class="ttl">
-        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-        <span>Generar Nuevo Código</span>
-      </h3>
-      <div class="form-grid">
-        <input id="cName" placeholder="Nombre o referencia del cliente (ej: Juan Sala)">
-        <select id="cPantallas">
-          <option value="2">2 Pantallas — Estándar (1 crédito / mes)</option>
-          <option value="4">4 Pantallas — Familiar (2 créditos / mes)</option>
-        </select>
-      </div>
-      <div class="plans">
-        <button class="btn-primary" onclick="genCode(1,false)">1 Mes</button>
-        <button class="btn-primary" onclick="genCode(3,false)">3 Meses</button>
-        <button class="btn-primary" onclick="genCode(6,false)">6 Meses</button>
-        <button class="btn-primary" onclick="genCode(9,false)">9 Meses</button>
-        <button class="btn-primary" onclick="genCode(12,false)">12 Meses</button>
-      </div>
-      <div class="demo-bar">
-        <span style="font-size:12.5px;color:var(--muted);font-weight:600">Prueba gratis (1 pantalla):</span>
-        <select id="demoMins">
-          <option value="10">10 minutos</option>
-          <option value="15">15 minutos</option>
-          <option value="20">20 minutos</option>
-          <option value="30">30 minutos</option>
-          <option value="45">45 minutos</option>
-          <option value="60">60 minutos (1 hora)</option>
-        </select>
-        <button class="btn-warn btn-sm" onclick="genCode(0,true)">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Generar Demo
-        </button>
-      </div>
-      <div class="custom-row">
-        <input id="customMonths" type="number" min="1" max="60" placeholder="Otro # meses (ej: 15)">
-        <button class="btn-success" onclick="genCustom()">Crear Plan Personalizado</button>
-      </div>
-
-      <div id="genCard" class="res-card hide">
-        <div style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:.04em">Código Generado con Éxito</div>
-        <div class="res-code" id="resCode">000000</div>
-        <div class="res-meta" id="resMeta"></div>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-primary btn-sm" onclick="copyCodeOnly()">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            Copiar Solo Código
+    <!-- SECCIÓN 2: LIQUIDACIÓN MENSUAL (EXCLUSIVO MANAGER Y SOCIO COMERCIAL) -->
+    <div id="settlementBox" class="card hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 class="ttl" style="margin:0">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span id="settleTitle">Resumen de Liquidación Mensual</span>
+          </h3>
+          <span id="settleStatusBadge" class="badge warn-b">Pendiente de liquidar</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="mySettleMonth" style="width:auto;margin:0;padding:6px 10px;height:34px;font-size:12.5px" onchange="changeMySettlementMonth(this.value)"></select>
+          <button class="btn-primary btn-sm" onclick="copyMySettlementSummary()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Resumen
           </button>
-          <button class="btn-success btn-sm" onclick="copyWa()">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Copiar Mensaje WhatsApp
-          </button>
+        </div>
+      </div>
+      <div class="grid" style="margin-bottom:10px">
+        <div class="stat"><div class="num" id="stCreds" style="font-size:20px">0</div><div class="lbl">Créditos Pagos del Mes</div></div>
+        <div class="stat"><div class="num" id="stBruto" style="font-size:20px">$0</div><div class="lbl">Total Recaudado (100%)</div></div>
+        <div class="stat"><div class="num" id="stMia" style="font-size:20px;color:#34d399">$0</div><div class="lbl" id="stMiaLbl">Tu Ganancia (30%)</div></div>
+        <div class="stat" style="border-color:rgba(56,189,248,.45)"><div class="num" id="stAdmin" style="font-size:20px;color:#38bdf8">$0</div><div class="lbl" id="stAdminLbl">A Enviar a Administración (70%)</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Cálculo informativo automático según las cargas de créditos del período (los bonos de referido sin cobro no suman deuda).</span>
+      </div>
+      <div id="supSubmgrBox" class="hide" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div style="font-size:12.5px;font-weight:700;color:#e2e8f0;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>Socios Comerciales bajo tu Supervisión</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Socio</th><th>Esquema</th><th>Créd. Mes</th><th>Recaudado</th><th>Ganancia Socio</th><th>A Enviar al Admin</th><th>Estado</th></tr></thead>
+            <tbody id="supSubmgrBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <h3 class="ttl" style="margin:0">
-          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <span>Mis Clientes y Códigos</span>
+    <!-- SECCIÓN 3: CÓDIGOS DIRECTOS Y CLIENTES -->
+    <div id="codesTabWrap">
+      <div class="card">
+        <h3 class="ttl">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Generar Nuevo Código de Cliente</span>
         </h3>
-        <input id="searchBox" style="max-width:300px;margin:0" placeholder="Buscar por código o cliente..." oninput="onSearch()">
+        <div class="form-grid">
+          <input id="cName" placeholder="Nombre o referencia del cliente (ej: Juan Sala)">
+          <select id="cPantallas">
+            <option value="2">2 Pantallas — Estándar (1 crédito / mes)</option>
+            <option value="4">4 Pantallas — Familiar (2 créditos / mes)</option>
+          </select>
+        </div>
+        <div class="plans">
+          <button class="btn-primary" onclick="genCode(1,false)">1 Mes</button>
+          <button class="btn-primary" onclick="genCode(3,false)">3 Meses</button>
+          <button class="btn-primary" onclick="genCode(6,false)">6 Meses</button>
+          <button class="btn-primary" onclick="genCode(9,false)">9 Meses</button>
+          <button class="btn-primary" onclick="genCode(12,false)">12 Meses</button>
+        </div>
+        <div class="demo-bar">
+          <span style="font-size:12.5px;color:var(--muted);font-weight:600">Prueba de cortesía (1 pantalla):</span>
+          <select id="demoMins">
+            <option value="10">10 minutos</option>
+            <option value="15">15 minutos</option>
+            <option value="20">20 minutos</option>
+            <option value="30">30 minutos</option>
+            <option value="45">45 minutos</option>
+            <option value="60">60 minutos (1 hora)</option>
+          </select>
+          <button class="btn-sec btn-sm" style="border-color:rgba(245,158,11,.45);color:#fde68a" onclick="genCode(0,true)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Generar Prueba
+          </button>
+        </div>
+        <div class="custom-row">
+          <input id="customMonths" type="number" min="1" max="60" placeholder="Otra duración en meses (ej: 15)">
+          <button class="btn-success" onclick="genCustom()">Crear Plan Personalizado</button>
+        </div>
+
+        <div id="genCard" class="res-card hide">
+          <div style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:.04em">Código Activado con Éxito</div>
+          <div class="res-code" id="resCode">000000</div>
+          <div class="res-meta" id="resMeta"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-primary btn-sm" onclick="copyCodeOnly()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar Solo Código
+            </button>
+            <button class="btn-success btn-sm" onclick="copyWa()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Copiar Mensaje WhatsApp
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Código</th><th>Cliente</th><th>Plan</th><th>Estado</th><th>Vence</th><th>Pantallas</th><th>Acciones</th></tr></thead>
-          <tbody id="codesBody"></tbody>
-        </table>
-      </div>
-      <div class="pager">
-        <span id="pagerInfo">Mostrando 0 de 0</span>
-        <div style="display:flex;gap:8px">
-          <button class="btn-sec btn-sm" id="prevBtn" onclick="changePage(-1)">Anterior</button>
-          <button class="btn-sec btn-sm" id="nextBtn" onclick="changePage(1)">Siguiente</button>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <h3 class="ttl" style="margin:0">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Mis Clientes y Códigos Activos</span>
+          </h3>
+          <input id="searchBox" style="max-width:300px;margin:0" placeholder="Buscar por código o cliente..." oninput="onSearch()">
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Cliente</th><th>Plan</th><th>Estado</th><th>Vence</th><th>Pantallas</th><th>Acciones</th></tr></thead>
+            <tbody id="codesBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="pagerInfo">Mostrando 0 de 0</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn-sec btn-sm" id="prevBtn" onclick="changePage(-1)">Anterior</button>
+            <button class="btn-sec btn-sm" id="nextBtn" onclick="changePage(1)">Siguiente</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="card">
+    <!-- SECCIÓN 4: RECARGAS Y SOPORTE -->
+    <div id="supportTabWrap" class="card hide">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
         <h3 class="ttl" style="margin:0">
-          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <span>Recargas y Soporte</span>
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Solicitud de Recargas y Soporte Técnico</span>
         </h3>
         <button class="btn-ghost btn-sm" onclick="openPriceModal()">Ver Catálogo de Precios</button>
       </div>
       <select id="supTipo" onchange="onSupTipoChange()">
-        <option value="recarga">Solicitar Recarga de Créditos (con comprobante)</option>
-        <option value="soporte">Soporte Técnico / Reportar Falla</option>
+        <option value="recarga">Solicitar Recarga de Créditos (adjuntar comprobante)</option>
+        <option value="soporte">Soporte Técnico / Reportar Novedad</option>
       </select>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
         <input id="supCreds" type="number" min="1" placeholder="Cantidad de créditos (ej: 10)">
         <input id="supFile" type="file" accept="image/*" style="padding:8px">
       </div>
-      <textarea id="supTxt" rows="2" placeholder="Nota opcional (ej: Transferencia Binance USDT por 10 créditos)..."></textarea>
-      <button class="btn-primary" onclick="sendSupport()">Enviar al Super Admin</button>
+      <textarea id="supTxt" rows="2" placeholder="Nota opcional (ej: Transferencia por 10 créditos)..."></textarea>
+      <button class="btn-primary" onclick="sendSupport()">Enviar Solicitud</button>
       <span id="supMsg" style="margin-left:10px;font-size:13px;color:#34d399"></span>
     </div>
   </div>
+
+  <!-- Menú Contextual Flotante para Acciones de Cuentas (Limpio y sin recargar la fila) -->
+  <div id="admRowMenu" class="float-menu hide"></div>
 </div>
 
 <!-- Modal Renovar (+Meses) -->
@@ -608,8 +732,14 @@
     <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">La App abre rápido con la <b>Lista #1</b> y enseguida suma en segundo plano el catálogo de la <b>#2</b> (y siguientes). Si pasas por ejemplo la <b>#8 al puesto #2</b>, cargará junto con la #1 automáticamente al abrir la App <b>sin tocar ni reinstalar el APK</b>. Al lado de cada lista verás una sugerencia en vivo: <i>si te gusta, aplícala con un clic</i>.</p>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button id="poRefreshBtn" class="btn-sec btn-sm" onclick="loadPlaylistsOrder()">🔄 Analizar Listas en Vivo</button>
-        <button id="poApplyAllBtn" class="btn-success btn-sm hide" onclick="applyAllSuggestedOrder()">✨ Aplicar Orden Sugerido Completo</button>
+        <button id="poRefreshBtn" class="btn-sec btn-sm" onclick="loadPlaylistsOrder()">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Analizar Listas en Vivo
+        </button>
+        <button id="poApplyAllBtn" class="btn-success btn-sm hide" onclick="applyAllSuggestedOrder()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Aplicar Orden Sugerido
+        </button>
       </div>
       <span id="poStatus" style="font-size:12px;color:var(--muted)"></span>
     </div>
@@ -621,7 +751,7 @@
 <div id="vpConfirmModal" class="modal-bg hide" style="z-index:9999" onclick="if(event.target===this)resolveVpConfirm(false)">
   <div class="modal" style="max-width:460px;padding:20px 22px;border:1px solid rgba(56,189,248,.35);box-shadow:0 24px 60px rgba(0,0,0,.72)">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      <div id="vpConfIcon" style="width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">🔀</div>
+      <div id="vpConfIcon" style="width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;color:#38bdf8;flex-shrink:0"></div>
       <div style="min-width:0;flex:1">
         <div id="vpConfBadge" style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#38bdf8">VP Play+ · Confirmación</div>
         <h3 id="vpConfTitle" style="margin:2px 0 0;font-size:15.5px;font-weight:800;color:#f8fafc;line-height:1.25">Confirmar acción</h3>
@@ -716,6 +846,37 @@ let vpPrimaryDown = (function(){
   try{ return sessionStorage.getItem("vp_primary_down") === "1"; }catch(_e){ return false; }
 })();
 function getActiveApiBase(){ return vpActiveNode; }
+const VP_SVG_PATHS = {
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  credit: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+  dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>',
+  key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  tv: '<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>',
+  film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>',
+  play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  more: '<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>',
+  up: '<polyline points="18 15 12 9 6 15"/>',
+  down: '<polyline points="6 9 12 15 18 9"/>',
+  phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+};
+function vpSvg(name, cls="ico"){
+  const p = VP_SVG_PATHS[name] || VP_SVG_PATHS.info;
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
 function updateFailoverBanner(){
   const p = document.getElementById("adminNodePill");
   if(!p) return;
@@ -725,9 +886,9 @@ function updateFailoverBanner(){
   }
   const onBackup = (vpActiveNode === VP_API_NODES[1]) || vpPrimaryDown;
   p.className = "badge " + (onBackup ? "info-b" : "ok");
-  p.textContent = onBackup ? "🛡️ Nodo: Respaldo" : "🟢 Nodo: Principal";
+  p.innerHTML = `<span class="dot ${onBackup ? 'ok-d' : 'ok-d'}"></span><span>${onBackup ? 'Nodo Respaldo' : 'Nodo Principal'}</span>`;
   p.title = onBackup
-    ? "Conectado a vplay-backup.onrender.com (Nodo principal en mantenimiento — Turso DB 100% sincronizada)"
+    ? "Conectado a vplay-backup.onrender.com (Principal en mantenimiento — Turso DB 100% sincronizada)"
     : "Conectado a vplay-06b3.onrender.com (Nodo principal activo)";
 }
 updateFailoverBanner();
@@ -847,33 +1008,59 @@ async function loadMe(silent=false){
     checkApkUpdateBanner();
     document.getElementById("dName").textContent = r.nombre;
     document.getElementById("dEmail").textContent = r.email;
-    document.getElementById("dCreds").textContent = r.creditos;
+    const rolePill = document.getElementById("dRolePill");
+    if(rolePill){
+      const rMap = {
+        SUPERADMIN: ["Super Admin", "role-tag role-mgr"],
+        MANAGER: ["Manager", "role-tag role-mgr"],
+        SUBMANAGER: ["Socio Comercial", "role-tag role-sub"],
+        DISTRIBUTOR: ["Distribuidor", "role-tag role-dist"],
+        RESELLER: ["Revendedor", "role-tag role-res"]
+      };
+      const [rLbl, rCls] = rMap[r.rol] || rMap.RESELLER;
+      rolePill.textContent = rLbl;
+      rolePill.className = rCls;
+    }
+    allAdmins = data.admin_revendedores || [];
+    allCodes = data.codigos || [];
+    const nonSelfAdmins = allAdmins.filter(x => String(x.rol||"").toUpperCase() !== "SUPERADMIN");
+    const isUnlimitedRole = (r.rol === "SUPERADMIN" || r.rol === "MANAGER" || r.rol === "SUBMANAGER");
+    document.getElementById("dCreds").textContent = isUnlimitedRole ? nonSelfAdmins.length : r.creditos;
+    document.getElementById("dCredsLbl").textContent = isUnlimitedRole ? "Cuentas en mi Red" : "Créditos Disponibles";
     document.getElementById("dSold").textContent = r.total_vendidos;
+    document.getElementById("dSoldLbl").textContent = isUnlimitedRole ? "Códigos Directos Míos" : "Créditos Vendidos";
     document.getElementById("dDemosHoy").textContent = r.demos_hoy;
     document.getElementById("dDl").textContent = myDownloader;
-    document.getElementById("lowAlert").classList.toggle("hide", r.rol === "SUPERADMIN" || r.rol === "MANAGER" || r.rol === "SUBMANAGER" || r.creditos > 3);
+    document.getElementById("lowAlert").classList.toggle("hide", isUnlimitedRole || r.creditos > 3);
+
+    const hasTools = (r.rol === "SUPERADMIN" || r.rol === "MANAGER");
+    document.getElementById("toolsMenuWrap").classList.toggle("hide", !hasTools);
     document.getElementById("btnFinances").classList.toggle("hide", r.rol !== "SUPERADMIN");
     document.getElementById("btnPlaylistsOrder").classList.toggle("hide", r.rol !== "SUPERADMIN");
-    document.getElementById("btnTestList").classList.toggle("hide", r.rol !== "SUPERADMIN" && r.rol !== "MANAGER");
-    document.getElementById("btnVodReplace").classList.toggle("hide", r.rol !== "SUPERADMIN" && r.rol !== "MANAGER");
+    document.getElementById("btnTestList").classList.toggle("hide", !hasTools);
+    document.getElementById("btnVodReplace").classList.toggle("hide", !hasTools);
 
-    const stBox = document.getElementById("settlementBox");
-    if((r.rol === "MANAGER" || r.rol === "SUBMANAGER") && data.liquidacion_mensual){
-      stBox.classList.remove("hide");
+    const hasNetwork = (r.rol === "SUPERADMIN" || r.rol === "DISTRIBUTOR" || r.rol === "MANAGER" || r.rol === "SUBMANAGER");
+    const hasSettle = ((r.rol === "MANAGER" || r.rol === "SUBMANAGER") && !!data.liquidacion_mensual);
+    const hasSupport = (r.rol !== "SUPERADMIN");
+
+    document.getElementById("wsBtnNetwork").classList.toggle("hide", !hasNetwork);
+    document.getElementById("wsBtnSettle").classList.toggle("hide", !hasSettle);
+    document.getElementById("wsBtnSupport").classList.toggle("hide", !hasSupport);
+    document.getElementById("wsCntNetwork").textContent = String(nonSelfAdmins.length);
+    document.getElementById("wsCntCodes").textContent = String(allCodes.length);
+
+    if(hasSettle){
       renderMySettlement(data.liquidacion_mensual);
-    } else {
-      stBox.classList.add("hide");
     }
 
-    const admBox = document.getElementById("adminBox");
-    if(r.rol === "SUPERADMIN" || r.rol === "DISTRIBUTOR" || r.rol === "MANAGER" || r.rol === "SUBMANAGER"){
-      admBox.classList.remove("hide");
+    if(hasNetwork){
       const isSup = r.rol === "SUPERADMIN";
       const isMgr = r.rol === "MANAGER";
       const isSub = r.rol === "SUBMANAGER";
       document.getElementById("admTitle").querySelector("span").textContent = isSup
-        ? "Super Admin — Gestión de Revendedores, Distribuidores, Socios y Managers"
-        : (isMgr ? "Manager — Mis Revendedores, Distribuidores y Socios Supervisados" : (isSub ? "Socio Comercial — Mi Red de Revendedores" : "Distribuidor — Mi Red de Revendedores"));
+        ? "Directorio General de Red"
+        : (isMgr ? "Mi Red Comercial" : (isSub ? "Mis Revendedores" : "Mi Red de Revendedores"));
       const rolSel = document.getElementById("aRol");
       const optMgr = document.getElementById("optRolMgr");
       const optDist = document.getElementById("optRolDist");
@@ -896,18 +1083,16 @@ async function loadMe(silent=false){
       document.getElementById("distNote").classList.toggle("hide", r.rol !== "DISTRIBUTOR");
       document.getElementById("mgrNote").classList.toggle("hide", !isMgr);
       document.getElementById("submgrNote").classList.toggle("hide", !isSub);
-      document.getElementById("admCreateBtn").classList.toggle("hide", false);
       onAdmRolChange();
-      allAdmins = data.admin_revendedores || [];
+      populateAdmParentFilter();
       onAdmSearch(false);
-    } else {
-      admBox.classList.add("hide");
     }
-    allCodes = data.codigos || [];
+
     onSearch(false);
+    ensureValidWsTab(hasNetwork, hasSettle, hasSupport);
     lastSyncTs = Date.now();
     const sp = document.getElementById("syncPill");
-    if(sp) sp.textContent = "Auto 60s · " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+    if(sp) sp.textContent = "Sincronizado " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
   }catch(_e){
   }finally{
     syncBusy = false;
@@ -925,29 +1110,182 @@ function canAutoSync(){
   if(!document.getElementById("vodReplaceModal").classList.contains("hide")) return false;
   if(!document.getElementById("playlistsOrderModal").classList.contains("hide")) return false;
   if(!document.getElementById("vpConfirmModal").classList.contains("hide")) return false;
+  if(!document.getElementById("admRowMenu").classList.contains("hide")) return false;
+  if(!document.getElementById("toolsDropdown").classList.contains("hide")) return false;
   return true;
 }
 setInterval(()=>{ if(canAutoSync()) loadMe(true); }, 60000);
 document.addEventListener("visibilitychange", ()=>{ if(canAutoSync() && (Date.now() - lastSyncTs > 10000)) loadMe(true); });
+
+let currentWsTab = "";
+let admRoleFilter = "ALL";
+
+function ensureValidWsTab(hasNetwork, hasSettle, hasSupport){
+  const defaultTab = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") ? "network" : "codes";
+  if(!currentWsTab) currentWsTab = defaultTab;
+  if(currentWsTab === "network" && !hasNetwork) currentWsTab = "codes";
+  if(currentWsTab === "settlement" && !hasSettle) currentWsTab = defaultTab;
+  if(currentWsTab === "support" && !hasSupport) currentWsTab = defaultTab;
+  switchWsTab(currentWsTab);
+}
+function switchWsTab(tab){
+  currentWsTab = tab;
+  closeAllMenus();
+  const map = {
+    network: ["wsBtnNetwork", "adminBox"],
+    codes: ["wsBtnCodes", "codesTabWrap"],
+    settlement: ["wsBtnSettle", "settlementBox"],
+    support: ["wsBtnSupport", "supportTabWrap"]
+  };
+  Object.keys(map).forEach(k=>{
+    const [bId, boxId] = map[k];
+    const btn = document.getElementById(bId);
+    const box = document.getElementById(boxId);
+    if(btn) btn.classList.toggle("active", k === tab);
+    if(box) box.classList.toggle("hide", k !== tab);
+  });
+}
+function toggleAdmCreateDrawer(forceState){
+  const dr = document.getElementById("admCreateDrawer");
+  if(!dr) return;
+  const nextShow = (typeof forceState === "boolean") ? forceState : dr.classList.contains("hide");
+  dr.classList.toggle("hide", !nextShow);
+  if(nextShow){
+    if((window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") && admRoleFilter !== "ALL"){
+      const sel = document.getElementById("aRol");
+      const opt = sel ? sel.querySelector(`option[value="${admRoleFilter}"]`) : null;
+      if(sel && opt && !opt.disabled){
+        sel.value = admRoleFilter;
+        onAdmRolChange();
+      }
+    }
+    const u = document.getElementById("aUser");
+    if(u) setTimeout(()=>u.focus(), 40);
+  }
+}
+function toggleToolsMenu(ev){
+  if(ev) ev.stopPropagation();
+  const d = document.getElementById("toolsDropdown");
+  const rm = document.getElementById("admRowMenu");
+  if(rm) rm.classList.add("hide");
+  if(d) d.classList.toggle("hide");
+}
+function closeAllMenus(){
+  const d = document.getElementById("toolsDropdown");
+  const rm = document.getElementById("admRowMenu");
+  if(d) d.classList.add("hide");
+  if(rm) rm.classList.add("hide");
+}
+document.addEventListener("click", ()=> closeAllMenus());
+window.addEventListener("scroll", ()=> { const rm = document.getElementById("admRowMenu"); if(rm) rm.classList.add("hide"); }, true);
+
+function populateAdmParentFilter(){
+  const sel = document.getElementById("admParentFilter");
+  if(!sel) return;
+  if(window.myRole !== "SUPERADMIN" && window.myRole !== "MANAGER"){
+    sel.classList.add("hide");
+    sel.value = "";
+    return;
+  }
+  const prev = sel.value || "";
+  const parents = {};
+  allAdmins.forEach(x=>{
+    if(String(x.rol||"").toUpperCase() === "SUPERADMIN") return;
+    const p = String(x.distribuidor_email || "").trim().toLowerCase() || "__direct__";
+    parents[p] = (parents[p] || 0) + 1;
+  });
+  const keys = Object.keys(parents);
+  if(keys.length <= 1){
+    sel.classList.add("hide");
+    sel.value = "";
+    return;
+  }
+  sel.classList.remove("hide");
+  let html = `<option value="">Todas las redes</option>`;
+  if(parents["__direct__"]) html += `<option value="__direct__">Directos Admin (${parents["__direct__"]})</option>`;
+  keys.filter(k=>k!=="__direct__").sort().forEach(k=>{
+    const shortP = k.replace("@vpmas.com", "");
+    html += `<option value="${escHtmlVr(k)}">Red: ${escHtmlVr(shortP)} (${parents[k]})</option>`;
+  });
+  sel.innerHTML = html;
+  if(prev && Array.from(sel.options).some(o=>o.value===prev)) sel.value = prev;
+}
+
+function setAdmRoleFilter(rol){
+  admRoleFilter = rol;
+  onAdmSearch(true);
+}
+
+function renderAdmRoleTabs(basePool){
+  const bar = document.getElementById("admRoleTabs");
+  if(!bar) return;
+  if(window.myRole !== "SUPERADMIN" && window.myRole !== "MANAGER"){
+    bar.classList.add("hide");
+    admRoleFilter = "ALL";
+    return;
+  }
+  bar.classList.remove("hide");
+  const counts = {ALL: 0, MANAGER: 0, SUBMANAGER: 0, DISTRIBUTOR: 0, RESELLER: 0};
+  basePool.forEach(x=>{
+    const r = String(x.rol || "RESELLER").toUpperCase();
+    if(r === "SUPERADMIN") return;
+    counts.ALL++;
+    if(counts[r] !== undefined) counts[r]++;
+  });
+  const tabs = [{id:"ALL", lbl:"Todos", cnt:counts.ALL}];
+  if(window.myRole === "SUPERADMIN"){
+    tabs.push(
+      {id:"MANAGER", lbl:"Managers", cnt:counts.MANAGER},
+      {id:"SUBMANAGER", lbl:"Socios 30/70", cnt:counts.SUBMANAGER},
+      {id:"DISTRIBUTOR", lbl:"Distribuidores", cnt:counts.DISTRIBUTOR},
+      {id:"RESELLER", lbl:"Revendedores", cnt:counts.RESELLER}
+    );
+  } else {
+    tabs.push(
+      {id:"RESELLER", lbl:"Revendedores", cnt:counts.RESELLER},
+      {id:"DISTRIBUTOR", lbl:"Distribuidores", cnt:counts.DISTRIBUTOR},
+      {id:"SUBMANAGER", lbl:"Socios Supervisados", cnt:counts.SUBMANAGER}
+    );
+  }
+  if(admRoleFilter !== "ALL" && !tabs.some(t=>t.id===admRoleFilter)) admRoleFilter = "ALL";
+  bar.innerHTML = tabs.map(t=>`<button type="button" class="sub-pill ${admRoleFilter===t.id?'active':''}" onclick="setAdmRoleFilter('${t.id}')"><span>${t.lbl}</span><b>${t.cnt}</b></button>`).join("");
+}
+
 function admSortRank(x){
   const isAct = String(x.estado).toUpperCase() === "ACTIVE";
   if(!isAct) return 3;
-  const isSup = String(x.rol || "").toUpperCase() === "SUPERADMIN";
-  if(!isSup && x.demo_hasta){
+  const rolU = String(x.rol || "").toUpperCase();
+  if(rolU !== "SUPERADMIN" && x.demo_hasta){
     const rawD = String(x.demo_hasta).trim();
     const isoD = (rawD.endsWith("Z") || rawD.includes("+")) ? rawD : (rawD + "Z");
     const tsD = Date.parse(isoD);
     if(!isNaN(tsD) && tsD < Date.now()) return 2;
   }
+  if(rolU === "MANAGER" || rolU === "SUBMANAGER") return 0;
   return Number(x.creditos || 0) > 0 ? 0 : 1;
 }
 function onAdmSearch(resetPage=true){
   const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
-  const base = q ? allAdmins.filter(x => String(x.email).toLowerCase().includes(q) || String(x.nombre).toLowerCase().includes(q) || String(x.usuario).toLowerCase().includes(q)) : allAdmins.slice();
+  const parentSel = document.getElementById("admParentFilter");
+  const pVal = (parentSel && !parentSel.classList.contains("hide")) ? parentSel.value : "";
+  const pool = allAdmins.filter(x=>{
+    if(String(x.rol || "").toUpperCase() === "SUPERADMIN" && window.myRole === "SUPERADMIN" && allAdmins.length > 1) return false;
+    if(pVal){
+      const xp = String(x.distribuidor_email || "").trim().toLowerCase() || "__direct__";
+      if(xp !== pVal) return false;
+    }
+    if(q){
+      const hit = String(x.email).toLowerCase().includes(q) || String(x.nombre).toLowerCase().includes(q) || String(x.usuario).toLowerCase().includes(q) || String(x.distribuidor_email||"").toLowerCase().includes(q);
+      if(!hit) return false;
+    }
+    return true;
+  });
+  renderAdmRoleTabs(pool);
+  const base = (admRoleFilter === "ALL") ? pool.slice() : pool.filter(x => String(x.rol || "RESELLER").toUpperCase() === admRoleFilter);
   base.sort((a,b)=>{
     const ra = admSortRank(a), rb = admSortRank(b);
     if(ra !== rb) return ra - rb;
-    return Number(b.creditos || 0) - Number(a.creditos || 0);
+    return Number(b.total_vendidos || 0) - Number(a.total_vendidos || 0);
   });
   filteredAdmins = base;
   if(resetPage) admPage = 1;
@@ -1061,14 +1399,19 @@ function renderAdminTable(){
   if(admPage > totalPages) admPage = totalPages;
   const start = (admPage - 1) * pageSize;
   const slice = filteredAdmins.slice(start, start + pageSize);
-  document.getElementById("admPagerInfo").textContent = total ? `Mostrando ${start+1}-${Math.min(start+pageSize,total)} de ${total} (Página ${admPage}/${totalPages})` : "Sin revendedores";
+  document.getElementById("admPagerInfo").textContent = total ? `Mostrando ${start+1}-${Math.min(start+pageSize,total)} de ${total} (Página ${admPage}/${totalPages})` : "No hay cuentas en esta categoría";
   document.getElementById("admPrevBtn").disabled = admPage <= 1;
   document.getElementById("admNextBtn").disabled = admPage >= totalPages;
+
+  if(!slice.length){
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No se encontraron cuentas con el filtro seleccionado.</td></tr>';
+    return;
+  }
 
   slice.forEach(x=>{
     const tr = document.createElement("tr");
     const isAct = String(x.estado).toUpperCase() === "ACTIVE";
-    const rolU = String(x.rol || "").toUpperCase();
+    const rolU = String(x.rol || "RESELLER").toUpperCase();
     const isSup = rolU === "SUPERADMIN";
     const isDist = rolU === "DISTRIBUTOR";
     const isMgr = rolU === "MANAGER";
@@ -1082,28 +1425,105 @@ function renderAdminTable(){
       const tsD = Date.parse(isoD);
       if(!isNaN(tsD) && tsD < Date.now()) demoExpired = true;
     }
-    const demoTxt = x.demo_hasta ? `<span class="badge ${demoExpired ? 'bad' : 'warn-b'}">DEMO ${String(x.demo_hasta).slice(0,10)}</span>` : "";
-    const rolTxt = isMgr
-      ? `<span class="badge info-b">MANAGER (${cPct}/${100-cPct})</span>`
-      : (isSub ? `<span class="badge" style="background:rgba(167,139,250,.18);color:#ddd6fe">SOCIO (${cPct}/${100-cPct})</span>` : (isDist ? `<span class="badge info-b">DIST. $${pCred||700}/cr</span>` : (isSup ? `<span class="badge info-b">MASTER</span>` : (pCred > 0 ? `<span class="badge" style="background:rgba(148,163,184,.16);color:#cbd5e1">$${pCred}/cr</span>` : ""))));
-    const statusPill = !isAct ? '<span class="badge bad">BLOQUEADO</span>' : (demoExpired ? '<span class="badge bad">VENCIDO</span>' : '<span class="badge ok">ACTIVO</span>');
-    const stBadge = `<div class="badge-stack">${statusPill}${rolTxt}${demoTxt}</div>`;
-    const creado = x.creado_en ? String(x.creado_en).slice(0,10) : "-";
+
+    let roleBadge = `<span class="role-tag role-res">Revendedor</span>`;
+    let rateSub = pCred > 0 ? `$${pCred}/cr pactado` : "Escala oficial";
+    if(isMgr){
+      roleBadge = `<span class="role-tag role-mgr">Manager</span>`;
+      rateSub = `Comisión ${cPct}% / ${100-cPct}% Admin`;
+    } else if(isSub){
+      roleBadge = `<span class="role-tag role-sub">Socio Comercial</span>`;
+      rateSub = `Comisión ${cPct}% / ${100-cPct}% Admin`;
+    } else if(isDist){
+      roleBadge = `<span class="role-tag role-dist">Distribuidor</span>`;
+      rateSub = `$${pCred || 700}/cr pactado`;
+    } else if(isSup){
+      roleBadge = `<span class="role-tag role-mgr">Super Admin</span>`;
+      rateSub = "Control global";
+    }
+
     const showRef = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") && x.distribuidor_email;
-    const refTxt = showRef ? `<div style="font-size:11px;color:var(--muted)">Ref: ${x.distribuidor_email}</div>` : "";
-    const togBtn = isSup ? '' : (isAct ? `<button class="btn-danger btn-sm" onclick="admToggle('${x.email}','SUSPENDED')">Bloquear</button>` : `<button class="btn-success btn-sm" onclick="admToggle('${x.email}','ACTIVE')">Activar</button>`);
-    const demoBtn = (!isSup && !isMgr && !isSub && (x.demo_hasta || Number(x.creditos || 0) === 0)) ? `<button class="btn-warn btn-sm" onclick="openAdmDemoModal('${x.email}','${String(x.nombre||'').replace(/'/g,"")}')">+Demo</button>` : '';
-    const addBtn = (isSup || isMgr || isSub) ? '' : `<button class="btn-primary btn-sm" onclick="admQuickAdd('${x.usuario}','${rolU}',${pCred})">+ Créd.</button>`;
-    const rateBtn = (!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr)))
-      ? `<button class="btn-sec btn-sm" title="Editar precio por crédito o % comisión" onclick="admEditRate('${x.email}','${rolU}',${pCred},${cPct})">${(isMgr||isSub) ? '% Com.' : '$ Precio'}</button>`
-      : '';
-    const rewardBtn = (!isSup && !isMgr && !isSub && (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER")) ? `<button class="btn-sec btn-sm" style="border-color:rgba(52,211,153,.4);color:#6ee7b7" title="Bono opcional sin cobro (ej. +10 créditos por traer un revendedor)" onclick="admReward('${x.email}')">🎁 Premio</button>` : '';
-    const pwdBtn = `<button class="btn-sec btn-sm" onclick="admResetPwd('${x.email}')">Clave</button>`;
-    const delAdmBtn = isSup ? '' : `<button class="btn-danger btn-sm" onclick="admDelete('${x.email}')">Eliminar</button>`;
-    const credsCell = (isSup || isMgr || isSub) ? '<span style="color:#94a3b8;font-size:11.5px">Sin tope</span>' : x.creditos;
-    tr.innerHTML = `<td data-label="Correo" class="nowrap"><b>${x.email}</b>${refTxt}</td><td data-label="Nombre">${x.nombre||''}</td><td data-label="Créditos" class="nowrap">${credsCell}</td><td data-label="Vendidos" class="nowrap">${x.total_vendidos}</td><td data-label="Demos Hoy" class="nowrap">${x.demos_hoy||0}</td><td data-label="Creado" class="nowrap">${creado}</td><td data-label="Estado">${stBadge}</td><td data-label="Acciones"><div class="act-row">${addBtn}${rateBtn}${rewardBtn}${demoBtn}${togBtn}${pwdBtn}${delAdmBtn}</div></td>`;
+    const refShort = showRef ? String(x.distribuidor_email).replace("@vpmas.com", "") : "";
+    const refHtml = refShort ? `<span style="color:#38bdf8">Red: ${escHtmlVr(refShort)}</span>` : (window.myRole === "SUPERADMIN" && !isSup ? `<span>Directo Admin</span>` : "");
+
+    const acctHtml = `<div class="acct-cell"><b style="color:#f8fafc">${escHtmlVr(x.nombre || x.usuario)}</b><div class="acct-sub"><code>${escHtmlVr(x.email)}</code>${refHtml ? (' · ' + refHtml) : ''}</div></div>`;
+    const profHtml = `<div class="acct-cell"><div>${roleBadge}</div><div class="acct-sub">${escHtmlVr(rateSub)}</div></div>`;
+    const credsHtml = (isSup || isMgr || isSub)
+      ? `<span style="color:#94a3b8;font-size:12px">Liquidación mensual</span>`
+      : `<b style="font-size:14px;color:${Number(x.creditos||0)>0?'#f8fafc':'#94a3b8'}">${x.creditos}</b> <span style="font-size:11.5px;color:var(--muted)">créd.</span>`;
+    const actHtml = `<div class="acct-cell"><span><b>${x.total_vendidos || 0}</b> activados</span><div class="acct-sub">${x.demos_hoy || 0} demos hoy</div></div>`;
+
+    let stDot = "ok-d", stTxt = "Activo";
+    if(!isAct){ stDot = "bad-d"; stTxt = "Suspendido"; }
+    else if(demoExpired){ stDot = "bad-d"; stTxt = "Demo vencido"; }
+    else if(x.demo_hasta){ stDot = "warn-d"; stTxt = "Demo hasta " + String(x.demo_hasta).slice(5,10); }
+    const creado = x.creado_en ? String(x.creado_en).slice(0,10) : "-";
+    const stateHtml = `<div class="acct-cell"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><span class="dot ${stDot}"></span>${escHtmlVr(stTxt)}</span><div class="acct-sub">Alta: ${creado}</div></div>`;
+
+    const primaryBtn = (isSup || isMgr || isSub)
+      ? ((!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr)))
+          ? `<button type="button" class="btn-sec btn-sm" onclick="admEditRate('${escHtmlVr(x.email)}','${rolU}',${pCred},${cPct})">${vpSvg('dollar')}<span>Comisión</span></button>`
+          : '')
+      : `<button type="button" class="btn-primary btn-sm" onclick="admQuickAdd('${escHtmlVr(x.usuario)}','${rolU}',${pCred})">${vpSvg('plus')}<span>Créditos</span></button>`;
+
+    const menuBtn = `<button type="button" class="btn-sec btn-sm" onclick="openAdmActMenu(event,'${escHtmlVr(x.email)}')" title="Más opciones de cuenta">${vpSvg('more')}<span>Opciones</span></button>`;
+
+    tr.innerHTML = `<td data-label="Cuenta">${acctHtml}</td><td data-label="Perfil">${profHtml}</td><td data-label="Saldo" class="nowrap">${credsHtml}</td><td data-label="Actividad" class="nowrap">${actHtml}</td><td data-label="Estado" class="nowrap">${stateHtml}</td><td data-label="Acciones"><div class="act-row" style="justify-content:flex-end">${primaryBtn}${menuBtn}</div></td>`;
     tb.appendChild(tr);
   });
+}
+
+function openAdmActMenu(ev, email){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const d = document.getElementById("toolsDropdown");
+  if(d) d.classList.add("hide");
+  const menu = document.getElementById("admRowMenu");
+  const x = allAdmins.find(it => String(it.email).toLowerCase() === String(email).toLowerCase());
+  if(!menu || !x) return;
+
+  const isAct = String(x.estado).toUpperCase() === "ACTIVE";
+  const rolU = String(x.rol || "RESELLER").toUpperCase();
+  const isSup = rolU === "SUPERADMIN";
+  const isMgr = rolU === "MANAGER";
+  const isSub = rolU === "SUBMANAGER";
+  const pCred = Number(x.precio_credito || 0);
+  const cPct = Number(x.comision_pct || (isMgr ? 40 : (isSub ? 30 : 0)));
+  const safeEmail = escHtmlVr(x.email);
+  const safeName = escHtmlVr(String(x.nombre || "").replace(/'/g, ""));
+
+  const items = [];
+  if(!isSup && !isMgr && !isSub){
+    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admQuickAdd('${escHtmlVr(x.usuario)}','${rolU}',${pCred})">${vpSvg('plus','ico accent')}<span>Recargar Créditos</span></button>`);
+  }
+  if(!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr))){
+    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admEditRate('${safeEmail}','${rolU}',${pCred},${cPct})">${vpSvg('dollar','ico accent')}<span>${(isMgr||isSub)?'Ajustar % Comisión':'Ajustar Precio / Crédito'}</span></button>`);
+  }
+  if(!isSup && !isMgr && !isSub && (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER")){
+    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admReward('${safeEmail}')">${vpSvg('award','ico accent')}<span>Otorgar Premio / Bono ($0)</span></button>`);
+  }
+  if(!isSup && !isMgr && !isSub && (x.demo_hasta || Number(x.creditos || 0) === 0)){
+    items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();openAdmDemoModal('${safeEmail}','${safeName}')">${vpSvg('clock','ico accent')}<span>Ampliar Demo de Panel</span></button>`);
+  }
+  items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admResetPwd('${safeEmail}')">${vpSvg('key','ico accent')}<span>Generar Nueva Clave</span></button>`);
+  if(!isSup){
+    items.push(`<div class="drop-sep"></div>`);
+    if(isAct){
+      items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admToggle('${safeEmail}','SUSPENDED')">${vpSvg('lock','ico')}<span>Suspender Acceso</span></button>`);
+    } else {
+      items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admToggle('${safeEmail}','ACTIVE')">${vpSvg('unlock','ico accent')}<span>Reactivar Acceso</span></button>`);
+    }
+    items.push(`<button type="button" class="drop-item danger" onclick="closeAllMenus();admDelete('${safeEmail}')">${vpSvg('trash','ico')}<span>Eliminar Cuenta</span></button>`);
+  }
+
+  menu.innerHTML = items.join("");
+  menu.classList.remove("hide");
+  const rect = ev.currentTarget.getBoundingClientRect();
+  const mw = menu.offsetWidth || 220;
+  const mh = menu.offsetHeight || 220;
+  let left = Math.min(window.innerWidth - mw - 12, Math.max(12, rect.right - mw));
+  let top = (rect.bottom + mh + 12 > window.innerHeight) ? Math.max(12, rect.top - mh - 6) : (rect.bottom + 6);
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
 }
 let admDemoTarget = "";
 function openAdmDemoModal(email, nombre){
@@ -1138,14 +1558,16 @@ function renderMySettlement(liq){
   const bdg = document.getElementById("settleStatusBadge");
   if(bdg){
     bdg.className = liq.pagado ? "badge ok" : "badge warn-b";
-    bdg.textContent = liq.pagado ? "✅ Liquidado al Admin" : "⏳ Pendiente de liquidar";
+    bdg.innerHTML = `<span class="dot ${liq.pagado ? 'ok-d' : 'warn-d'}"></span><span>${liq.pagado ? 'Liquidado al Admin' : 'Pendiente de liquidar'}</span>`;
   }
+  const wsDot = document.getElementById("wsDotSettle");
+  if(wsDot) wsDot.className = "dot " + (liq.pagado ? "ok-d" : "warn-d");
   document.getElementById("stCreds").textContent = String(liq.creditos_mes || 0);
   document.getElementById("stBruto").textContent = fmtMoney(liq.bruto_mes || 0);
   document.getElementById("stMia").textContent = fmtMoney(liq.mi_ganancia || 0);
   document.getElementById("stMiaLbl").textContent = `Tu Ganancia (${liq.comision_pct}%)`;
   document.getElementById("stAdmin").textContent = fmtMoney(liq.enviar_admin || 0);
-  document.getElementById("stAdminLbl").textContent = `A Enviar al Admin (${liq.admin_pct}%)`;
+  document.getElementById("stAdminLbl").textContent = `A Enviar a Administración (${liq.admin_pct}%)`;
 
   const supBox = document.getElementById("supSubmgrBox");
   const supBody = document.getElementById("supSubmgrBody");
@@ -1153,7 +1575,7 @@ function renderMySettlement(liq){
   if(supBox && supBody){
     if(sups.length > 0){
       supBox.classList.remove("hide");
-      supBody.innerHTML = sups.map(s=>`<tr><td data-label="Socio"><b>${escHtmlVr(s.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(s.email)}</div></td><td data-label="Reparto"><span class="badge info-b">${s.comision_pct}% / ${s.admin_pct}%</span></td><td data-label="Créd. Mes">${s.creditos}</td><td data-label="Recaudado"><b>${fmtMoney(s.bruto)}</b></td><td data-label="Ganancia Socio" style="color:#4ade80">${fmtMoney(s.ganancia_socio)}</td><td data-label="A Enviar al Admin" style="color:#38bdf8"><b>${fmtMoney(s.enviar_admin)}</b></td><td data-label="Estado">${s.pagado ? '<span class="badge ok">✅ Pagado</span>' : '<span class="badge warn-b">⏳ Pendiente</span>'}</td></tr>`).join("");
+      supBody.innerHTML = sups.map(s=>`<tr><td data-label="Socio"><b>${escHtmlVr(s.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(s.email)}</div></td><td data-label="Esquema"><span class="role-tag role-sub">${s.comision_pct}% / ${s.admin_pct}%</span></td><td data-label="Créd. Mes">${s.creditos}</td><td data-label="Recaudado"><b>${fmtMoney(s.bruto)}</b></td><td data-label="Ganancia Socio" style="color:#34d399">${fmtMoney(s.ganancia_socio)}</td><td data-label="A Enviar al Admin" style="color:#38bdf8"><b>${fmtMoney(s.enviar_admin)}</b></td><td data-label="Estado">${s.pagado ? '<span class="badge ok"><span class="dot ok-d"></span>Pagado</span>' : '<span class="badge warn-b"><span class="dot warn-d"></span>Pendiente</span>'}</td></tr>`).join("");
     } else {
       supBox.classList.add("hide");
     }
@@ -1242,6 +1664,7 @@ async function admCreate(demoHoras){
   document.getElementById("admNewText").innerHTML = `<b>${rolLabel} Creado</b><br><b>Correo:</b> <code>${data.email}</code>${pwdLine}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `<br><b>Créditos:</b> ${data.creditos} meses` : ''}${extraRate}${demoLine}<br><code>${PANEL_OFFICIAL_URL}</code>`;
   card.classList.remove("hide");
   document.getElementById("aUser").value=""; document.getElementById("aName").value=""; document.getElementById("aCreds").value="";
+  toggleAdmCreateDrawer(false);
   showToast(`${rolLabel} creado correctamente.`,"ok");
   loadMe();
 }
@@ -1281,7 +1704,7 @@ async function admQuickAdd(usuario, rolFila="RESELLER", savedPrecio=0){
     precio_credito = Math.max(0, parseInt(pAsk, 10) || 700);
   }
   const pInfo = precio_credito > 0 ? `<div style="margin-top:6px;font-size:12px;color:#38bdf8">Precio aplicado: <b>$${precio_credito}/crédito</b> (Total: <b>${fmtMoney(creds * precio_credito)}</b>)</div>` : "";
-  if(!(await askVpConfirm({icon:"💳",tone:"success",badge:"Recarga de Créditos",title:`¿Sumar +${creds} créditos?`,okText:"Confirmar recarga",bodyHtml:`Se acreditarán <b>+${creds} crédito(s)</b> a la cuenta <code>${escHtmlVr(usuario)}@vpmas.com</code>.${pInfo}`}))) return;
+  if(!(await askVpConfirm({svg:"credit",tone:"success",badge:"Recarga de Créditos",title:`¿Sumar +${creds} créditos?`,okText:"Confirmar recarga",bodyHtml:`Se acreditarán <b>+${creds} crédito(s)</b> a la cuenta <code>${escHtmlVr(usuario)}@vpmas.com</code>.${pInfo}`}))) return;
   const rolSelVal = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") ? document.getElementById("aRol").value : "RESELLER";
   const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario,creditos:creds,demo_horas:0,modo:"recarga",rol:rolSelVal,precio_credito})});
   if(!data.ok) showToast(data.error,"err"); else { document.getElementById("aCreds").value=""; showToast(`+${creds} créditos sumados a ${usuario}.`,"ok"); loadMe(); }
@@ -1291,7 +1714,7 @@ async function admToggle(email, estado){
   if(!data.ok) showToast(data.error,"err"); else { showToast(`Estado actualizado a ${data.estado}.`,"ok"); loadMe(); }
 }
 async function admDelete(email){
-  if(!(await askVpConfirm({icon:"🗑️",tone:"danger",badge:"Gestión de Cuentas",title:"¿Eliminar cuenta definitivamente?",okText:"Eliminar cuenta",bodyHtml:`Se eliminará a <b>${escHtmlVr(email)}</b>. Esta acción no se puede deshacer.`}))) return;
+  if(!(await askVpConfirm({svg:"trash",tone:"danger",badge:"Gestión de Cuentas",title:"¿Eliminar cuenta definitivamente?",okText:"Eliminar cuenta",bodyHtml:`Se eliminará a <b>${escHtmlVr(email)}</b>. Esta acción no se puede deshacer.`}))) return;
   const {data} = await api("/panel/api/admin/delete",{method:"POST",body:JSON.stringify({email})});
   if(!data.ok) showToast(data.error,"err"); else { showToast("Revendedor eliminado.","ok"); loadMe(); }
 }
@@ -1304,7 +1727,7 @@ async function admReward(email){
   if(notaRaw === null) return;
   const nota = (notaRaw || "Trajo nuevo revendedor").trim();
   const ok = await askVpConfirm({
-    icon: "🎁",
+    svg: "award",
     tone: "success",
     badge: "Bono Opcional ($0 Sin Cobro)",
     title: `¿Otorgar +${creditos} créditos de premio?`,
@@ -1316,7 +1739,7 @@ async function admReward(email){
   if(!data.ok) showToast(data.error,"err"); else { showToast(`+${creditos} crédito(s) de bono acreditados a ${email}.`,"ok"); loadMe(); }
 }
 async function admResetPwd(email){
-  if(!(await askVpConfirm({icon:"🔑",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 dígitos para <b>${escHtmlVr(email)}</b>.`}))) return;
+  if(!(await askVpConfirm({svg:"key",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 dígitos para <b>${escHtmlVr(email)}</b>.`}))) return;
   const {data} = await api("/panel/api/admin/reset_pwd",{method:"POST",body:JSON.stringify({email})});
   if(!data.ok){ showToast(data.error,"err"); return; }
   const card = document.getElementById("admNewCard");
@@ -1413,12 +1836,12 @@ async function genCode(meses, demo10){
 function copyWa(){ navigator.clipboard.writeText(lastWa); showToast("Mensaje completo copiado para WhatsApp.","ok"); }
 function copyCodeOnly(){ navigator.clipboard.writeText(lastCode); showToast("Código " + lastCode + " copiado.","ok"); }
 async function resetCode(codigo){
-  if(!(await askVpConfirm({icon:"📺",tone:"info",badge:"Gestión de Pantallas",title:`¿Reiniciar pantallas de ${codigo}?`,okText:"Reiniciar a 0",bodyHtml:`Se desvincularán los equipos actuales del código <b>${escHtmlVr(codigo)}</b> para permitir conectar dispositivos nuevos.`}))) return;
+  if(!(await askVpConfirm({svg:"tv",tone:"info",badge:"Gestión de Pantallas",title:`¿Reiniciar pantallas de ${codigo}?`,okText:"Reiniciar a 0",bodyHtml:`Se desvincularán los equipos actuales del código <b>${escHtmlVr(codigo)}</b> para permitir conectar dispositivos nuevos.`}))) return;
   const {data} = await api("/panel/api/reset",{method:"POST",body:JSON.stringify({codigo})});
   if(!data.ok) showToast(data.error,"err"); else { showToast("Pantallas reiniciadas a 0.","ok"); loadMe(); }
 }
 async function deleteCode(codigo){
-  if(!(await askVpConfirm({icon:"🗑️",tone:"danger",badge:"Eliminar Código",title:`¿Eliminar código ${codigo}?`,okText:"Sí, eliminar",bodyHtml:`El código <b>${escHtmlVr(codigo)}</b> será borrado permanentemente de Turso DB.`}))) return;
+  if(!(await askVpConfirm({svg:"trash",tone:"danger",badge:"Eliminar Código",title:`¿Eliminar código ${codigo}?`,okText:"Sí, eliminar",bodyHtml:`El código <b>${escHtmlVr(codigo)}</b> será borrado permanentemente de Turso DB.`}))) return;
   const {data} = await api("/panel/api/delete",{method:"POST",body:JSON.stringify({codigo})});
   if(!data.ok) showToast(data.error,"err"); else { showToast("Código eliminado.","ok"); loadMe(); }
 }
@@ -1516,8 +1939,8 @@ async function openFinModal(mesOpt){
       : `<span class="badge info-b">MANAGER ${m.comision_pct}/${m.admin_pct}</span>`;
     const supLine = m.supervisor ? `<div style="font-size:10.5px;color:#38bdf8">Sup: ${escHtmlVr(m.supervisor)}</div>` : "";
     const liqBtn = m.pagado
-      ? `<button class="btn-success btn-sm" style="padding:3px 8px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',false)">✅ Liquidado (${escHtmlVr(m.mes_liq)})</button>`
-      : `<button class="btn-warn btn-sm" style="padding:3px 8px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',true)">⏳ Marcar Pagado</button>`;
+      ? `<button class="btn-success btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',false)">${vpSvg('check')}<span>Liquidado (${escHtmlVr(m.mes_liq)})</span></button>`
+      : `<button class="btn-warn btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',true)">${vpSvg('clock')}<span>Marcar Pagado</span></button>`;
     tr.innerHTML = `<td data-label="Gestor"><b>${escHtmlVr(m.email)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(m.nombre)}</div>${supLine}</td><td data-label="Perfil / %">${rolTag}</td><td data-label="Red">${m.total_reclutados} (${m.activos} act.)</td><td data-label="Créd.">${m.creditos_cargados}</td><td data-label="Bruto 100%"><b>${fmtMoney(m.monto_generado)}</b></td><td data-label="Su Ganancia" style="color:#fbbf24"><b>${fmtMoney(m.comision_40)}</b> (${m.comision_pct}%)</td><td data-label="Deben Enviarte" style="color:#34d399"><b>${fmtMoney(m.tu_parte_60)}</b> (${m.admin_pct}%)</td><td data-label="Estado Mes">${liqBtn}</td>`;
     mb.appendChild(tr);
   });
@@ -1548,6 +1971,7 @@ async function toggleFinPaid(gestorEmail, mesStr, nextState){
   openFinModal(curFinMonth);
 }
 function reqManagerCharge(email){
+  switchWsTab("support");
   const tipo = document.getElementById("supTipo");
   const creds = document.getElementById("supCreds");
   const txt = document.getElementById("supTxt");
@@ -1722,20 +2146,24 @@ function askVpConfirm(opts={}){
     const bdy = document.getElementById("vpConfBody");
     const okB = document.getElementById("vpConfOkBtn");
     const tone = opts.tone || "info";
-    ic.textContent = opts.icon || (tone === "danger" ? "🗑️" : (tone === "success" ? "✨" : "🔀"));
+    const svgName = opts.svg || (tone === "danger" ? "trash" : (tone === "success" ? "check" : "info"));
+    ic.innerHTML = vpSvg(svgName, "ico-lg");
     if(tone === "danger"){
       ic.style.background = "rgba(239,68,68,.16)";
       ic.style.borderColor = "rgba(239,68,68,.42)";
+      ic.style.color = "#f87171";
       bdg.style.color = "#f87171";
       okB.className = "btn-danger btn-sm";
     } else if(tone === "success"){
       ic.style.background = "rgba(16,185,129,.16)";
       ic.style.borderColor = "rgba(16,185,129,.42)";
+      ic.style.color = "#34d399";
       bdg.style.color = "#34d399";
       okB.className = "btn-success btn-sm";
     } else {
       ic.style.background = "rgba(56,189,248,.16)";
       ic.style.borderColor = "rgba(56,189,248,.42)";
+      ic.style.color = "#38bdf8";
       bdg.style.color = "#38bdf8";
       okB.className = "btn-primary btn-sm";
     }
@@ -1814,8 +2242,8 @@ function renderVrFiltersAndResults(){
 
   tTabs.innerHTML = [
     mkBtn(vrFilterType==="all", `Todo (${vrSearchItems.length})`, `setVrFilter('type','all')`),
-    mkBtn(vrFilterType==="movie", `🎬 Películas (${mCnt})`, `setVrFilter('type','movie')`),
-    mkBtn(vrFilterType==="series", `📺 Series (${sCnt})`, `setVrFilter('type','series')`),
+    mkBtn(vrFilterType==="movie", `${vpSvg('film')} Películas (${mCnt})`, `setVrFilter('type','movie')`),
+    mkBtn(vrFilterType==="series", `${vpSvg('tv')} Series (${sCnt})`, `setVrFilter('type','series')`),
   ].join("");
 
   const byList = {};
@@ -1830,7 +2258,7 @@ function renderVrFiltersAndResults(){
   });
   lTabs.innerHTML = [
     mkBtn(vrFilterList==="all", "Todas las listas", `setVrFilter('list','all')`),
-    ...listKeys.map(k=>mkBtn(vrFilterList===k, `${k==='Lista #1' ? '🥇 ' : '📦 '}${escHtmlVr(k)} (${byList[k]})`, `setVrFilter('list','${escHtmlVr(k)}')`))
+    ...listKeys.map(k=>mkBtn(vrFilterList===k, `${escHtmlVr(k)}${k==='Lista #1' ? ' · Principal' : ''} (${byList[k]})`, `setVrFilter('list','${escHtmlVr(k)}')`))
   ].join("");
 
   const filtered = vrSearchItems.map((it, idx)=>({it, idx})).filter(({it})=>{
@@ -1849,19 +2277,19 @@ function renderVrFiltersAndResults(){
     const card = document.createElement("div");
     card.style.cssText = `background:var(--card2);border:1px solid ${it.already_added ? 'rgba(34,197,94,.55)' : (it.is_primary ? 'var(--border)' : 'rgba(56,189,248,.4)')};border-radius:10px;padding:9px 11px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
     const srvBadge = it.is_primary
-      ? `<span class="badge warn-b">🥇 ${escHtmlVr(it.short_label || 'Lista #1')} (Principal)</span>`
-      : `<span class="badge ok">📦 ${escHtmlVr(it.short_label || it.list_label || 'Alternativa')}</span>`;
-    const typeLbl = it.type === "series" ? "📺 Serie" : ("🎬 Película ." + escHtmlVr(it.ext || "mp4"));
+      ? `<span class="badge warn-b">${escHtmlVr(it.short_label || 'Lista #1')} · Principal</span>`
+      : `<span class="badge info-b">${escHtmlVr(it.short_label || it.list_label || 'Alternativa')}</span>`;
+    const typeLbl = it.type === "series" ? "Serie" : ("Película ." + escHtmlVr(it.ext || "mp4"));
     const catTxt = it.cat_name ? ` · <span>${escHtmlVr(it.cat_name)}</span>` : "";
-    const addedBadge = it.already_added ? ` <span class="badge ok">✅ Ya agregada</span>` : "";
+    const addedBadge = it.already_added ? ` <span class="badge ok">Agregada</span>` : "";
     const btnAddLbl = it.already_added
       ? "Actualizar"
-      : (!inPrimGlobal ? (it.type === "series" ? "➕ Agregar solo esta Serie" : "➕ Agregar solo esta Película") : (it.is_primary ? "📌 Fijar #1" : "➕ Agregar / Reemplazar"));
+      : (!inPrimGlobal ? (it.type === "series" ? "Agregar Serie" : "Agregar Película") : (it.is_primary ? "Fijar #1" : "Agregar / Reemplazar"));
     const coverHtml = it.cover
       ? `<img src="${escHtmlVr(it.cover)}" loading="lazy" onerror="this.style.display='none'" style="width:40px;height:58px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#0f172a">`
-      : `<div style="width:40px;height:58px;border-radius:6px;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${it.type==='series'?'📺':'🎬'}</div>`;
+      : `<div style="width:40px;height:58px;border-radius:6px;background:#0f172a;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0">${vpSvg(it.type==='series'?'tv':'film','ico-lg')}</div>`;
 
-    card.innerHTML = `<div style="display:flex;gap:9px;align-items:center;min-width:0;flex:1">${coverHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;line-height:1.25;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:11px">${srvBadge}<span>${typeLbl}${catTxt}</span></div><div style="color:#94a3b8;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtmlVr(it.server_name)}</div></div></div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0"><button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" onclick="previewVodItem(${idx})">▶ Probar</button><button class="btn-success btn-sm" style="padding:4px 8px;font-size:11px" onclick="applyVodReplace(${idx})">${btnAddLbl}</button></div>`;
+    card.innerHTML = `<div style="display:flex;gap:9px;align-items:center;min-width:0;flex:1">${coverHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;line-height:1.25;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:11px">${srvBadge}<span>${typeLbl}${catTxt}</span></div><div style="color:#94a3b8;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtmlVr(it.server_name)}</div></div></div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0"><button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" onclick="previewVodItem(${idx})">${vpSvg('play')}<span>Probar</span></button><button class="btn-success btn-sm" style="padding:4px 8px;font-size:11px" onclick="applyVodReplace(${idx})">${vpSvg('plus')}<span>${btnAddLbl}</span></button></div>`;
     box.appendChild(card);
   });
 }
@@ -1895,15 +2323,15 @@ async function runVodSearch(){
     diag.classList.remove("hide");
     if(!vrSearchItems.length){
       diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca";
-      diag.innerHTML = `❌ <b>No está en ninguna de tus listas:</b> Se revisaron las <b>${vrSummary.total_lists || 0} listas activas</b> y no existe ninguna película ni serie llamada <b>«${escHtmlVr(query)}»</b>.`;
+      diag.innerHTML = `<b>No disponible en las listas actuales:</b> Se revisaron las <b>${vrSummary.total_lists || 0} listas activas</b> y no se encontró ningún título llamado <b>«${escHtmlVr(query)}»</b>.`;
       return;
     }
     if(!vrSummary.in_primary){
       diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fef3c7";
-      diag.innerHTML = `⚠️ <b>En la Lista #1 Principal (${escHtmlVr(vrSummary.primary_name || 'Principal')}) NO está «${escHtmlVr(query)}»</b>, pero <b>SÍ se encontró en ${otherTxt}</b>.<br><span style="color:#fde68a">👉 ¿Deseas agregar <b>únicamente esa película o serie</b> al contenido general? Prueba abajo la opción que prefieras y pulsa <b>«➕ Agregar solo esta»</b> (se agrega sola sin meter el resto de esa lista).</span>`;
+      diag.innerHTML = `<b>No está en la Lista #1 Principal (${escHtmlVr(vrSummary.primary_name || 'Principal')})</b>, pero <b>sí se encontró en ${otherTxt}</b>.<br><span style="color:#fde68a">Puedes probar la señal abajo y pulsar <b>Agregar</b> para incorporarla individualmente al catálogo general sin cargar el resto de esa lista.</span>`;
     } else {
       diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#d1fae5";
-      diag.innerHTML = `✅ <b>«${escHtmlVr(query)}» SÍ está en la Lista #1 Principal</b> (${vrSummary.primary_count} opción/es)${otherTxt ? ` y también disponible en ${otherTxt}` : ""}.<br><span style="color:#a7f3d0">👉 Si buscas una entrega/secuela que solo aparece en otra lista o quieres reemplazar una copia con falla, pulsa <b>«➕ Agregar / Reemplazar»</b> en esa versión específica.</span>`;
+      diag.innerHTML = `<b>Disponible en la Lista #1 Principal</b> (${vrSummary.primary_count} opción/es)${otherTxt ? ` y también en ${otherTxt}` : ""}.<br><span style="color:#a7f3d0">Si deseas priorizar una entrega específica o reemplazar una copia, pulsa <b>Agregar / Reemplazar</b> en la versión elegida.</span>`;
     }
     renderVrFiltersAndResults();
   }finally{
@@ -1951,7 +2379,7 @@ async function applyVodReplace(idx){
   const origLbl = (it.short_label || it.list_label || it.server_name || "Lista alternativa");
   const notInMain = !!(vrSummary && !vrSummary.in_primary);
   const ok = await askVpConfirm({
-    icon: it.type === "series" ? "📺" : "🎬",
+    svg: it.type === "series" ? "tv" : "film",
     tone: "success",
     badge: notInMain ? "Agregar al Catálogo General" : "Prioridad #1 en Catálogo",
     title: notInMain ? "Agregar únicamente este título" : "Fijar título en la App",
@@ -1975,7 +2403,7 @@ async function applyVodReplace(idx){
 }
 async function deleteVodReplace(key){
   const ok = await askVpConfirm({
-    icon: "🗑️",
+    svg: "trash",
     tone: "danger",
     badge: "Catálogo Individual",
     title: "¿Retirar este título?",
@@ -2036,70 +2464,70 @@ function renderPlaylistsOrderRows(){
     const p = it.current_pos;
     const sp = it.suggested_pos;
     const posBadge = p === 1
-      ? '<span class="badge warn-b" style="font-size:11.5px">🥇 #1 PRINCIPAL</span>'
-      : (p === 2 ? '<span class="badge info-b" style="font-size:11.5px">🥈 #2 CARGA CON #1</span>' : (p === 3 ? '<span class="badge ok" style="font-size:11.5px">🥉 #3 TERCERA</span>' : `<span class="badge" style="background:rgba(148,163,184,.16);color:#e2e8f0;font-size:11.5px">#${p}</span>`));
+      ? '<span class="badge warn-b" style="font-size:11.5px">#1 PRINCIPAL</span>'
+      : (p === 2 ? '<span class="badge info-b" style="font-size:11.5px">#2 SECUNDARIA</span>' : (p === 3 ? '<span class="badge ok" style="font-size:11.5px">#3 RESPALDO</span>' : `<span class="badge" style="background:rgba(148,163,184,.16);color:#e2e8f0;font-size:11.5px">#${p}</span>`));
     const vidTag = !it.ok
-      ? '<span style="color:#f87171">● Caída / Vencida</span>'
-      : (it.stream_ok ? '<span style="color:#4ade80">● Video OK</span>' : '<span style="color:#fbbf24">● Login OK / Video sin señal</span>');
+      ? '<span style="color:#f87171;display:inline-flex;align-items:center;gap:5px"><span class="dot bad-d"></span>Caída / Vencida</span>'
+      : (it.stream_ok ? '<span style="color:#34d399;display:inline-flex;align-items:center;gap:5px"><span class="dot ok-d"></span>Video OK</span>' : '<span style="color:#fbbf24;display:inline-flex;align-items:center;gap:5px"><span class="dot warn-d"></span>API OK / Sin señal</span>');
     const c = it.countries || {};
     const countryPills = it.ok ? (
-      `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:11px">`
-      + `<span style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);padding:1px 6px;border-radius:5px;color:#e0f2fe">🇦🇷 Arg: <b>${c.ar||0}</b></span>`
-      + `<span style="background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.3);padding:1px 6px;border-radius:5px;color:#fef9c3">🇨🇴 Col: <b>${c.co||0}</b></span>`
-      + `<span style="background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);padding:1px 6px;border-radius:5px;color:#dbeafe">🇺🇾 Uru: <b>${c.uy||0}</b></span>`
-      + `<span style="background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.3);padding:1px 6px;border-radius:5px;color:#fee2e2">🇨🇱 Chi: <b>${c.cl||0}</b></span>`
-      + `<span style="background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.3);padding:1px 6px;border-radius:5px;color:#d1fae5">🇵🇾 Par: <b>${c.py||0}</b></span>`
-      + `<span style="background:rgba(148,163,184,.13);padding:1px 6px;border-radius:5px;color:#cbd5e1">🌎 Otros Latam: <b>${c.other||0}</b></span>`
-      + `<span style="background:rgba(249,115,22,.13);padding:1px 6px;border-radius:5px;color:#ffedd5">🇪🇸 Esp: <b>${c.es||0}</b></span>`
+      `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">`
+      + `<span class="country-chip"><span>AR</span><b>${c.ar||0}</b></span>`
+      + `<span class="country-chip"><span>CO</span><b>${c.co||0}</b></span>`
+      + `<span class="country-chip"><span>UY</span><b>${c.uy||0}</b></span>`
+      + `<span class="country-chip"><span>CL</span><b>${c.cl||0}</b></span>`
+      + `<span class="country-chip"><span>PY</span><b>${c.py||0}</b></span>`
+      + `<span class="country-chip"><span>LATAM</span><b>${c.other||0}</b></span>`
+      + `<span class="country-chip"><span>ES</span><b>${c.es||0}</b></span>`
       + `</div>`
     ) : "";
     const stb = it.stability || {};
     const d7 = stb.drops_7d || 0;
     const upPct = (stb.uptime_pct !== undefined) ? stb.uptime_pct : 100;
-    let stabPill = `<span style="color:#4ade80;font-weight:700" title="${escHtmlVr(stb.last_drop_txt || 'Sin caídas')}">🛡️ 0 caídas (7d) · ${upPct}%</span>`;
+    let stabPill = `<span style="color:#34d399;font-weight:600" title="${escHtmlVr(stb.last_drop_txt || 'Sin caídas')}">Estable 7d (${upPct}%)</span>`;
     if(d7 === 1){
-      stabPill = `<span style="color:#fde047;font-weight:600" title="${escHtmlVr(stb.last_drop_txt || '')}">⚡ 1 caída en 7d (${upPct}%)</span>`;
+      stabPill = `<span style="color:#fde047;font-weight:600" title="${escHtmlVr(stb.last_drop_txt || '')}">1 caída en 7d (${upPct}%)</span>`;
     } else if(d7 === 2){
-      stabPill = `<span style="color:#fb923c;font-weight:700" title="${escHtmlVr(stb.last_drop_txt || '')}">⚠️ 2 caídas en 7d (${upPct}%)</span>`;
+      stabPill = `<span style="color:#fb923c;font-weight:600" title="${escHtmlVr(stb.last_drop_txt || '')}">2 caídas en 7d (${upPct}%)</span>`;
     } else if(d7 >= 3){
-      stabPill = `<span style="color:#f87171;font-weight:800" title="${escHtmlVr(stb.last_drop_txt || '')}">🚨 Inestable: ${d7} caídas en 7d (${upPct}%)</span>`;
+      stabPill = `<span style="color:#f87171;font-weight:700" title="${escHtmlVr(stb.last_drop_txt || '')}">Inestable: ${d7} caídas en 7d (${upPct}%)</span>`;
     }
     const spArr = it.sports || [];
     const extraLine = it.ok ? (
       `<div style="font-size:11px;color:#94a3b8;margin-top:4px">`
-      + `⚽ <b>Deportes:</b> ${spArr.length ? escHtmlVr(spArr.join(", ")) : "Básicos"}`
-      + ` · 📺 <b>FHD/HD:</b> ${it.fhd_pct||0}%`
-      + ` · 🎬 <b>Películas:</b> ${(it.vod_count||0).toLocaleString()}`
+      + `<b>Deportes:</b> ${spArr.length ? escHtmlVr(spArr.join(", ")) : "Básicos"}`
+      + ` · <b>FHD/HD:</b> ${it.fhd_pct||0}%`
+      + ` · <b>VOD:</b> ${(it.vod_count||0).toLocaleString()}`
       + ` · ${stabPill}`
-      + (it.duplicate_of_pos ? ` · <span style="color:#fbbf24">🔄 Mismo panel que #${it.duplicate_of_pos}</span>` : "")
+      + (it.duplicate_of_pos ? ` · <span style="color:#fbbf24">Mismo proveedor que #${it.duplicate_of_pos}</span>` : "")
       + `</div>`
     ) : `<div style="font-size:11px;margin-top:4px">${stabPill}</div>`;
     const metricsTxt = `${vidTag} · Puntaje: <b>${it.ok ? (it.pts + '/100') : '0'}</b> · Ping: <b>${it.ok ? (it.ping_ms + ' ms') : '-'}</b> · Conexiones: <b>${escHtmlVr(it.conns)}</b> · Expira: <b>${escHtmlVr(it.exp_str)}</b>${countryPills}${extraLine}`;
 
     let sugStyle = "background:rgba(16,185,129,.11);border:1px solid rgba(16,185,129,.32);color:#bbf7d0";
-    let sugIcon = "✅";
+    let sugSvg = vpSvg("check");
     if(it.suggestion_kind === "promote"){
       sugStyle = "background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);color:#e0f2fe";
-      sugIcon = "💡";
+      sugSvg = vpSvg("up");
     } else if(it.suggestion_kind === "demote"){
       sugStyle = "background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.42);color:#fef3c7";
-      sugIcon = "⚠️";
+      sugSvg = vpSvg("alert");
     } else if(it.suggestion_kind === "down"){
       sugStyle = "background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.4);color:#fecaca";
-      sugIcon = "🔴";
+      sugSvg = vpSvg("x");
     }
     const applySugBtn = (sp && sp !== p)
-      ? `<button class="btn-success btn-sm" style="padding:3px 9px;font-size:11px;margin-top:5px" onclick="movePlaylistPos(${p},${sp},'${escHtmlVr(it.name)}')">Aplicar → #${sp}</button>`
+      ? `<button class="btn-success btn-sm" style="padding:3px 9px;font-size:11px;margin-top:5px" onclick="movePlaylistPos(${p},${sp},'${escHtmlVr(it.name)}')">Mover a #${sp}</button>`
       : "";
 
-    const sugBox = `<div style="${sugStyle};border-radius:8px;padding:7px 10px;min-width:225px;max-width:290px;font-size:11.5px;line-height:1.35"><div><b>${sugIcon} ${escHtmlVr(it.suggestion_title)}</b></div><div style="opacity:.88;font-size:11px;margin-top:2px">${escHtmlVr(it.suggestion_reason)}</div>${applySugBtn}</div>`;
+    const sugBox = `<div style="${sugStyle};border-radius:8px;padding:7px 10px;min-width:225px;max-width:290px;font-size:11.5px;line-height:1.35"><div style="display:flex;align-items:center;gap:5px">${sugSvg}<b>${escHtmlVr(it.suggestion_title)}</b></div><div style="opacity:.88;font-size:11px;margin-top:2px">${escHtmlVr(it.suggestion_reason)}</div>${applySugBtn}</div>`;
 
     const selOpts = Array.from({length:total}, (_,i)=>i+1).map(n=>`<option value="${n}" ${n===p?'selected':''}>Mover a #${n}</option>`).join("");
     const controls = `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">`
-      + (p !== 1 ? `<button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #1 Principal" onclick="movePlaylistPos(${p},1,'${escHtmlVr(it.name)}')">🥇 #1</button>` : '')
-      + (p !== 2 && total >= 2 ? `<button class="btn-primary btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #2 para cargar junto con la #1" onclick="movePlaylistPos(${p},2,'${escHtmlVr(it.name)}')">🥈 #2</button>` : '')
-      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p<=1?'disabled':''} title="Subir 1 puesto" onclick="movePlaylistPos(${p},${p-1},'${escHtmlVr(it.name)}')">⬆️</button>`
-      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p>=total?'disabled':''} title="Bajar 1 puesto" onclick="movePlaylistPos(${p},${p+1},'${escHtmlVr(it.name)}')">⬇️</button>`
+      + (p !== 1 ? `<button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #1 Principal" onclick="movePlaylistPos(${p},1,'${escHtmlVr(it.name)}')">#1</button>` : '')
+      + (p !== 2 && total >= 2 ? `<button class="btn-primary btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #2 Secundaria" onclick="movePlaylistPos(${p},2,'${escHtmlVr(it.name)}')">#2</button>` : '')
+      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p<=1?'disabled':''} title="Subir 1 puesto" onclick="movePlaylistPos(${p},${p-1},'${escHtmlVr(it.name)}')">${vpSvg('up')}</button>`
+      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p>=total?'disabled':''} title="Bajar 1 puesto" onclick="movePlaylistPos(${p},${p+1},'${escHtmlVr(it.name)}')">${vpSvg('down')}</button>`
       + `<select style="width:auto;margin:0;padding:4px 6px;font-size:11px;height:28px" onchange="if(Number(this.value)!==${p})movePlaylistPos(${p},Number(this.value),'${escHtmlVr(it.name)}')">${selOpts}</select>`
       + `</div>`;
 
@@ -2115,32 +2543,32 @@ async function movePlaylistPos(fromPos, toPos, name){
   const stb = itemObj.stability || {};
   const d7 = stb.drops_7d || 0;
   const destBadge = toPos === 1
-    ? '<span class="badge warn-b">🥇 #1 PRINCIPAL</span>'
-    : (toPos === 2 ? '<span class="badge info-b">🥈 #2 CARGA CON #1</span>' : `<span class="badge ok">Puesto #${toPos}</span>`);
+    ? '<span class="badge warn-b">#1 PRINCIPAL</span>'
+    : (toPos === 2 ? '<span class="badge info-b">#2 SECUNDARIA</span>' : `<span class="badge ok">Puesto #${toPos}</span>`);
   const roleDesc = toPos === 1
     ? "Abrirá de primera en todas las Apps y tendrá prioridad máxima en TV, Películas y Series."
     : (toPos === 2 ? "Cargará su catálogo de TV, Películas y Series en segundo plano junto con la Lista #1." : `Quedará ubicada en la posición #${toPos} de prioridad.`);
   const warnDropHtml = (toPos <= 2 && d7 >= 2)
-    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fecaca;font-size:11.5px">⚠️ <b>Aviso de estabilidad:</b> Esta lista registra <b>${d7} caídas en los últimos 7 días</b> (${stb.uptime_pct || 0}% uptime).</div>`
+    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fecaca;font-size:11.5px"><b>Aviso de estabilidad:</b> Esta lista registra <b>${d7} caídas en los últimos 7 días</b> (${stb.uptime_pct || 0}% uptime).</div>`
     : "";
   const dupWarnHtml = (toPos <= 2 && itemObj.duplicate_of_pos)
-    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fef3c7;font-size:11.5px">🔄 <b>Nota:</b> Comparte el mismo servidor/catálogo que la Lista #${itemObj.duplicate_of_pos}.</div>`
+    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fef3c7;font-size:11.5px"><b>Nota:</b> Comparte el mismo proveedor que la Lista #${itemObj.duplicate_of_pos}.</div>`
     : "";
 
   const ok = await askVpConfirm({
-    icon: toPos === 1 ? "🥇" : (toPos === 2 ? "🥈" : "🔀"),
+    svg: "layers",
     tone: (toPos <= 2 && d7 >= 3) ? "danger" : "info",
-    badge: "Super Admin · Prioridad en Turso DB",
+    badge: "Super Admin · Prioridad de Listas",
     title: `Mover ${name}`,
     okText: `Mover a #${toPos}`,
     bodyHtml: `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">`
       + `<span class="badge" style="background:rgba(148,163,184,.2);color:#e2e8f0">Actual #${fromPos}</span>`
-      + `<span style="color:#38bdf8;font-weight:800">➜</span>`
+      + `<span style="color:#38bdf8;font-weight:700">→</span>`
       + destBadge
       + (itemObj.pts !== undefined ? `<span style="font-size:11.5px;color:#94a3b8;margin-left:auto">Puntaje: <b>${itemObj.pts}/100</b></span>` : "")
       + `</div>`
       + `<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:6px">${roleDesc}</div>`
-      + `<div style="font-size:11.5px;color:#94a3b8">⚡ Se actualizará Turso DB al instante y las Apps sincronizarán al abrir <b>sin tocar ni reinstalar el APK</b>.</div>`
+      + `<div style="font-size:11.5px;color:#94a3b8">Se actualizará en tiempo real y las Apps sincronizarán al abrir <b>sin reinstalar el APK</b>.</div>`
       + warnDropHtml + dupWarnHtml
   });
   if(!ok){
@@ -2156,18 +2584,18 @@ async function movePlaylistPos(fromPos, toPos, name){
 async function applyAllSuggestedOrder(){
   if(!poSuggestedUrls.length) return;
   const ok = await askVpConfirm({
-    icon: "✨",
+    svg: "check",
     tone: "success",
-    badge: "Optimización Inteligente",
-    title: "¿Aplicar todo el orden sugerido?",
-    okText: "Sí, aplicar orden óptimo",
+    badge: "Optimización de Prioridad",
+    title: "¿Aplicar el orden sugerido?",
+    okText: "Aplicar orden óptimo",
     bodyHtml: `Se ordenarán tus listas priorizando:<br>`
       + `<div style="margin:6px 0 8px;padding-left:6px;font-size:12px;color:#e2e8f0">`
-      + `• 🌎 Cobertura Latina (🇦🇷 🇨🇴 🇺🇾 🇨🇱 🇵🇾 + 🇪🇸) y Deportes<br>`
-      + `• 🛡️ Estabilidad histórica (0 caídas recientes arriba)<br>`
-      + `• ⚡ Menor ping, más conexiones libres y catálogos distintos en #1 y #2`
+      + `• Cobertura Latina (AR, CO, UY, CL, PY, ES) y Deportes<br>`
+      + `• Estabilidad histórica (0 caídas recientes arriba)<br>`
+      + `• Menor latencia, holgura de conexiones y proveedores distintos en #1 y #2`
       + `</div>`
-      + `<div style="font-size:11.5px;color:#94a3b8">Las Apps tomarán el nuevo orden automáticamente al abrir sin reinstalar nada.</div>`
+      + `<div style="font-size:11.5px;color:#94a3b8">Las Apps tomarán el nuevo orden automáticamente al abrir.</div>`
   });
   if(!ok) return;
   showToast("Aplicando orden sugerido en Turso DB...","info");
@@ -2205,12 +2633,12 @@ async function installPwa(){
   }
   if(isIosSafari){
     await askVpConfirm({
-      icon: "📲",
+      svg: "phone",
       tone: "info",
       badge: "Instalar en iPhone / iPad",
       title: "Agregar VP Panel a tu pantalla",
       okText: "Entendido",
-      bodyHtml: "1. Toca el botón <b>Compartir (⬆️)</b> en la barra de Safari.<br>2. Selecciona <b>«Agregar a pantalla de inicio»</b>.<br>3. Pulsa <b>Agregar</b> para tener la App directa siempre sincronizada."
+      bodyHtml: "1. Toca el botón <b>Compartir</b> en la barra de Safari.<br>2. Selecciona <b>«Agregar a pantalla de inicio»</b>.<br>3. Pulsa <b>Agregar</b> para abrir el Panel como aplicación."
     });
   }
 }
