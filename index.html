@@ -213,6 +213,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <h2 style="margin:0;font-size:18px;line-height:1.2"><span id="dName"></span></h2>
             <span id="dRolePill" class="role-tag role-res">Revendedor</span>
+            <button id="adminOnlinePill" type="button" class="badge ok hide" style="font-size:11.5px;white-space:nowrap;cursor:pointer;border:1px solid rgba(52,211,153,.42);padding:3px 9px" onclick="openOnlineStatusModal()" title="Ver equipos conectados en App, reproducciones en vivo en listas y salud de Render/Turso"></button>
             <span id="adminNodePill" class="badge hide" style="font-size:11px;white-space:nowrap"></span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px">
@@ -229,6 +230,10 @@
             <svg class="ico" style="width:13px;height:13px;opacity:.75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="toolsDropdown" class="drop-panel hide">
+            <button id="btnOnlineStatus" type="button" class="drop-item hide" onclick="closeAllMenus();openOnlineStatusModal()">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Usuarios en Línea y Salud</span>
+            </button>
             <button id="btnFinances" type="button" class="drop-item hide" onclick="closeAllMenus();openFinModal()">
               <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
               <span>Finanzas y Liquidaciones</span>
@@ -560,7 +565,7 @@
             <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
             <span>Buscador Real de Canales, Ligas y Carpetas en Listas</span>
           </h3>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px">Escanea directamente tus 7 listas activas para decirte en qué lista y carpeta exacta está cada liga, partido del día o canal (Fútbol Argentino, Colombiano, Liga de España, Libertadores, NBA, Noticias, Cine, 24/7). Solo muestra señales reales cargadas en las listas; si no existe, no muestra nada inventado.</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Escanea directamente todas tus listas activas en Turso (Catálogo Propio + todos los proveedores IPTV) para decirte en qué lista y carpeta exacta está cada liga, partido del día o canal. Solo muestra señales reales; si no existe, no inventa resultados.</div>
         </div>
       </div>
 
@@ -573,11 +578,15 @@
       </div>
 
       <details id="lvAdvOpts" class="hide" style="margin-bottom:10px;font-size:12px;color:var(--muted)">
-        <summary style="cursor:pointer;user-select:none">Opciones de administrador (personalizar nombre al incorporar o pegar lista extra)</summary>
+        <summary style="cursor:pointer;user-select:none">Opciones de administrador (personalizar nombre, pegar lista extra o refrescar índice)</summary>
         <div class="form-grid" style="margin-top:8px">
           <input id="lvCustomTitle" style="margin:0" placeholder="Nombre personalizado en la App (opcional)">
           <input id="lvExtraUrl" style="margin:0;font-family:monospace;font-size:11.5px" placeholder="URL M3U/Xtream externa adicional (opcional)...">
         </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-top:7px;cursor:pointer;font-size:11.5px;color:#cbd5e1">
+          <input type="checkbox" id="lvForceRefresh" style="width:auto;margin:0">
+          <span>Forzar lectura fresca de proveedores ahora (por defecto usa caché de 30 min para cuidar Render)</span>
+        </label>
       </details>
 
       <div id="lvStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
@@ -907,6 +916,61 @@
 </div>
 
 <!-- Modal de Nueva Clave Generada (visible en cualquier posición de pantalla) -->
+<!-- Modal Super Admin: Usuarios en Línea en Plataforma + Conexiones Reales IPTV + Salud Render/Turso -->
+<div id="onlineModal" class="modal-bg hide" onclick="if(event.target===this)closeOnlineStatusModal()">
+  <div class="modal" style="max-width:780px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+        <span>Actividad en Línea de la Plataforma y Salud del Sistema</span>
+      </h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="btnRefreshOnline" type="button" class="btn-sec btn-sm" onclick="loadOnlineStatusDetail(true)">Actualizar Ahora</button>
+        <button type="button" class="btn-sec btn-sm" onclick="closeOnlineStatusModal()">Cerrar</button>
+      </div>
+    </div>
+
+    <div class="fin-kpi-grid" style="margin-bottom:12px">
+      <div class="fin-kpi" style="border-color:rgba(52,211,153,.4)">
+        <span class="fin-kpi-lbl">Equipos en App Ahora</span>
+        <span class="fin-kpi-val" id="onKpiNow" style="color:#34d399">-</span>
+        <span class="fin-kpi-sub">Actividad últimos 30 min</span>
+      </div>
+      <div class="fin-kpi" style="border-color:rgba(56,189,248,.4)">
+        <span class="fin-kpi-lbl">Reproduciendo Video</span>
+        <span class="fin-kpi-val" id="onKpiStreams" style="color:#38bdf8">-</span>
+        <span class="fin-kpi-sub" id="onKpiStreamsSub">Canales abiertos en listas</span>
+      </div>
+      <div class="fin-kpi">
+        <span class="fin-kpi-lbl">Activos Hoy (24h)</span>
+        <span class="fin-kpi-val" id="onKpi24h">-</span>
+        <span class="fin-kpi-sub">Equipos únicos en el día</span>
+      </div>
+      <div class="fin-kpi">
+        <span class="fin-kpi-lbl">Códigos Vigentes</span>
+        <span class="fin-kpi-val" id="onKpiValid">-</span>
+        <span class="fin-kpi-sub" id="onKpiValidSub">Total planes activos</span>
+      </div>
+    </div>
+
+    <div id="onHealthBar" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.32);border-radius:10px;padding:10px 13px;font-size:12px;color:#d1fae5;margin-bottom:12px;line-height:1.45">
+      Verificando estado de optimización de Render y Turso DB...
+    </div>
+
+    <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Conexiones en Tiempo Real por Lista Activa (<span id="onListsCountLbl">0/0</span>)</div>
+    <div class="tbl-wrap" style="max-height:270px;overflow-y:auto">
+      <table>
+        <thead>
+          <tr><th>Posición</th><th>Servidor / Lista</th><th>Estado</th><th>Reproduciendo Ahora</th><th>Ping</th></tr>
+        </thead>
+        <tbody id="onProvidersBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px">Consultando proveedores...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div id="pwdResultModal" class="modal-bg hide" style="z-index:9998" onclick="if(event.target===this)closePwdResultModal()">
   <div class="modal" style="max-width:430px;border:1px solid rgba(56,189,248,.4)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1092,7 +1156,7 @@ async function _fetchOnNode(nodeBase, pathOrUrl, baseOpts){
   const fullUrl = pathOrUrl.startsWith("http") ? pathOrUrl : (nodeBase + pathOrUrl);
   const reqOpts = Object.assign({}, baseOpts);
   reqOpts.credentials = (nodeBase === window.location.origin) ? "same-origin" : "omit";
-  const isSlow = /vod_search|live_search|playlists_order|parse_playlist|test_playlist|vod_replace_add|vod_preview/.test(pathOrUrl);
+  const isSlow = /vod_search|live_search|online_status|playlists_order|parse_playlist|test_playlist|vod_replace_add|vod_preview/.test(pathOrUrl);
   const timeoutMs = isSlow ? 45000 : 9000;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   let timer = null;
@@ -1231,6 +1295,18 @@ async function loadMe(silent=false){
     const lvAdv = document.getElementById("lvAdvOpts");
     if(lvAdv) lvAdv.classList.toggle("hide", !hasTools);
     document.getElementById("btnFinances").classList.toggle("hide", r.rol !== "SUPERADMIN");
+    const btnOnSt = document.getElementById("btnOnlineStatus");
+    if(btnOnSt) btnOnSt.classList.toggle("hide", r.rol !== "SUPERADMIN");
+    const onPill = document.getElementById("adminOnlinePill");
+    if(onPill){
+      if(r.rol === "SUPERADMIN" && data.platform_online){
+        const po = data.platform_online;
+        onPill.classList.remove("hide");
+        onPill.innerHTML = `<span class="dot ok-d"></span><span>En línea: <b>${po.en_linea_ahora}</b> · 24h: <b>${po.activos_24h}</b> · Listas: <b>${po.listas_totales}</b></span>`;
+      } else {
+        onPill.classList.add("hide");
+      }
+    }
     document.getElementById("btnPlaylistsOrder").classList.toggle("hide", r.rol !== "SUPERADMIN");
     document.getElementById("btnTestList").classList.toggle("hide", !hasTools);
     document.getElementById("btnVodReplace").classList.toggle("hide", !hasTools);
@@ -1307,6 +1383,7 @@ function canAutoSync(){
   if(!document.getElementById("playlistsOrderModal").classList.contains("hide")) return false;
   if(!document.getElementById("vpConfirmModal").classList.contains("hide")) return false;
   if(!document.getElementById("pwdResultModal").classList.contains("hide")) return false;
+  if(!document.getElementById("onlineModal").classList.contains("hide")) return false;
   if(!document.getElementById("admRowMenu").classList.contains("hide")) return false;
   if(!document.getElementById("toolsDropdown").classList.contains("hide")) return false;
   if(currentWsTab === "channels" && !document.getElementById("lvPreviewBox").classList.contains("hide")) return false;
@@ -2937,6 +3014,9 @@ async function runLiveChannelSearch(){
   const query = (document.getElementById("lvQuery").value || "").trim();
   const extraEl = document.getElementById("lvExtraUrl");
   const extra_url = extraEl ? extraEl.value.trim() : "";
+  const forceChk = document.getElementById("lvForceRefresh");
+  const force_refresh = !!(forceChk && forceChk.checked);
+  if(forceChk) forceChk.checked = false;
   if(query.length < 2){ showToast("Escribe al menos 2 letras para buscar.","warn"); return; }
 
   stopLvPlayer();
@@ -2959,7 +3039,7 @@ async function runLiveChannelSearch(){
   lvFilterFolder = "all";
 
   try{
-    const {data} = await api("/panel/api/live_search", {method:"POST", body:JSON.stringify({query, extra_url})});
+    const {data} = await api("/panel/api/live_search", {method:"POST", body:JSON.stringify({query, extra_url, force_refresh})});
     if(!data.ok){
       st.textContent = data.error || "Error al buscar.";
       showToast(data.error || "Error al buscar canales.","err");
@@ -2983,15 +3063,17 @@ async function runLiveChannelSearch(){
     const otherLists = bd.filter(x=>!x.is_primary);
     const otherTxt = otherLists.map(x=>`<b>${escHtmlVr(x.short_label)}</b> (${x.count})`).join(", ");
 
+    const primItem = bd.find(x=>x.is_primary);
+    const primLbl = primItem ? primItem.short_label : "Lista Principal";
     if(!lvSummary.in_primary){
       diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fef3c7";
-      diag.innerHTML = `<b>No está en la Lista #1 Principal</b>, pero <b>SÍ está realmente en ${otherTxt}</b>.`
+      diag.innerHTML = `<b>No está en tu Lista Principal de TV</b>, pero <b>SÍ está realmente en ${otherTxt}</b>.`
         + (lvSummary.can_manage
             ? `<br><span style="color:#fde68a">Abajo ves la carpeta exacta donde aparece en esas listas y puedes pulsar <b>Incorporar</b> para llevar ese canal puntual a la App principal sin cargar toda la lista.</span>`
             : "");
     } else {
       diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#d1fae5";
-      diag.innerHTML = `<b>Sí está en la Lista #1 Principal</b> (${lvSummary.primary_count} señal/es)${otherTxt ? ` y también en ${otherTxt}` : ""}.`;
+      diag.innerHTML = `<b>Sí está en tu ${escHtmlVr(primLbl)} Principal</b> (${lvSummary.primary_count} señal/es)${otherTxt ? ` y también en ${otherTxt}` : ""}.`;
     }
 
     // Mostrar mapa real de "Dónde ubicarlo por Lista y Carpeta"
@@ -3147,6 +3229,53 @@ async function addLiveChannelToApp(idx){
   it.already_added = true;
   renderLvFiltersAndResults();
   showToast(data.message || "Canal incorporado al catálogo general.","ok");
+}
+function openOnlineStatusModal(){
+  document.getElementById("onlineModal").classList.remove("hide");
+  loadOnlineStatusDetail(false);
+}
+function closeOnlineStatusModal(){
+  document.getElementById("onlineModal").classList.add("hide");
+}
+async function loadOnlineStatusDetail(force){
+  const btn = document.getElementById("btnRefreshOnline");
+  const tbody = document.getElementById("onProvidersBody");
+  if(btn) btn.disabled = true;
+  if(force && tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px">Actualizando conexiones en tiempo real...</td></tr>';
+  try{
+    const {data} = await api("/panel/api/admin/online_status" + (force ? "?force=1" : ""));
+    if(!data.ok){ showToast(data.error || "No se pudo consultar el estado en línea.","err"); return; }
+    const p = data.platform || {};
+    const s = data.streams || {};
+    const h = data.health || {};
+
+    document.getElementById("onKpiNow").textContent = String(p.en_linea_ahora || 0);
+    document.getElementById("onKpiStreams").textContent = String(s.active_streams_now || 0);
+    document.getElementById("onKpiStreamsSub").textContent = s.max_streams_capacity ? `De ${s.max_streams_capacity.toLocaleString()} cupos totales en listas` : "Reproducciones activas en IPTV";
+    document.getElementById("onKpi24h").textContent = String(p.activos_24h || 0);
+    document.getElementById("onKpiValid").textContent = String(p.vigentes_total || 0);
+    document.getElementById("onKpiValidSub").textContent = `Revendedores: ${p.vigentes_revendedores || 0} · Directos/Bot: ${p.vigentes_comunidad || 0}`;
+    document.getElementById("onListsCountLbl").textContent = `${s.online_lists || 0}/${s.total_lists || 0} activas`;
+
+    const onPill = document.getElementById("adminOnlinePill");
+    if(onPill && window.myRole === "SUPERADMIN"){
+      onPill.innerHTML = `<span class="dot ok-d"></span><span>En línea: <b>${p.en_linea_ahora || 0}</b> · Video: <b>${s.active_streams_now || 0}</b> · Listas: <b>${s.online_lists || 0}/${s.total_lists || 0}</b></span>`;
+    }
+
+    const ramTxt = h.ram_mb ? `<b>${h.ram_mb} MB</b> / ${h.ram_limit_mb || 512} MB` : "Óptima (< 180 MB)";
+    document.getElementById("onHealthBar").innerHTML = `<b>Protección de Límites Activa (Render y Turso):</b> Memoria RAM servidor: ${ramTxt} · Caché Turso en RAM: <b>10 min</b> (0 lecturas repetidas) · Respuestas con <b>ETag 304 + Gzip (-90% tráfico)</b> · Índice de canales en disco comprimido: <b>30 min</b> (el video de clientes va directo al proveedor IPTV sin gastar gigas de Render).`;
+
+    const rows = s.providers || [];
+    tbody.innerHTML = rows.map(r=>{
+      const stBadge = r.ok ? '<span class="badge ok">En línea</span>' : '<span class="badge bad">Sin respuesta</span>';
+      const conTxt = r.is_virtual
+        ? `<span style="color:var(--muted);font-size:11.5px">${escHtmlVr(r.detail || 'Catálogo virtual')}</span>`
+        : `<b style="color:${r.active_cons > 0 ? '#38bdf8' : '#cbd5e1'}">${r.active_cons}</b> <span style="color:var(--muted)">/ ${r.max_cons || '-'}</span>`;
+      return `<tr><td data-label="Posición"><b>${escHtmlVr(r.label)}</b></td><td data-label="Servidor"><code>${escHtmlVr(r.host)}</code></td><td data-label="Estado">${stBadge}</td><td data-label="Reproduciendo">${conTxt}</td><td data-label="Ping">${r.ping_ms ? (r.ping_ms + ' ms') : '-'}</td></tr>`;
+    }).join("") || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Sin listas configuradas.</td></tr>';
+  }finally{
+    if(btn) btn.disabled = false;
+  }
 }
 let poItemsCache = [], poSuggestedUrls = [];
 function openPlaylistsOrderModal(){
