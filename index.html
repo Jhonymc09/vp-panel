@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Panel Revendedor — VP Play+</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+<style>
+  :root{--bg:#090d16;--card:#111827;--card2:#0f172a;--border:#1e293b;--border2:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--primary:#0284c7;--primary-h:#0369a1;--success:#059669;--warn:#d97706;--danger:#dc2626}
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:min(1320px,96vw);margin:0 auto;padding:18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  h1,h2,h3{margin:0 0 12px;color:#f8fafc;font-weight:700;letter-spacing:-0.01em}
+  h2{font-size:clamp(16px,2.5vw,20px)}
+  .ttl{display:flex;align-items:center;gap:8px;font-size:clamp(14px,2vw,16px)}
+  .accent{color:var(--accent)}
+  .ico{width:15px;height:15px;flex-shrink:0;display:inline-block;vertical-align:middle}
+  .ico-lg{width:18px;height:18px}
+  input,select,textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:#f8fafc;margin-bottom:10px;font-size:clamp(12.5px,1.5vw,13.5px);outline:none;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  .pwd-wrap{position:relative;margin-bottom:10px}
+  .pwd-wrap input{margin-bottom:0;padding-right:42px}
+  .pwd-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;color:var(--muted);padding:6px 8px;display:inline-flex;align-items:center;justify-content:center}
+  .pwd-eye:hover{color:#fff}
+  button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;font-weight:600;font-size:clamp(12px,1.5vw,13px);transition:background .15s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover:not(:disabled){background:var(--primary-h)}
+  .btn-success{background:var(--success);color:#fff}.btn-success:hover:not(:disabled){background:#047857}
+  .btn-warn{background:var(--warn);color:#fff}.btn-warn:hover:not(:disabled){background:#b45309}
+  .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover:not(:disabled){background:#b91c1c}
+  .btn-sec{background:#1e293b;color:#e2e8f0;border:1px solid var(--border2)}.btn-sec:hover:not(:disabled){background:#334155}
+  .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(56,189,248,.35)}.btn-ghost:hover{background:rgba(56,189,248,.1)}
+  .btn-link{background:transparent;color:var(--accent);font-size:13px;padding:6px 0;text-decoration:underline}
+  .btn-sm{padding:6px 10px;font-size:clamp(11.5px,1.4vw,12px);border-radius:7px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center}
+  .stat .num{font-size:clamp(18px,3vw,24px);font-weight:800;color:var(--accent);line-height:1.15;white-space:nowrap}
+  .stat .lbl{font-size:clamp(11px,1.4vw,12px);color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:10px}
+  .form-grid input,.form-grid select{margin:0}
+  .plans{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
+  .demo-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:10px}
+  .demo-bar select{width:auto;min-width:175px;margin:0}
+  .custom-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .custom-row input{flex:1;min-width:160px;margin:0}
+  .badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;letter-spacing:.02em}
+  .ok{background:rgba(6,78,59,.75);color:#34d399;border:1px solid rgba(52,211,153,.25)}
+  .bad{background:rgba(127,29,29,.75);color:#fca5a5;border:1px solid rgba(252,165,165,.25)}
+  .info-b{background:rgba(12,74,110,.75);color:#38bdf8;border:1px solid rgba(56,189,248,.25)}
+  .warn-b{background:rgba(120,53,15,.75);color:#fbbf24;border:1px solid rgba(251,191,36,.25)}
+  .alert-low{background:rgba(69,26,3,.65);border:1px solid rgba(217,119,6,.5);color:#fde68a;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:clamp(12px,1.5vw,13px);display:flex;align-items:center;gap:8px}
+  .res-card{background:linear-gradient(135deg,#0c4a6e,#0f172a);border:1px solid var(--primary);border-radius:12px;padding:16px;margin-top:14px;word-break:break-word}
+  .res-code{font-size:clamp(22px,4vw,28px);font-weight:900;letter-spacing:3px;color:var(--accent);margin:4px 0}
+  .res-meta{font-size:clamp(12px,1.5vw,13px);color:#cbd5e1;line-height:1.55}
+  .pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap;gap:8px}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:clamp(12px,1.4vw,13px)}
+  th{background:var(--card2);color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(30,41,59,.35)}
+  .nowrap{white-space:nowrap}
+  .act-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  #adminBox .act-row .btn-sm{padding:5px 8px;font-size:11.5px}
+  .badge-stack{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .hide{display:none !important}
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:650px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .tl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .tl-grid>*{min-width:0}
+  .tl-player-card{background:#000;border-radius:10px;padding:8px;border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between}
+  .price-col{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
+  .price-col h4{margin:0 0 10px;font-size:clamp(11px,1.4vw,12.5px);color:var(--accent);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .price-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:clamp(11.5px,1.5vw,13px)}
+  .price-row span:first-child{white-space:nowrap}
+  .price-row:last-child{border-bottom:0}
+  .price-val{font-weight:700;color:#f8fafc;white-space:nowrap}
+  .price-unit{font-size:11px;color:var(--muted);margin-left:3px;font-weight:500}
+  @media(max-width:640px){
+    .price-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:768px){
+    .tl-grid{grid-template-columns:1fr}
+    .tl-player-card{order:-1}
+    #tlGroupFilter{max-width:100% !important;width:100%}
+    #tlChanList{max-height:220px !important}
+    .modal{padding:14px}
+    .wrap{padding:10px}
+    .card{padding:14px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .plans button{flex:1 1 calc(50% - 4px)}
+    .demo-bar select,.demo-bar button{width:100%}
+    .tbl-wrap{border:0;overflow:visible}
+    table,thead,tbody,th,td,tr{display:block;width:100%}
+    thead{display:none}
+    tr{margin-bottom:10px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:10px 12px}
+    td{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding:7px 0;text-align:right;white-space:nowrap}
+    td:last-child{border-bottom:0;justify-content:flex-end;padding-top:10px;white-space:normal}
+    td::before{content:attr(data-label);font-weight:600;color:var(--muted);font-size:12px;text-align:left;flex-shrink:0;white-space:nowrap}
+    .act-row{flex-wrap:wrap;justify-content:flex-end}
+    .badge-stack{flex-wrap:wrap;justify-content:flex-end}
+  }
+  .toast-box{position:fixed;bottom:18px;right:18px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:360px;width:calc(100% - 36px);pointer-events:none}
+  .toast{pointer-events:auto;background:#111827;border:1px solid var(--border2);border-left:4px solid var(--accent);color:#f8fafc;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;align-items:flex-start;gap:10px;animation:toastIn .2s ease-out}
+  .toast.ok{border-left-color:#10b981}
+  .toast.warn{border-left-color:#f59e0b}
+  .toast.err{border-left-color:#ef4444}
+  .toast-close{margin-left:auto;background:transparent;color:var(--muted);padding:0 4px;font-size:15px;line-height:1}
+  .toast-close:hover{color:#fff}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .sync-banner{background:linear-gradient(90deg,rgba(6,78,59,.62),rgba(15,23,42,.95));border:1px solid rgba(52,211,153,.42);color:#ecfdf5;padding:11px 14px;border-radius:11px;margin-bottom:14px;font-size:12.5px;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sync-banner.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="backupSyncBanner" class="sync-banner hide">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:230px">
+      <span style="font-size:18px;flex-shrink:0">🛡️</span>
+      <div><b>Modo Respaldo Sincronizado Activo:</b> El servidor principal está en mantenimiento temporal; estás conectado automáticamente al servidor de respaldo. <b>Tus créditos, códigos y clientes están 100% sincronizados</b> y ningún cambio se pierde.</div>
+    </div>
+    <span class="badge ok" style="flex-shrink:0">● Sincronizado en Tiempo Real</span>
+  </div>
+  <div id="loginBox" class="card" style="max-width:420px;margin:48px auto">
+    <h2 class="ttl" style="font-size:20px;margin-bottom:6px">
+      <svg class="ico ico-lg accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+      <span><span class="accent">VP Play+</span> Acceso</span>
+    </h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:0;margin-bottom:14px">Ingresa con tu correo <b>usuario@vpmas.com</b> y tu clave de acceso.</p>
+    <input id="lEmail" placeholder="usuario@vpmas.com" autocomplete="username">
+    <div class="pwd-wrap">
+      <input id="lPass" type="password" placeholder="Contraseña (8 caracteres)" autocomplete="current-password">
+      <button type="button" class="pwd-eye" onclick="toggleEye()" title="Mostrar u ocultar clave">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="doLogin()">Iniciar Sesión</button>
+    <button id="btnInstallPwaLogin" type="button" class="btn-sec hide" style="width:100%;margin-top:8px;border-color:rgba(56,189,248,.45);color:#e0f2fe" onclick="installPwa()">📲 Instalar App del Panel en mi dispositivo</button>
+    <div style="text-align:center;margin-top:10px">
+      <button type="button" class="btn-link" onclick="reqForgotPwd()">¿Olvidaste tu clave? Solicitar nueva clave</button>
+    </div>
+    <p id="lErr" style="color:#f87171;font-size:13px;margin-top:8px;margin-bottom:0"></p>
+    <p id="lOk" style="color:#34d399;font-size:13px;margin-top:8px;margin-bottom:0"></p>
+  </div>
+
+  <div id="dashBox" class="hide">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0;font-size:20px">Panel <span class="accent" id="dName"></span></h2>
+        <small id="dEmail" style="color:var(--muted);font-size:12.5px"></small>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncPill" style="font-size:11.5px;color:var(--muted);white-space:nowrap"></span>
+        <button class="btn-sec btn-sm" onclick="loadMe(false)" title="Actualizar datos ahora">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Actualizar
+        </button>
+        <button class="btn-ghost btn-sm" onclick="openDownloadsModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargas
+        </button>
+        <button id="btnTestList" class="btn-ghost btn-sm hide" onclick="openTestListModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Probar Lista
+        </button>
+        <button id="btnPlaylistsOrder" class="btn-ghost btn-sm hide" onclick="openPlaylistsOrderModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Orden de Listas
+        </button>
+        <button id="btnVodReplace" class="btn-ghost btn-sm hide" onclick="openVodReplaceModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          Películas / VOD
+        </button>
+        <button id="btnFinances" class="btn-ghost btn-sm hide" onclick="openFinModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+          Finanzas
+        </button>
+        <button id="btnInstallPwa" class="btn-primary btn-sm hide" onclick="installPwa()">
+          Instalar App
+        </button>
+        <button class="btn-ghost btn-sm" onclick="openPriceModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Catálogo de Precios
+        </button>
+        <button class="btn-sec btn-sm" onclick="doLogout()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Salir
+        </button>
+      </div>
+    </div>
+
+    <div id="apkUpdateAlert" class="hide" style="background:rgba(12,74,110,.65);border:1px solid rgba(56,189,248,.45);color:#e0f2fe;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <div><b>Nueva versión disponible:</b> <span id="apkUpdLabel">VP Play+</span>. Comparte el código Downloader y enlace con tus clientes.</div>
+        <div id="apkUpdNotes" class="hide" style="margin-top:4px;font-size:12px;color:#bae6fd"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary btn-sm" onclick="openDownloadsModal()">Ver Mejoras y Copiar</button>
+        <button class="btn-sec btn-sm" onclick="dismissApkUpdateBanner()">Entendido</button>
+      </div>
+    </div>
+
+    <div id="lowAlert" class="alert-low hide">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span><b>Saldo bajo:</b> Puedes solicitar una recarga abajo adjuntando tu comprobante para validación inmediata.</span>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><div class="num" id="dCreds">0</div><div class="lbl">Créditos (1 = 1 Mes)</div></div>
+      <div class="stat"><div class="num" id="dSold">0</div><div class="lbl">Créditos Vendidos</div></div>
+      <div class="stat"><div class="num">Ilimitado</div><div class="lbl">Demos Hoy: <span id="dDemosHoy">0</span></div></div>
+      <div class="stat"><div class="num" id="dDl">-</div><div class="lbl">Código Downloader</div></div>
+    </div>
+
+    <!-- Tarjeta Informativa de Liquidación Mensual (Visible para Manager 40/60 y Socio 30/70) -->
+    <div id="settlementBox" class="card hide" style="border-color:rgba(56,189,248,.42);background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(15,23,42,.82))">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3 class="ttl" style="margin:0">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span id="settleTitle">Mi Liquidación Mensual Informativa</span>
+          </h3>
+          <span id="settleStatusBadge" class="badge warn-b">⏳ Pendiente de enviar</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="mySettleMonth" style="width:auto;margin:0;padding:5px 10px;height:32px;font-size:12px" onchange="changeMySettlementMonth(this.value)"></select>
+          <button class="btn-success btn-sm" onclick="copyMySettlementSummary()">📋 Copiar Resumen del Mes</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-bottom:8px">
+        <div class="stat"><div class="num" id="stCreds" style="font-size:20px">0</div><div class="lbl">Créditos Activados (Mes)</div></div>
+        <div class="stat"><div class="num" id="stBruto" style="font-size:20px">$0</div><div class="lbl">Total Recaudado (100%)</div></div>
+        <div class="stat"><div class="num" id="stMia" style="font-size:20px;color:#4ade80">$0</div><div class="lbl" id="stMiaLbl">Tu Ganancia (30%)</div></div>
+        <div class="stat" style="border-color:rgba(56,189,248,.5)"><div class="num" id="stAdmin" style="font-size:20px;color:#38bdf8">$0</div><div class="lbl" id="stAdminLbl">A Enviar al Admin (70%)</div></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted)">💡 <i>Cálculo informativo automático según los créditos que activaste este mes y el precio pactado de cada operación.</i></div>
+      <div id="supSubmgrBox" class="hide" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px">👁️ Supervisión Mensual de Socios a tu Cargo</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Socio</th><th>Reparto</th><th>Créd. Mes</th><th>Recaudado</th><th>Ganancia Socio</th><th>A Enviar al Admin</th><th>Estado</th></tr></thead>
+            <tbody id="supSubmgrBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminBox" class="card hide" style="border-color:rgba(217,119,6,.45)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <h3 id="admTitle" class="ttl" style="margin:0">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Gestión de Revendedores</span>
+        </h3>
+        <input id="admSearch" style="max-width:280px;margin:0" placeholder="Buscar revendedor o correo..." oninput="onAdmSearch()">
+      </div>
+      <div id="distNote" class="hide" style="font-size:12.5px;color:#fbbf24;margin-bottom:10px">Modo Distribuidor: puedes crear cuentas de revendedores para tu red y transferirles créditos descontándolos de tu propio saldo disponible.</div>
+      <div id="mgrNote" class="hide" style="font-size:12.5px;color:#38bdf8;margin-bottom:10px">Modo Manager: puedes crear y administrar Revendedores, Distribuidores (con precio por crédito pactado) y Socios 30/70 bajo tu supervisión.</div>
+      <div id="submgrNote" class="hide" style="font-size:12.5px;color:#a78bfa;margin-bottom:10px">Modo Socio Comercial: puedes crear y recargar Revendedores sin comprar créditos por adelantado. Si un cliente desea perfil Distribuidor, coordínalo con tu Manager directo.</div>
+      <div class="form-grid">
+        <input id="aUser" placeholder="Usuario (ej: carlos)">
+        <input id="aName" placeholder="Nombre completo">
+        <input id="aCreds" type="number" min="0" placeholder="Créditos (meses)">
+        <select id="aRol" class="hide" onchange="onAdmRolChange()">
+          <option value="RESELLER">Revendedor (solo vende)</option>
+          <option id="optRolDist" value="DISTRIBUTOR">Distribuidor (crea revendedores — mín. 100 créd.)</option>
+          <option id="optRolSubMgr" value="SUBMANAGER">Socio Comercial (30% ganancia / 70% Admin — solo revendedores)</option>
+          <option id="optRolMgr" value="MANAGER">Manager (40% ganancia / 60% Admin — red completa)</option>
+        </select>
+        <input id="aPrecioCredito" type="number" min="0" class="hide" placeholder="Precio pactado por crédito $ (ej: 700, 650, 800)">
+        <input id="aComisionPct" type="number" min="5" max="85" class="hide" placeholder="% Ganancia Socio/Manager (ej: 30 o 40)">
+      </div>
+      <div class="plans" style="margin-bottom:12px">
+        <button id="admCreateBtn" class="btn-primary btn-sm" onclick="admCreate(0)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Crear Cuenta
+        </button>
+        <button id="admDemo24Btn" class="btn-warn btn-sm" onclick="admCreate(24)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Demo Panel 24h
+        </button>
+        <button id="admDemo48Btn" class="btn-warn btn-sm" onclick="admCreate(48)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Demo Panel 48h
+        </button>
+      </div>
+      <div id="admNewCard" class="res-card hide" style="margin-bottom:12px">
+        <div id="admNewText"></div>
+        <button id="admCopyWaBtn" class="btn-success btn-sm" style="margin-top:10px" onclick="copyAdmWa()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar Datos para WhatsApp
+        </button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Correo</th><th>Nombre</th><th>Créditos</th><th>Vendidos</th><th>Demos Hoy</th><th>Creado</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="admBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="admPagerInfo">Mostrando 0 de 0</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sec btn-sm" id="admPrevBtn" onclick="changeAdmPage(-1)">Anterior</button>
+          <button class="btn-sec btn-sm" id="admNextBtn" onclick="changeAdmPage(1)">Siguiente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="ttl">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>Generar Nuevo Código</span>
+      </h3>
+      <div class="form-grid">
+        <input id="cName" placeholder="Nombre o referencia del cliente (ej: Juan Sala)">
+        <select id="cPantallas">
+          <option value="2">2 Pantallas — Estándar (1 crédito / mes)</option>
+          <option value="4">4 Pantallas — Familiar (2 créditos / mes)</option>
+        </select>
+      </div>
+      <div class="plans">
+        <button class="btn-primary" onclick="genCode(1,false)">1 Mes</button>
+        <button class="btn-primary" onclick="genCode(3,false)">3 Meses</button>
+        <button class="btn-primary" onclick="genCode(6,false)">6 Meses</button>
+        <button class="btn-primary" onclick="genCode(9,false)">9 Meses</button>
+        <button class="btn-primary" onclick="genCode(12,false)">12 Meses</button>
+      </div>
+      <div class="demo-bar">
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600">Prueba gratis (1 pantalla):</span>
+        <select id="demoMins">
+          <option value="10">10 minutos</option>
+          <option value="15">15 minutos</option>
+          <option value="20">20 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="45">45 minutos</option>
+          <option value="60">60 minutos (1 hora)</option>
+        </select>
+        <button class="btn-warn btn-sm" onclick="genCode(0,true)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Generar Demo
+        </button>
+      </div>
+      <div class="custom-row">
+        <input id="customMonths" type="number" min="1" max="60" placeholder="Otro # meses (ej: 15)">
+        <button class="btn-success" onclick="genCustom()">Crear Plan Personalizado</button>
+      </div>
+
+      <div id="genCard" class="res-card hide">
+        <div style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:.04em">Código Generado con Éxito</div>
+        <div class="res-code" id="resCode">000000</div>
+        <div class="res-meta" id="resMeta"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-primary btn-sm" onclick="copyCodeOnly()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Solo Código
+          </button>
+          <button class="btn-success btn-sm" onclick="copyWa()">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Copiar Mensaje WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <h3 class="ttl" style="margin:0">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Mis Clientes y Códigos</span>
+        </h3>
+        <input id="searchBox" style="max-width:300px;margin:0" placeholder="Buscar por código o cliente..." oninput="onSearch()">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Código</th><th>Cliente</th><th>Plan</th><th>Estado</th><th>Vence</th><th>Pantallas</th><th>Acciones</th></tr></thead>
+          <tbody id="codesBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pagerInfo">Mostrando 0 de 0</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sec btn-sm" id="prevBtn" onclick="changePage(-1)">Anterior</button>
+          <button class="btn-sec btn-sm" id="nextBtn" onclick="changePage(1)">Siguiente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h3 class="ttl" style="margin:0">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Recargas y Soporte</span>
+        </h3>
+        <button class="btn-ghost btn-sm" onclick="openPriceModal()">Ver Catálogo de Precios</button>
+      </div>
+      <select id="supTipo" onchange="onSupTipoChange()">
+        <option value="recarga">Solicitar Recarga de Créditos (con comprobante)</option>
+        <option value="soporte">Soporte Técnico / Reportar Falla</option>
+      </select>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        <input id="supCreds" type="number" min="1" placeholder="Cantidad de créditos (ej: 10)">
+        <input id="supFile" type="file" accept="image/*" style="padding:8px">
+      </div>
+      <textarea id="supTxt" rows="2" placeholder="Nota opcional (ej: Transferencia Binance USDT por 10 créditos)..."></textarea>
+      <button class="btn-primary" onclick="sendSupport()">Enviar al Super Admin</button>
+      <span id="supMsg" style="margin-left:10px;font-size:13px;color:#34d399"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Renovar (+Meses) -->
+<div id="renewModal" class="modal-bg hide">
+  <div class="modal" style="max-width:420px">
+    <h3 class="ttl" style="margin-top:0">Renovar Código <span class="accent" id="mCode"></span></h3>
+    <p id="mCliente" style="color:var(--muted);font-size:13px;margin-top:0"></p>
+    <div class="plans" style="margin-bottom:12px">
+      <button class="btn-primary btn-sm" onclick="doRenew(1)">+1 Mes</button>
+      <button class="btn-primary btn-sm" onclick="doRenew(3)">+3 Meses</button>
+      <button class="btn-primary btn-sm" onclick="doRenew(6)">+6 Meses</button>
+      <button class="btn-primary btn-sm" onclick="doRenew(12)">+12 Meses</button>
+    </div>
+    <div class="custom-row" style="margin-bottom:12px">
+      <input id="mCustom" type="number" min="1" max="60" placeholder="Otros meses (ej: 2, 18)">
+      <button class="btn-success btn-sm" onclick="doRenewCustom()">Sumar</button>
+    </div>
+    <button class="btn-sec btn-sm" style="width:100%" onclick="closeRenewModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Amigable para Extender Demo de Revendedor/Distribuidor -->
+<div id="admDemoModal" class="modal-bg hide" onclick="if(event.target===this)closeAdmDemoModal()">
+  <div class="modal" style="max-width:440px">
+    <h3 class="ttl" style="margin-top:0">Ampliar Demo de Panel <span class="accent" id="admDemoEmail"></span></h3>
+    <p id="admDemoName" style="color:var(--muted);font-size:13px;margin-top:0"></p>
+    <div class="plans" style="margin-bottom:12px">
+      <button class="btn-warn btn-sm" onclick="doExtendAdmDemo(24)">+24 Horas (1 día)</button>
+      <button class="btn-warn btn-sm" onclick="doExtendAdmDemo(48)">+48 Horas (2 días)</button>
+      <button class="btn-warn btn-sm" onclick="doExtendAdmDemo(72)">+72 Horas (3 días)</button>
+      <button class="btn-warn btn-sm" onclick="doExtendAdmDemo(168)">+7 Días (168h)</button>
+    </div>
+    <div class="custom-row" style="margin-bottom:12px">
+      <input id="admDemoCustom" type="number" min="1" max="720" placeholder="Otras horas (ej: 12, 96)">
+      <button class="btn-success btn-sm" onclick="doExtendAdmDemoCustom()">Ampliar</button>
+    </div>
+    <button class="btn-sec btn-sm" style="width:100%" onclick="closeAdmDemoModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Catálogo de Precios Mayorista ARS -->
+<div id="priceModal" class="modal-bg hide" onclick="if(event.target===this)closePriceModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Catálogo Mayorista VP Play+ (Pesos ARG)</span>
+      </h3>
+      <button class="btn-sec btn-sm" onclick="closePriceModal()">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">Servicio completo con listas IPTV incluidas. <b>1 crédito = 1 mes para 2 pantallas</b> (4 pantallas = 2 créditos).</p>
+    <div class="price-grid">
+      <div class="price-col">
+        <h4>Paquetes Revendedor (VP PLAY)</h4>
+        <div class="price-row"><span>10 Créditos</span><span class="price-val">$14.000 <span class="price-unit">($1.400/cr)</span></span></div>
+        <div class="price-row"><span>20 Créditos</span><span class="price-val">$18.000 <span class="price-unit">($900/cr)</span></span></div>
+        <div class="price-row"><span>50 Créditos</span><span class="price-val">$45.000 <span class="price-unit">($900/cr)</span></span></div>
+      </div>
+      <div class="price-col" style="border-color:rgba(56,189,248,.35)">
+        <h4>Perfil Distribuidor (Desde 100 créd. · $700 ARS/cr)</h4>
+        <div class="price-row"><span>100 Créditos (Meta Mín.)</span><span class="price-val">$70.000 <span class="price-unit">($700/cr)</span></span></div>
+        <div class="price-row"><span>200 Créditos</span><span class="price-val">$140.000 <span class="price-unit">($700/cr)</span></span></div>
+        <div class="price-row"><span>500 Créditos</span><span class="price-val">$350.000 <span class="price-unit">($700/cr)</span></span></div>
+        <div class="price-row"><span>1.000 Créditos</span><span class="price-val">$700.000 <span class="price-unit">($700/cr)</span></span></div>
+        <div class="price-row"><span>2.000 Créditos</span><span class="price-val">$1.400.000 <span class="price-unit">($700/cr)</span></span></div>
+      </div>
+    </div>
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:12px;color:#cbd5e1">
+      Desde <b>100 créditos</b> accedes al <b>Perfil Distribuidor</b> ($700 ARS por crédito) para crear y recargar tu propia red de revendedores.
+    </div>
+  </div>
+</div>
+
+<!-- Modal Auditoría de Finanzas y Liquidación Mensual (Exclusivo Super Admin) -->
+<div id="finModal" class="modal-bg hide" onclick="if(event.target===this)closeFinModal()">
+  <div class="modal" style="max-width:880px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+        <span>Finanzas y Liquidaciones Mensuales (Managers y Socios)</span>
+      </h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="finMonthSel" style="width:auto;margin:0;padding:5px 10px;height:32px;font-size:12px" onchange="openFinModal(this.value)"></select>
+        <button class="btn-sec btn-sm" onclick="closeFinModal()">Cerrar</button>
+      </div>
+    </div>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><small>Total Bruto Período</small><b id="finTotalMonto">$0</b></div>
+      <div class="stat"><small>Tu Parte Admin (60% / 70% / Directo)</small><b id="finTotalDueno" style="color:var(--ok)">$0</b></div>
+      <div class="stat"><small>Ganancia Gestores (40% / 30%)</small><b id="finTotalMgr" style="color:#fbbf24">$0</b></div>
+      <div class="stat"><small>Créditos / Ops</small><b id="finTotalCreds">0</b></div>
+    </div>
+    <h4 style="margin:0 0 8px;font-size:13px;color:var(--muted)">Liquidación por Manager (40/60) y Socio Comercial (30/70)</h4>
+    <div class="tbl-wrap" style="margin-bottom:14px;max-height:220px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Gestor</th><th>Perfil / %</th><th>Red</th><th>Créd.</th><th>Bruto 100%</th><th>Su Ganancia</th><th>Deben Enviarte</th><th>Estado Mes</th></tr></thead>
+        <tbody id="finMgrBody"></tbody>
+      </table>
+    </div>
+    <h4 style="margin:0 0 8px;font-size:13px;color:var(--muted)">Detalle de Movimientos y Precios Pactados</h4>
+    <div class="tbl-wrap" style="max-height:220px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Fecha</th><th>Cuenta</th><th>Créditos</th><th>Precio / Monto</th><th>Gestor</th><th>Nota</th></tr></thead>
+        <tbody id="finMovBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Probar Lista M3U / Xtream (Super Admin y Manager) -->
+<div id="testListModal" class="modal-bg hide" onclick="if(event.target===this)closeTestListModal()">
+  <div class="modal" style="max-width:780px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Probador de Listas M3U / Xtream (Video Real)</span>
+      </h3>
+      <button class="btn-sec btn-sm" onclick="closeTestListModal()">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">Pega una o varias URLs (una por línea o separadas por coma, máx. 10). Verifica estado API, expiración, conexiones activas/máximas, latencia y reproducción real de video.</p>
+    <textarea id="tlUrls" rows="4" placeholder="http://servidor:8080/get.php?username=...&password=...&type=m3u_plus" style="width:100%;margin-bottom:10px;font-family:monospace;font-size:12px"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+      <button id="tlRunBtn" class="btn-primary btn-sm" onclick="runTestList()">Probar Ahora</button>
+      <button class="btn-sec btn-sm" onclick="stopTestPlayer();document.getElementById('tlUrls').value='';document.getElementById('tlResults').innerHTML='';document.getElementById('tlPlayerBox').classList.add('hide');">Limpiar</button>
+      <span id="tlStatus" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div id="tlResults" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+    <div id="tlPlayerBox" class="hide" style="border-top:1px solid var(--border);padding-top:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <select id="tlGroupFilter" onchange="filterTestChannels()" style="max-width:240px;margin:0"></select>
+        <input id="tlChanSearch" oninput="filterTestChannels()" placeholder="Buscar canal (Latinoamérica y España)..." style="flex:1;min-width:180px;margin:0">
+        <span id="tlChanCount" style="font-size:12px;color:var(--muted);align-self:center"></span>
+      </div>
+      <div class="tl-grid">
+        <div id="tlChanList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;width:100%"></div>
+        <div class="tl-player-card">
+          <div id="tlNowPlaying" style="font-size:12px;color:#38bdf8;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Selecciona un canal para probar la señal en vivo</div>
+          <video id="tlVideo" controls autoplay playsinline style="width:100%;height:190px;background:#000;border-radius:8px"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Buscar y Agregar Película / Serie Individual en todas las Listas (Super Admin y Manager) -->
+<div id="vodReplaceModal" class="modal-bg hide" onclick="if(event.target===this)closeVodReplaceModal()">
+  <div class="modal" style="max-width:900px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        <span>Buscador de Películas y Series en Todas tus Listas</span>
+      </h3>
+      <button class="btn-sec btn-sm" onclick="closeVodReplaceModal()">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">Busca por palabra clave en todas tus listas activas (#1 a #N). Si no está en la Lista #1 Principal pero sí en otra (ej. Lista #6), podrás <b>agregar únicamente esa película o serie</b> al catálogo general sin cargar toda la lista entera.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <input id="vrQuery" style="flex:1;min-width:220px;margin:0" placeholder="Escribe película o serie (ej: Mario, Gladiador, Moana)..." onkeydown="if(event.key==='Enter')runVodSearch()">
+      <button id="vrSearchBtn" class="btn-primary btn-sm" onclick="runVodSearch()" style="padding:0 16px;height:38px">Buscar Ahora</button>
+    </div>
+    <details style="margin-bottom:10px;font-size:12px;color:var(--muted)">
+      <summary style="cursor:pointer;user-select:none">Opciones avanzadas (personalizar nombre o pegar URL M3U extra)</summary>
+      <div class="form-grid" style="margin-top:8px">
+        <input id="vrCustomTitle" style="margin:0" placeholder="Nombre personalizado en la App (opcional)">
+        <input id="vrExtraUrl" style="margin:0;font-family:monospace;font-size:11.5px" placeholder="URL M3U/Xtream externa adicional (opcional)...">
+      </div>
+    </details>
+    <div id="vrStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+    <div id="vrDiagBanner" class="hide" style="margin-bottom:10px;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45"></div>
+    <div id="vrFilterBar" class="hide" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+      <div id="vrTypeTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <div id="vrListTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div id="vrPreviewBox" class="hide" style="margin-bottom:12px;background:#000;border:1px solid var(--border);border-radius:10px;padding:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <span id="vrNowPlaying" style="font-size:12px;color:#38bdf8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Probando señal...</span>
+        <button class="btn-sec btn-sm" onclick="stopVrPlayer();document.getElementById('vrPreviewBox').classList.add('hide')">Ocultar Video</button>
+      </div>
+      <video id="vrVideo" controls autoplay playsinline style="width:100%;max-height:220px;background:#000;border-radius:8px"></video>
+    </div>
+    <div id="vrResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px;max-height:300px;overflow-y:auto;margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap">
+      <h4 style="margin:0;font-size:12.5px;color:var(--muted)">Películas y Series Individuales Agregadas al Catálogo General</h4>
+      <span style="font-size:11px;color:#38bdf8">Se sincronizan solas al abrir la App</span>
+    </div>
+    <div id="vrSavedList" style="display:flex;flex-direction:column;gap:6px;max-height:165px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- Modal Orden de Listas y Sugerencias Inteligentes (EXCLUSIVO SUPER ADMIN) -->
+<div id="playlistsOrderModal" class="modal-bg hide" onclick="if(event.target===this)closePlaylistsOrderModal()">
+  <div class="modal" style="max-width:920px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Orden y Prioridad de Listas en la App (Super Admin)</span>
+      </h3>
+      <button class="btn-sec btn-sm" onclick="closePlaylistsOrderModal()">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">La App abre rápido con la <b>Lista #1</b> y enseguida suma en segundo plano el catálogo de la <b>#2</b> (y siguientes). Si pasas por ejemplo la <b>#8 al puesto #2</b>, cargará junto con la #1 automáticamente al abrir la App <b>sin tocar ni reinstalar el APK</b>. Al lado de cada lista verás una sugerencia en vivo: <i>si te gusta, aplícala con un clic</i>.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button id="poRefreshBtn" class="btn-sec btn-sm" onclick="loadPlaylistsOrder()">🔄 Analizar Listas en Vivo</button>
+        <button id="poApplyAllBtn" class="btn-success btn-sm hide" onclick="applyAllSuggestedOrder()">✨ Aplicar Orden Sugerido Completo</button>
+      </div>
+      <span id="poStatus" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div id="poListBox" style="display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- Modal Elegante de Confirmación VP Play+ (reemplaza confirm nativo del navegador) -->
+<div id="vpConfirmModal" class="modal-bg hide" style="z-index:9999" onclick="if(event.target===this)resolveVpConfirm(false)">
+  <div class="modal" style="max-width:460px;padding:20px 22px;border:1px solid rgba(56,189,248,.35);box-shadow:0 24px 60px rgba(0,0,0,.72)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div id="vpConfIcon" style="width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0">🔀</div>
+      <div style="min-width:0;flex:1">
+        <div id="vpConfBadge" style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#38bdf8">VP Play+ · Confirmación</div>
+        <h3 id="vpConfTitle" style="margin:2px 0 0;font-size:15.5px;font-weight:800;color:#f8fafc;line-height:1.25">Confirmar acción</h3>
+      </div>
+    </div>
+    <div id="vpConfBody" style="font-size:13px;color:#cbd5e1;line-height:1.5;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn-sec btn-sm" style="padding:7px 15px;font-size:12.5px" onclick="resolveVpConfirm(false)">Cancelar</button>
+      <button type="button" id="vpConfOkBtn" class="btn-primary btn-sm" style="padding:7px 18px;font-size:12.5px;font-weight:700" onclick="resolveVpConfirm(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Descargas Multiplataforma (Android APK + Windows EXE) -->
+<div id="downloadsModal" class="modal-bg hide" onclick="if(event.target===this)closeDownloadsModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 class="ttl" style="margin:0">
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Descargas por Plataforma</span>
+      </h3>
+      <button class="btn-sec btn-sm" onclick="closeDownloadsModal()">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Comparte la versión oficial según el dispositivo de tu cliente. Ambas plataformas usan los mismos códigos de 6 dígitos.</p>
+    <div class="price-grid">
+      <div class="price-col">
+        <h4>Android / Smart TV / Fire TV</h4>
+        <div class="price-row"><span>Versión actual</span><span class="price-val" id="dlAndVer">-</span></div>
+        <div class="price-row"><span>Código Downloader</span><span class="price-val" id="dlAndCode">-</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn-sec btn-sm" onclick="copyDlCode()">Copiar Downloader</button>
+          <a id="dlAndLink" href="#" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Descargar APK</a>
+        </div>
+      </div>
+      <div class="price-col" style="border-color:rgba(56,189,248,.35)">
+        <h4>Windows (PC / Laptop .exe)</h4>
+        <div class="price-row"><span>Versión actual</span><span class="price-val" id="dlWinVer">-</span></div>
+        <div class="price-row"><span>Estado</span><span class="price-val" id="dlWinState">-</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <a id="dlWinLink" href="#" target="_blank" class="btn-primary btn-sm hide" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Descargar .EXE</a>
+          <button id="dlWinCopyBtn" class="btn-sec btn-sm hide" onclick="copyWinLink()">Copiar Enlace PC</button>
+        </div>
+      </div>
+    </div>
+    <div id="dlAndNotesBox" class="hide" style="margin-top:10px;background:rgba(14,116,144,.22);border:1px solid rgba(56,189,248,.35);border-radius:9px;padding:10px;font-size:12.5px;color:#e0f2fe">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#38bdf8;margin-bottom:3px">Qué mejoras trae esta actualización</div>
+      <div id="dlAndNotesTxt" style="line-height:1.45"></div>
+    </div>
+    <div id="dlShareBox" style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:12px;font-weight:700;color:var(--accent)">Mensaje Listo para Copiar y Compartir</span>
+        <button class="btn-success btn-sm" onclick="copyDlShareMsg()">Copiar Mensaje</button>
+      </div>
+      <textarea id="dlShareMsg" rows="6" readonly style="width:100%;font-size:12px;margin:0;resize:vertical"></textarea>
+    </div>
+    <details id="admPlatBox" class="hide" style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px">
+      <summary style="cursor:pointer;color:var(--accent);font-weight:700;font-size:12.5px">Administrar Versiones y Enlaces (Super Admin)</summary>
+      <div style="font-size:11.5px;color:#94a3b8;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.04em">Android / Smart TV / Fire TV</div>
+      <div class="form-grid" style="margin-top:6px">
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Versión Android</label><input id="pAndVer" placeholder="ej: 5.54"></div>
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Build Actual (code)</label><input id="pAndCode" type="number" placeholder="ej: 149"></div>
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Build Mínimo</label><input id="pAndMin" type="number" placeholder="ej: 128"></div>
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Código Downloader</label><input id="pDlCode" placeholder="ej: 9749807"></div>
+      </div>
+      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .APK (aftv.news o directo)</label><input id="pAndUrl" style="margin:0" placeholder="https://aftv.news/..."></div>
+      <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Resumen breve de mejoras (visible en el panel)</label><input id="pAndNotes" style="margin:0" placeholder="Ej: Guardado exacto al retomar películas/series, adelantar/retroceder +15s y mejoras de estabilidad."></div>
+
+      <div style="font-size:11.5px;color:#38bdf8;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.04em">Windows PC (.exe)</div>
+      <div class="form-grid" style="margin-top:6px">
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Versión Windows</label><input id="pWinVer" placeholder="ej: 1.0.0"></div>
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Versión Mínima</label><input id="pWinMin" placeholder="ej: 1.0.0"></div>
+      </div>
+      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .EXE (aftv.news o GitHub Release)</label><input id="pWinUrl" style="margin:0" placeholder="https://..."></div>
+      <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Mensaje de actualización Windows</label><input id="pWinMsg" style="margin:0" placeholder="Nueva versión disponible..."></div>
+      <button class="btn-success btn-sm" onclick="savePlatforms()">Guardar y Publicar Actualización</button>
+    </details>
+  </div>
+</div>
+
+<script>
+const PANEL_OFFICIAL_URL = "https://jhonymc09.github.io/vp-panel/";
+const VP_API_NODES = ["https://vplay-06b3.onrender.com", "https://vplay-backup.onrender.com"];
+let vpActiveNode = (function(){
+  try{
+    const s = sessionStorage.getItem("vp_active_node");
+    if(s && VP_API_NODES.includes(s)) return s;
+  }catch(_e){}
+  if(VP_API_NODES.includes(window.location.origin)) return window.location.origin;
+  return VP_API_NODES[0];
+})();
+let vpPrimaryDown = (function(){
+  try{ return sessionStorage.getItem("vp_primary_down") === "1"; }catch(_e){ return false; }
+})();
+function getActiveApiBase(){ return vpActiveNode; }
+function updateFailoverBanner(){
+  const b = document.getElementById("backupSyncBanner");
+  if(b) b.classList.toggle("hide", !vpPrimaryDown);
+}
+updateFailoverBanner();
+if(window.location.origin === VP_API_NODES[1] && !vpPrimaryDown){
+  fetch(VP_API_NODES[0] + "/api/config", {method:"GET", mode:"cors", credentials:"omit"}).then(r=>{
+    if(!r || r.status >= 502){
+      vpPrimaryDown = true;
+      try{ sessionStorage.setItem("vp_primary_down","1"); }catch(_e){}
+      updateFailoverBanner();
+    }
+  }).catch(()=>{
+    vpPrimaryDown = true;
+    try{ sessionStorage.setItem("vp_primary_down","1"); }catch(_e){}
+    updateFailoverBanner();
+  });
+}
+let lastWa = "", lastCode = "", lastAdmWa = "", allCodes = [], filteredCodes = [], curPage = 1, pageSize = 10, renewTarget = "";
+let allAdmins = [], filteredAdmins = [], admPage = 1, myDownloader = "";
+async function _fetchOnNode(nodeBase, pathOrUrl, baseOpts){
+  const fullUrl = pathOrUrl.startsWith("http") ? pathOrUrl : (nodeBase + pathOrUrl);
+  const reqOpts = Object.assign({}, baseOpts);
+  reqOpts.credentials = (nodeBase === window.location.origin) ? "same-origin" : "omit";
+  const isSlow = /vod_search|playlists_order|parse_playlist|test_playlist|vod_replace_add|vod_preview/.test(pathOrUrl);
+  const timeoutMs = isSlow ? 45000 : 9000;
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  let timer = null;
+  if(ctrl){
+    reqOpts.signal = ctrl.signal;
+    timer = setTimeout(()=>{ try{ ctrl.abort(); }catch(_e){} }, timeoutMs);
+  }
+  try{
+    const r = await fetch(fullUrl, reqOpts);
+    if(timer) clearTimeout(timer);
+    if(r.status === 502 || r.status === 503 || r.status === 504){
+      return {needFailover: true, status: r.status, data: {ok:false, error:`Nodo en mantenimiento (HTTP ${r.status})`}};
+    }
+    const txt = await r.text();
+    let data = {};
+    try{
+      data = txt ? JSON.parse(txt) : {};
+    }catch(_je){
+      data = {ok:false, error:`Servidor respondió HTTP ${r.status} (reiniciando o error interno)`};
+    }
+    return {needFailover: false, status: r.status, data};
+  }catch(err){
+    if(timer) clearTimeout(timer);
+    return {needFailover: true, status: 0, data: {ok:false, error:"Error de red: " + (err && err.message ? err.message : "Sin conexión")}};
+  }
+}
+async function api(url, opts={}){
+  let tk = "";
+  try{ tk = localStorage.getItem("vp_tok") || ""; }catch(_e){}
+  const hdrs = Object.assign({}, opts.headers||{});
+  if(!(opts.body instanceof FormData)) hdrs["Content-Type"] = hdrs["Content-Type"] || "application/json";
+  if(tk) hdrs["X-Reseller-Token"] = tk;
+  const cleanOpts = Object.assign({}, opts, {headers: hdrs});
+  const firstNode = vpActiveNode;
+  const res1 = await _fetchOnNode(firstNode, url, cleanOpts);
+  if(!res1.needFailover){
+    if(firstNode === VP_API_NODES[0] && vpPrimaryDown){
+      vpPrimaryDown = false;
+      try{ sessionStorage.removeItem("vp_primary_down"); }catch(_e){}
+      updateFailoverBanner();
+    }
+    return {status: res1.status, data: res1.data};
+  }
+  const altNode = (firstNode === VP_API_NODES[0]) ? VP_API_NODES[1] : VP_API_NODES[0];
+  const res2 = await _fetchOnNode(altNode, url, cleanOpts);
+  if(!res2.needFailover){
+    vpActiveNode = altNode;
+    try{ sessionStorage.setItem("vp_active_node", altNode); }catch(_e){}
+    if(firstNode === VP_API_NODES[0]){
+      vpPrimaryDown = true;
+      try{ sessionStorage.setItem("vp_primary_down", "1"); }catch(_e){}
+    }
+    updateFailoverBanner();
+    return {status: res2.status, data: res2.data};
+  }
+  return {status: res2.status || res1.status, data: res2.data};
+}
+function toggleEye(){
+  const p = document.getElementById("lPass");
+  p.type = (p.type === "password") ? "text" : "password";
+}
+async function reqForgotPwd(){
+  document.getElementById("lErr").textContent="";
+  document.getElementById("lOk").textContent="";
+  const email = (document.getElementById("lEmail").value || "").trim() || prompt("Ingresa tu correo (ej: carlos@vpmas.com) o usuario:");
+  if(!email) return;
+  const {data} = await api("/panel/api/forgot_password",{method:"POST",body:JSON.stringify({email})});
+  if(!data.ok){ document.getElementById("lErr").textContent = data.error; return; }
+  document.getElementById("lOk").textContent = data.message;
+}
+let lastSyncTs = 0, syncBusy = false;
+async function loadMe(silent=false){
+  if(syncBusy) return;
+  syncBusy = true;
+  try{
+    const {status, data} = await api("/panel/api/me");
+    if(status!==200 || !data.ok){
+      if(!silent || status === 401){
+        document.getElementById("loginBox").classList.remove("hide");
+        document.getElementById("dashBox").classList.add("hide");
+      }
+      return;
+    }
+    document.getElementById("loginBox").classList.add("hide");
+    document.getElementById("dashBox").classList.remove("hide");
+    const r = data.revendedor;
+    myDownloader = r.downloader_code || "";
+    window.myRole = r.rol || "RESELLER";
+    window.myPlatforms = data.platforms || {};
+    updateDownloadsView();
+    checkApkUpdateBanner();
+    document.getElementById("dName").textContent = r.nombre;
+    document.getElementById("dEmail").textContent = r.email;
+    document.getElementById("dCreds").textContent = r.creditos;
+    document.getElementById("dSold").textContent = r.total_vendidos;
+    document.getElementById("dDemosHoy").textContent = r.demos_hoy;
+    document.getElementById("dDl").textContent = myDownloader;
+    document.getElementById("lowAlert").classList.toggle("hide", r.rol === "SUPERADMIN" || r.rol === "MANAGER" || r.rol === "SUBMANAGER" || r.creditos > 3);
+    document.getElementById("btnFinances").classList.toggle("hide", r.rol !== "SUPERADMIN");
+    document.getElementById("btnPlaylistsOrder").classList.toggle("hide", r.rol !== "SUPERADMIN");
+    document.getElementById("btnTestList").classList.toggle("hide", r.rol !== "SUPERADMIN" && r.rol !== "MANAGER");
+    document.getElementById("btnVodReplace").classList.toggle("hide", r.rol !== "SUPERADMIN" && r.rol !== "MANAGER");
+
+    const stBox = document.getElementById("settlementBox");
+    if((r.rol === "MANAGER" || r.rol === "SUBMANAGER") && data.liquidacion_mensual){
+      stBox.classList.remove("hide");
+      renderMySettlement(data.liquidacion_mensual);
+    } else {
+      stBox.classList.add("hide");
+    }
+
+    const admBox = document.getElementById("adminBox");
+    if(r.rol === "SUPERADMIN" || r.rol === "DISTRIBUTOR" || r.rol === "MANAGER" || r.rol === "SUBMANAGER"){
+      admBox.classList.remove("hide");
+      const isSup = r.rol === "SUPERADMIN";
+      const isMgr = r.rol === "MANAGER";
+      const isSub = r.rol === "SUBMANAGER";
+      document.getElementById("admTitle").querySelector("span").textContent = isSup
+        ? "Super Admin — Gestión de Revendedores, Distribuidores, Socios y Managers"
+        : (isMgr ? "Manager — Mis Revendedores, Distribuidores y Socios Supervisados" : (isSub ? "Socio Comercial — Mi Red de Revendedores" : "Distribuidor — Mi Red de Revendedores"));
+      const rolSel = document.getElementById("aRol");
+      const optMgr = document.getElementById("optRolMgr");
+      const optDist = document.getElementById("optRolDist");
+      const optSub = document.getElementById("optRolSubMgr");
+      rolSel.classList.toggle("hide", !(isSup || isMgr));
+      if(optMgr){
+        optMgr.disabled = !isSup;
+        optMgr.hidden = !isSup;
+        if(!isSup && rolSel.value === "MANAGER") rolSel.value = "RESELLER";
+      }
+      if(optDist){
+        optDist.disabled = !(isSup || isMgr);
+        optDist.hidden = !(isSup || isMgr);
+      }
+      if(optSub){
+        optSub.disabled = !(isSup || isMgr);
+        optSub.hidden = !(isSup || isMgr);
+      }
+      if(isSub || r.rol === "DISTRIBUTOR") rolSel.value = "RESELLER";
+      document.getElementById("distNote").classList.toggle("hide", r.rol !== "DISTRIBUTOR");
+      document.getElementById("mgrNote").classList.toggle("hide", !isMgr);
+      document.getElementById("submgrNote").classList.toggle("hide", !isSub);
+      document.getElementById("admCreateBtn").classList.toggle("hide", false);
+      onAdmRolChange();
+      allAdmins = data.admin_revendedores || [];
+      onAdmSearch(false);
+    } else {
+      admBox.classList.add("hide");
+    }
+    allCodes = data.codigos || [];
+    onSearch(false);
+    lastSyncTs = Date.now();
+    const sp = document.getElementById("syncPill");
+    if(sp) sp.textContent = "Auto 60s · " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  }catch(_e){
+  }finally{
+    syncBusy = false;
+  }
+}
+function canAutoSync(){
+  if(document.hidden) return false;
+  if(document.getElementById("dashBox").classList.contains("hide")) return false;
+  if(!document.getElementById("renewModal").classList.contains("hide")) return false;
+  if(!document.getElementById("admDemoModal").classList.contains("hide")) return false;
+  if(!document.getElementById("priceModal").classList.contains("hide")) return false;
+  if(!document.getElementById("downloadsModal").classList.contains("hide")) return false;
+  if(!document.getElementById("finModal").classList.contains("hide")) return false;
+  if(!document.getElementById("testListModal").classList.contains("hide")) return false;
+  if(!document.getElementById("vodReplaceModal").classList.contains("hide")) return false;
+  if(!document.getElementById("playlistsOrderModal").classList.contains("hide")) return false;
+  if(!document.getElementById("vpConfirmModal").classList.contains("hide")) return false;
+  return true;
+}
+setInterval(()=>{ if(canAutoSync()) loadMe(true); }, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(canAutoSync() && (Date.now() - lastSyncTs > 10000)) loadMe(true); });
+function admSortRank(x){
+  const isAct = String(x.estado).toUpperCase() === "ACTIVE";
+  if(!isAct) return 3;
+  const isSup = String(x.rol || "").toUpperCase() === "SUPERADMIN";
+  if(!isSup && x.demo_hasta){
+    const rawD = String(x.demo_hasta).trim();
+    const isoD = (rawD.endsWith("Z") || rawD.includes("+")) ? rawD : (rawD + "Z");
+    const tsD = Date.parse(isoD);
+    if(!isNaN(tsD) && tsD < Date.now()) return 2;
+  }
+  return Number(x.creditos || 0) > 0 ? 0 : 1;
+}
+function onAdmSearch(resetPage=true){
+  const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
+  const base = q ? allAdmins.filter(x => String(x.email).toLowerCase().includes(q) || String(x.nombre).toLowerCase().includes(q) || String(x.usuario).toLowerCase().includes(q)) : allAdmins.slice();
+  base.sort((a,b)=>{
+    const ra = admSortRank(a), rb = admSortRank(b);
+    if(ra !== rb) return ra - rb;
+    return Number(b.creditos || 0) - Number(a.creditos || 0);
+  });
+  filteredAdmins = base;
+  if(resetPage) admPage = 1;
+  renderAdminTable();
+}
+function changeAdmPage(delta){
+  const totalPages = Math.max(1, Math.ceil(filteredAdmins.length / pageSize));
+  admPage = Math.min(totalPages, Math.max(1, admPage + delta));
+  renderAdminTable();
+}
+function openPriceModal(){ document.getElementById("priceModal").classList.remove("hide"); }
+function closePriceModal(){ document.getElementById("priceModal").classList.add("hide"); }
+function openDownloadsModal(){ updateDownloadsView(); document.getElementById("downloadsModal").classList.remove("hide"); }
+function closeDownloadsModal(){ document.getElementById("downloadsModal").classList.add("hide"); }
+function updateDownloadsView(){
+  const p = window.myPlatforms || {};
+  const a = p.android || {};
+  const w = p.windows || {};
+  const dlCode = a.downloader_code || myDownloader || "-";
+  document.getElementById("dlAndVer").textContent = a.latest_version_name ? ("v" + a.latest_version_name) : "-";
+  document.getElementById("dlAndCode").textContent = dlCode;
+  const andHref = a.apk_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : (a.update_url || "#"));
+  document.getElementById("dlAndLink").href = andHref;
+
+  const winUrl = (w.download_url || "").trim();
+  document.getElementById("dlWinVer").textContent = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
+  document.getElementById("dlWinState").innerHTML = winUrl ? '<span class="badge ok">DISPONIBLE</span>' : '<span class="badge warn-b">EN PREPARACIÓN</span>';
+  const winLink = document.getElementById("dlWinLink");
+  const winCopy = document.getElementById("dlWinCopyBtn");
+  winLink.classList.toggle("hide", !winUrl);
+  winCopy.classList.toggle("hide", !winUrl);
+  if(winUrl) winLink.href = winUrl;
+
+  const admPlat = document.getElementById("admPlatBox");
+  const isSup = window.myRole === "SUPERADMIN";
+  const andNotes = String(a.update_notes || "").trim();
+  const notesBox = document.getElementById("dlAndNotesBox");
+  const notesTxt = document.getElementById("dlAndNotesTxt");
+  if(notesBox && notesTxt){
+    notesBox.classList.toggle("hide", !andNotes);
+    notesTxt.textContent = andNotes;
+  }
+  admPlat.classList.toggle("hide", !isSup);
+  if(isSup){
+    document.getElementById("pAndVer").value = a.latest_version_name || "";
+    document.getElementById("pAndCode").value = a.latest_version_code || "";
+    document.getElementById("pAndMin").value = a.min_version_code || "";
+    document.getElementById("pDlCode").value = dlCode !== "-" ? dlCode : "";
+    document.getElementById("pAndUrl").value = a.apk_url || "";
+    const pNotesEl = document.getElementById("pAndNotes");
+    if(pNotesEl) pNotesEl.value = andNotes;
+    document.getElementById("pWinVer").value = w.latest_version || "";
+    document.getElementById("pWinMin").value = w.min_version || "";
+    document.getElementById("pWinUrl").value = winUrl;
+    document.getElementById("pWinMsg").value = w.update_message || "";
+  }
+  const andVerTxt = a.latest_version_name ? ("v" + a.latest_version_name) : "Última versión";
+  const andUrlTxt = (a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim();
+  const winVerTxt = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
+  let shareLines = [
+    `NUEVA ACTUALIZACIÓN — VP Play+`,
+    ``,
+    `Android / Smart TV / Fire TV: ${andVerTxt}` + (a.latest_version_code ? ` (Build ${a.latest_version_code})` : ""),
+    andNotes ? `Mejoras: ${andNotes}` : "",
+    `Código Downloader: ${dlCode}`,
+    andUrlTxt ? `Enlace de descarga APK: ${andUrlTxt}` : ""
+  ];
+  if(winUrl){
+    shareLines.push(``, `Windows PC: ${winVerTxt}`, `Enlace de descarga PC (.exe): ${winUrl}`);
+  }
+  const shareEl = document.getElementById("dlShareMsg");
+  if(shareEl) shareEl.value = shareLines.filter((x, i)=> x !== "" || (i === 1 || (winUrl && x === ""))).join(String.fromCharCode(10));
+}
+function copyDlShareMsg(){
+  const el = document.getElementById("dlShareMsg");
+  if(!el || !el.value) return;
+  navigator.clipboard.writeText(el.value);
+  showToast("Mensaje de actualización copiado al portapapeles.","ok");
+}
+function copyDlCode(){ navigator.clipboard.writeText(myDownloader); showToast("Código Downloader " + myDownloader + " copiado.","ok"); }
+function copyWinLink(){
+  const u = ((window.myPlatforms || {}).windows || {}).download_url || "";
+  if(!u) return;
+  navigator.clipboard.writeText(u);
+  showToast("Enlace Windows (.exe) copiado.","ok");
+}
+async function savePlatforms(){
+  const payload = {
+    android_version_name: document.getElementById("pAndVer").value.trim(),
+    android_version_code: document.getElementById("pAndCode").value.trim(),
+    android_min_version_code: document.getElementById("pAndMin").value.trim(),
+    downloader_code: document.getElementById("pDlCode").value.trim(),
+    android_apk_url: document.getElementById("pAndUrl").value.trim(),
+    android_update_notes: (document.getElementById("pAndNotes") ? document.getElementById("pAndNotes").value.trim() : ""),
+    windows_latest_version: document.getElementById("pWinVer").value.trim(),
+    windows_min_version: document.getElementById("pWinMin").value.trim(),
+    windows_download_url: document.getElementById("pWinUrl").value.trim(),
+    windows_update_message: document.getElementById("pWinMsg").value.trim()
+  };
+  const {data} = await api("/panel/api/admin/platforms",{method:"POST",body:JSON.stringify(payload)});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  window.myPlatforms = data.platforms || {};
+  updateDownloadsView();
+  showToast("Versiones y descargas actualizadas.","ok");
+  loadMe(true);
+}
+function renderAdminTable(){
+  const tb = document.getElementById("admBody"); tb.innerHTML = "";
+  const total = filteredAdmins.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if(admPage > totalPages) admPage = totalPages;
+  const start = (admPage - 1) * pageSize;
+  const slice = filteredAdmins.slice(start, start + pageSize);
+  document.getElementById("admPagerInfo").textContent = total ? `Mostrando ${start+1}-${Math.min(start+pageSize,total)} de ${total} (Página ${admPage}/${totalPages})` : "Sin revendedores";
+  document.getElementById("admPrevBtn").disabled = admPage <= 1;
+  document.getElementById("admNextBtn").disabled = admPage >= totalPages;
+
+  slice.forEach(x=>{
+    const tr = document.createElement("tr");
+    const isAct = String(x.estado).toUpperCase() === "ACTIVE";
+    const rolU = String(x.rol || "").toUpperCase();
+    const isSup = rolU === "SUPERADMIN";
+    const isDist = rolU === "DISTRIBUTOR";
+    const isMgr = rolU === "MANAGER";
+    const isSub = rolU === "SUBMANAGER";
+    const pCred = Number(x.precio_credito || 0);
+    const cPct = Number(x.comision_pct || (isMgr ? 40 : (isSub ? 30 : 0)));
+    let demoExpired = false;
+    if(!isSup && x.demo_hasta){
+      const rawD = String(x.demo_hasta).trim();
+      const isoD = (rawD.endsWith("Z") || rawD.includes("+")) ? rawD : (rawD + "Z");
+      const tsD = Date.parse(isoD);
+      if(!isNaN(tsD) && tsD < Date.now()) demoExpired = true;
+    }
+    const demoTxt = x.demo_hasta ? `<span class="badge ${demoExpired ? 'bad' : 'warn-b'}">DEMO ${String(x.demo_hasta).slice(0,10)}</span>` : "";
+    const rolTxt = isMgr
+      ? `<span class="badge info-b">MANAGER (${cPct}/${100-cPct})</span>`
+      : (isSub ? `<span class="badge" style="background:rgba(167,139,250,.18);color:#ddd6fe">SOCIO (${cPct}/${100-cPct})</span>` : (isDist ? `<span class="badge info-b">DIST. $${pCred||700}/cr</span>` : (isSup ? `<span class="badge info-b">MASTER</span>` : (pCred > 0 ? `<span class="badge" style="background:rgba(148,163,184,.16);color:#cbd5e1">$${pCred}/cr</span>` : ""))));
+    const statusPill = !isAct ? '<span class="badge bad">BLOQUEADO</span>' : (demoExpired ? '<span class="badge bad">VENCIDO</span>' : '<span class="badge ok">ACTIVO</span>');
+    const stBadge = `<div class="badge-stack">${statusPill}${rolTxt}${demoTxt}</div>`;
+    const creado = x.creado_en ? String(x.creado_en).slice(0,10) : "-";
+    const showRef = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") && x.distribuidor_email;
+    const refTxt = showRef ? `<div style="font-size:11px;color:var(--muted)">Ref: ${x.distribuidor_email}</div>` : "";
+    const togBtn = isSup ? '' : (isAct ? `<button class="btn-danger btn-sm" onclick="admToggle('${x.email}','SUSPENDED')">Bloquear</button>` : `<button class="btn-success btn-sm" onclick="admToggle('${x.email}','ACTIVE')">Activar</button>`);
+    const demoBtn = (!isSup && !isMgr && !isSub && (x.demo_hasta || Number(x.creditos || 0) === 0)) ? `<button class="btn-warn btn-sm" onclick="openAdmDemoModal('${x.email}','${String(x.nombre||'').replace(/'/g,"")}')">+Demo</button>` : '';
+    const addBtn = (isSup || isMgr || isSub) ? '' : `<button class="btn-primary btn-sm" onclick="admQuickAdd('${x.usuario}','${rolU}',${pCred})">+ Créd.</button>`;
+    const rateBtn = (!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr)))
+      ? `<button class="btn-sec btn-sm" title="Editar precio por crédito o % comisión" onclick="admEditRate('${x.email}','${rolU}',${pCred},${cPct})">${(isMgr||isSub) ? '% Com.' : '$ Precio'}</button>`
+      : '';
+    const rewardBtn = (!isSup && !isMgr && !isSub && (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER")) ? `<button class="btn-success btn-sm" onclick="admReward('${x.email}')">Premio</button>` : '';
+    const pwdBtn = `<button class="btn-sec btn-sm" onclick="admResetPwd('${x.email}')">Clave</button>`;
+    const delAdmBtn = isSup ? '' : `<button class="btn-danger btn-sm" onclick="admDelete('${x.email}')">Eliminar</button>`;
+    const credsCell = (isSup || isMgr || isSub) ? '<span style="color:#94a3b8;font-size:11.5px">Sin tope</span>' : x.creditos;
+    tr.innerHTML = `<td data-label="Correo" class="nowrap"><b>${x.email}</b>${refTxt}</td><td data-label="Nombre">${x.nombre||''}</td><td data-label="Créditos" class="nowrap">${credsCell}</td><td data-label="Vendidos" class="nowrap">${x.total_vendidos}</td><td data-label="Demos Hoy" class="nowrap">${x.demos_hoy||0}</td><td data-label="Creado" class="nowrap">${creado}</td><td data-label="Estado">${stBadge}</td><td data-label="Acciones"><div class="act-row">${addBtn}${rateBtn}${rewardBtn}${demoBtn}${togBtn}${pwdBtn}${delAdmBtn}</div></td>`;
+    tb.appendChild(tr);
+  });
+}
+let admDemoTarget = "";
+function openAdmDemoModal(email, nombre){
+  admDemoTarget = email;
+  document.getElementById("admDemoEmail").textContent = email;
+  document.getElementById("admDemoName").textContent = nombre ? ("Cuenta: " + nombre) : "";
+  document.getElementById("admDemoCustom").value = "";
+  document.getElementById("admDemoModal").classList.remove("hide");
+}
+function closeAdmDemoModal(){ document.getElementById("admDemoModal").classList.add("hide"); }
+function doExtendAdmDemoCustom(){
+  const h = parseInt(document.getElementById("admDemoCustom").value, 10);
+  if(!h || h < 1 || h > 720){ showToast("Ingresa una cantidad válida de horas (1 a 720).","warn"); return; }
+  doExtendAdmDemo(h);
+}
+async function doExtendAdmDemo(horas){
+  const {data} = await api("/panel/api/admin/extend_demo",{method:"POST",body:JSON.stringify({email:admDemoTarget,horas})});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  closeAdmDemoModal();
+  const hasta = data.demo_hasta ? String(data.demo_hasta).slice(0,16).replace("T"," ") : "";
+  showToast(`Demo ampliada +${horas}h (hasta ${hasta}).`,"ok");
+  loadMe();
+}
+let lastMySettlement = null;
+function renderMySettlement(liq){
+  if(!liq) return;
+  lastMySettlement = liq;
+  const sel = document.getElementById("mySettleMonth");
+  if(sel){
+    sel.innerHTML = (liq.meses_disponibles || [liq.mes]).map(m=>`<option value="${m}" ${m===liq.mes?'selected':''}>Mes: ${m}</option>`).join("");
+  }
+  const bdg = document.getElementById("settleStatusBadge");
+  if(bdg){
+    bdg.className = liq.pagado ? "badge ok" : "badge warn-b";
+    bdg.textContent = liq.pagado ? "✅ Liquidado al Admin" : "⏳ Pendiente de liquidar";
+  }
+  document.getElementById("stCreds").textContent = String(liq.creditos_mes || 0);
+  document.getElementById("stBruto").textContent = fmtMoney(liq.bruto_mes || 0);
+  document.getElementById("stMia").textContent = fmtMoney(liq.mi_ganancia || 0);
+  document.getElementById("stMiaLbl").textContent = `Tu Ganancia (${liq.comision_pct}%)`;
+  document.getElementById("stAdmin").textContent = fmtMoney(liq.enviar_admin || 0);
+  document.getElementById("stAdminLbl").textContent = `A Enviar al Admin (${liq.admin_pct}%)`;
+
+  const supBox = document.getElementById("supSubmgrBox");
+  const supBody = document.getElementById("supSubmgrBody");
+  const sups = liq.supervisados || [];
+  if(supBox && supBody){
+    if(sups.length > 0){
+      supBox.classList.remove("hide");
+      supBody.innerHTML = sups.map(s=>`<tr><td data-label="Socio"><b>${escHtmlVr(s.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(s.email)}</div></td><td data-label="Reparto"><span class="badge info-b">${s.comision_pct}% / ${s.admin_pct}%</span></td><td data-label="Créd. Mes">${s.creditos}</td><td data-label="Recaudado"><b>${fmtMoney(s.bruto)}</b></td><td data-label="Ganancia Socio" style="color:#4ade80">${fmtMoney(s.ganancia_socio)}</td><td data-label="A Enviar al Admin" style="color:#38bdf8"><b>${fmtMoney(s.enviar_admin)}</b></td><td data-label="Estado">${s.pagado ? '<span class="badge ok">✅ Pagado</span>' : '<span class="badge warn-b">⏳ Pendiente</span>'}</td></tr>`).join("");
+    } else {
+      supBox.classList.add("hide");
+    }
+  }
+}
+async function changeMySettlementMonth(mes){
+  const {data} = await api("/panel/api/my_settlement?mes=" + encodeURIComponent(mes));
+  if(data.ok && data.liquidacion) renderMySettlement(data.liquidacion);
+}
+function copyMySettlementSummary(){
+  if(!lastMySettlement) return;
+  const l = lastMySettlement;
+  const txt = `*Resumen Mensual VP Play+ (${l.mes})*\n`
+    + `• Créditos activados: ${l.creditos_mes}\n`
+    + `• Total generado (100%): ${fmtMoney(l.bruto_mes)}\n`
+    + `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}\n`
+    + `• *Valor a enviar a Administración (${l.admin_pct}%): ${fmtMoney(l.enviar_admin)}*`;
+  navigator.clipboard.writeText(txt);
+  showToast("Resumen de liquidación copiado al portapapeles.","ok");
+}
+function onAdmRolChange(){
+  const canPickRol = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER");
+  const rol = canPickRol ? document.getElementById("aRol").value : "RESELLER";
+  const isNoPrebuy = (rol === "MANAGER" || rol === "SUBMANAGER");
+  const credsInp = document.getElementById("aCreds");
+  const precioInp = document.getElementById("aPrecioCredito");
+  const pctInp = document.getElementById("aComisionPct");
+  credsInp.classList.toggle("hide", isNoPrebuy);
+  credsInp.placeholder = (rol === "DISTRIBUTOR") ? "Créditos (mín. 100 — ej: 100, 500, 2000)" : "Créditos (meses)";
+  if(precioInp){
+    const canSetPrice = (window.myRole !== "DISTRIBUTOR") && !isNoPrebuy;
+    precioInp.classList.toggle("hide", !canSetPrice);
+    if(rol === "DISTRIBUTOR"){
+      precioInp.placeholder = "Precio por crédito $ (ej: 700, 650, 800)";
+      if(!precioInp.value) precioInp.value = "700";
+    } else {
+      precioInp.placeholder = "Precio por crédito $ (opcional, vacío = escala oficial)";
+      if(precioInp.value === "700") precioInp.value = "";
+    }
+  }
+  if(pctInp){
+    const showPct = isNoPrebuy && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && rol === "SUBMANAGER"));
+    pctInp.classList.toggle("hide", !showPct);
+    if(showPct){
+      pctInp.value = (rol === "MANAGER") ? "40" : "30";
+      pctInp.placeholder = `% Ganancia para él (ej: ${rol === "MANAGER" ? "40 -> 40/60" : "30 -> 30/70"})`;
+    }
+  }
+  const d24 = document.getElementById("admDemo24Btn");
+  const d48 = document.getElementById("admDemo48Btn");
+  if(d24) d24.classList.toggle("hide", isNoPrebuy);
+  if(d48) d48.classList.toggle("hide", isNoPrebuy);
+  if(isNoPrebuy) credsInp.value = "";
+}
+async function admCreate(demoHoras){
+  const usuario = document.getElementById("aUser").value.trim();
+  const nombre = document.getElementById("aName").value.trim();
+  const canPickRol = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER");
+  const rol = (canPickRol ? document.getElementById("aRol").value : "RESELLER");
+  let creditos = parseInt(document.getElementById("aCreds").value || "0", 10);
+  const precio_credito = parseInt((document.getElementById("aPrecioCredito") ? document.getElementById("aPrecioCredito").value : "0") || "0", 10);
+  const comision_pct = parseInt((document.getElementById("aComisionPct") ? document.getElementById("aComisionPct").value : "0") || "0", 10);
+  if(rol === "MANAGER" || rol === "SUBMANAGER"){ creditos = 0; demoHoras = 0; }
+  if(!usuario){ showToast("Ingresa un nombre de usuario.","warn"); return; }
+  if(!nombre){ showToast("El nombre completo es obligatorio.","warn"); return; }
+  if(rol === "DISTRIBUTOR" && demoHoras === 0 && (!creditos || creditos < 100)){
+    showToast("Para Perfil Distribuidor la meta mínima es de 100 créditos.","warn");
+    return;
+  }
+  if(rol === "RESELLER" && demoHoras === 0 && (!creditos || creditos <= 0)){
+    showToast("Ingresa los créditos iniciales (> 0) o usa Demo Panel 24h / 48h.","warn");
+    return;
+  }
+  const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario,nombre,creditos,demo_horas:demoHoras,modo:"nuevo",rol,precio_credito,comision_pct})});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  const card = document.getElementById("admNewCard");
+  const pwdLine = data.password ? `<br><b>Clave:</b> <code>${data.password}</code>` : `<br><i>(Conserva su clave actual)</i>`;
+  const demoLine = data.demo_hasta ? `<br><b>Acceso Demo hasta:</b> ${String(data.demo_hasta).slice(0,16).replace('T',' ')}` : "";
+  const rolRaw = String(data.rol || "").toUpperCase();
+  const rolLabel = rolRaw === "DISTRIBUTOR" ? "Distribuidor" : (rolRaw === "MANAGER" ? "Manager" : (rolRaw === "SUBMANAGER" ? "Socio Comercial" : "Revendedor"));
+  const extraRate = (rolRaw === "MANAGER" || rolRaw === "SUBMANAGER")
+    ? `<br><b>Esquema:</b> ${data.comision_pct}% ganancia / ${100 - (data.comision_pct||30)}% Admin`
+    : (data.precio_credito > 0 ? `<br><b>Precio pactado:</b> $${data.precio_credito}/crédito` : "");
+  const dl = data.downloader_code || myDownloader;
+  lastAdmWa = `*Acceso Panel ${rolLabel} — VP Play+*\n\n*Panel Oficial (Instalable):* ${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}${data.password ? `\n*Clave:* ${data.password}` : ''}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `\n*Créditos:* ${data.creditos} meses` : ''}${data.demo_hasta ? `\n*Demo válida hasta:* ${String(data.demo_hasta).slice(0,16).replace('T',' ')}` : ''}\n*Downloader App:* ${dl}`;
+  document.getElementById("admNewText").innerHTML = `<b>${rolLabel} Creado</b><br><b>Correo:</b> <code>${data.email}</code>${pwdLine}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `<br><b>Créditos:</b> ${data.creditos} meses` : ''}${extraRate}${demoLine}<br><code>${PANEL_OFFICIAL_URL}</code>`;
+  card.classList.remove("hide");
+  document.getElementById("aUser").value=""; document.getElementById("aName").value=""; document.getElementById("aCreds").value="";
+  showToast(`${rolLabel} creado correctamente.`,"ok");
+  loadMe();
+}
+function copyAdmWa(){ navigator.clipboard.writeText(lastAdmWa); showToast("Datos de acceso copiados para WhatsApp.","ok"); }
+async function admEditRate(email, rolU, curPrecio, curPct){
+  if(rolU === "MANAGER" || rolU === "SUBMANAGER"){
+    const askedPct = prompt(`¿Qué porcentaje de ganancia (%) tendrá ${email}? (Ej: 30 para 30/70 o 40 para 40/60)`, String(curPct || 30));
+    if(askedPct === null) return;
+    const pct = parseInt(askedPct, 10);
+    if(!pct || pct < 5 || pct > 85){ showToast("Ingresa un porcentaje válido entre 5 y 85.","warn"); return; }
+    const {data} = await api("/panel/api/admin/set_rate",{method:"POST",body:JSON.stringify({email,comision_pct:pct})});
+    if(!data.ok) showToast(data.error,"err"); else { showToast(data.message,"ok"); loadMe(); }
+  } else {
+    const askedP = prompt(`¿Qué precio por crédito ($) pactaste con ${email}? (Pon 0 para usar la escala estándar)`, String(curPrecio || (rolU === "DISTRIBUTOR" ? 700 : 0)));
+    if(askedP === null) return;
+    const precio = parseInt(askedP, 10);
+    if(isNaN(precio) || precio < 0){ showToast("Ingresa un valor válido.","warn"); return; }
+    const {data} = await api("/panel/api/admin/set_rate",{method:"POST",body:JSON.stringify({email,precio_credito:precio})});
+    if(!data.ok) showToast(data.error,"err"); else { showToast(data.message,"ok"); loadMe(); }
+  }
+}
+async function admQuickAdd(usuario, rolFila="RESELLER", savedPrecio=0){
+  const c = parseInt(document.getElementById("aCreds").value || "0", 10);
+  const defCreds = (rolFila === "DISTRIBUTOR") ? 100 : 10;
+  let creds = c > 0 ? c : 0;
+  if(!creds){
+    const asked = prompt(`¿Cuántos créditos deseas sumar a ${usuario}@vpmas.com?`, String(defCreds));
+    if(asked === null) return;
+    creds = parseInt(asked, 10);
+    if(!creds || creds <= 0){ showToast("Ingresa una cantidad válida de créditos.","warn"); return; }
+  }
+  const formP = parseInt((document.getElementById("aPrecioCredito") ? document.getElementById("aPrecioCredito").value : "0") || "0", 10);
+  let precio_credito = savedPrecio > 0 ? savedPrecio : (rolFila === "DISTRIBUTOR" ? (formP > 0 ? formP : 700) : 0);
+  if(window.myRole !== "DISTRIBUTOR" && rolFila === "DISTRIBUTOR" && savedPrecio <= 0){
+    const pAsk = prompt(`¿A qué precio por crédito ($) acordaste esta carga de ${creds} créditos para ${usuario}@vpmas.com?`, String(precio_credito || 700));
+    if(pAsk === null) return;
+    precio_credito = Math.max(0, parseInt(pAsk, 10) || 700);
+  }
+  const pInfo = precio_credito > 0 ? `<div style="margin-top:6px;font-size:12px;color:#38bdf8">Precio aplicado: <b>$${precio_credito}/crédito</b> (Total: <b>${fmtMoney(creds * precio_credito)}</b>)</div>` : "";
+  if(!(await askVpConfirm({icon:"💳",tone:"success",badge:"Recarga de Créditos",title:`¿Sumar +${creds} créditos?`,okText:"Confirmar recarga",bodyHtml:`Se acreditarán <b>+${creds} crédito(s)</b> a la cuenta <code>${escHtmlVr(usuario)}@vpmas.com</code>.${pInfo}`}))) return;
+  const rolSelVal = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER") ? document.getElementById("aRol").value : "RESELLER";
+  const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario,creditos:creds,demo_horas:0,modo:"recarga",rol:rolSelVal,precio_credito})});
+  if(!data.ok) showToast(data.error,"err"); else { document.getElementById("aCreds").value=""; showToast(`+${creds} créditos sumados a ${usuario}.`,"ok"); loadMe(); }
+}
+async function admToggle(email, estado){
+  const {data} = await api("/panel/api/admin/toggle",{method:"POST",body:JSON.stringify({email,estado})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast(`Estado actualizado a ${data.estado}.`,"ok"); loadMe(); }
+}
+async function admDelete(email){
+  if(!(await askVpConfirm({icon:"🗑️",tone:"danger",badge:"Gestión de Cuentas",title:"¿Eliminar cuenta definitivamente?",okText:"Eliminar cuenta",bodyHtml:`Se eliminará a <b>${escHtmlVr(email)}</b>. Esta acción no se puede deshacer.`}))) return;
+  const {data} = await api("/panel/api/admin/delete",{method:"POST",body:JSON.stringify({email})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast("Revendedor eliminado.","ok"); loadMe(); }
+}
+async function admReward(email){
+  const raw = prompt("¿Cuántos créditos de PREMIO deseas otorgar a " + email + "?", "1");
+  if(raw === null) return;
+  const creditos = parseInt(raw, 10);
+  if(!creditos || creditos < 1 || creditos > 50){ showToast("Ingresa una cantidad válida (1 a 50).","warn"); return; }
+  const {data} = await api("/panel/api/admin/reward",{method:"POST",body:JSON.stringify({email,creditos})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast(`+${creditos} crédito(s) de premio registrado(s) para ${email}.`,"ok"); loadMe(); }
+}
+async function admResetPwd(email){
+  if(!(await askVpConfirm({icon:"🔑",tone:"info",badge:"Seguridad",title:"¿Generar nueva contraseña?",okText:"Generar clave",bodyHtml:`Se creará una nueva clave de acceso de 8 dígitos para <b>${escHtmlVr(email)}</b>.`}))) return;
+  const {data} = await api("/panel/api/admin/reset_pwd",{method:"POST",body:JSON.stringify({email})});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  const card = document.getElementById("admNewCard");
+  lastAdmWa = `*Nueva Clave Panel VP Play+*\n\n${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}\n*Nueva Clave:* ${data.password}`;
+  document.getElementById("admNewText").innerHTML = `<b>Nueva Clave Generada</b><br><b>Correo:</b> <code>${data.email}</code><br><b>Clave:</b> <code>${data.password}</code>`;
+  card.classList.remove("hide");
+}
+function onSearch(resetPage=true){
+  const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+  const base = q ? allCodes.filter(c => String(c.codigo).toLowerCase().includes(q) || String(c.cliente).toLowerCase().includes(q)) : allCodes.slice();
+  base.sort((a,b)=>(b.activo ? 1 : 0) - (a.activo ? 1 : 0));
+  filteredCodes = base;
+  if(resetPage) curPage = 1;
+  renderTable();
+}
+function changePage(delta){
+  const totalPages = Math.max(1, Math.ceil(filteredCodes.length / pageSize));
+  curPage = Math.min(totalPages, Math.max(1, curPage + delta));
+  renderTable();
+}
+function renderTable(){
+  const tb = document.getElementById("codesBody"); tb.innerHTML="";
+  const total = filteredCodes.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if(curPage > totalPages) curPage = totalPages;
+  const start = (curPage - 1) * pageSize;
+  const slice = filteredCodes.slice(start, start + pageSize);
+  document.getElementById("pagerInfo").textContent = total ? `Mostrando ${start+1}-${Math.min(start+pageSize,total)} de ${total} (Página ${curPage}/${totalPages})` : "Sin resultados";
+  document.getElementById("prevBtn").disabled = curPage <= 1;
+  document.getElementById("nextBtn").disabled = curPage >= totalPages;
+
+  slice.forEach(c=>{
+    const tr = document.createElement("tr");
+    const planTxt = c.es_demo_10min ? `Demo ${c.demo_minutos||10}m` : (c.meses + (c.meses===1?" Mes":" Meses"));
+    const st = c.activo ? '<span class="badge ok">ACTIVO</span>' : '<span class="badge bad">VENCIDO</span>';
+    const renBtn = c.es_demo_10min ? `<button class="btn-success btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">Activar</button>` : `<button class="btn-sec btn-sm" onclick="resetCode('${c.codigo}')">Reset</button><button class="btn-primary btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">+Mes</button>`;
+    const delBtn = `<button class="btn-danger btn-sm" onclick="deleteCode('${c.codigo}')">Eliminar</button>`;
+    tr.innerHTML = `<td data-label="Código" class="nowrap"><b>${c.codigo}</b></td><td data-label="Cliente">${c.cliente}</td><td data-label="Plan" class="nowrap">${planTxt}</td><td data-label="Estado">${st}</td><td data-label="Vence" class="nowrap">${c.vence}</td><td data-label="Pantallas" class="nowrap">${c.pantallas}</td><td data-label="Acciones"><div class="act-row">${renBtn}${delBtn}</div></td>`;
+    tb.appendChild(tr);
+  });
+}
+async function doLogin(){
+  const errEl = document.getElementById("lErr");
+  const okEl = document.getElementById("lOk");
+  errEl.textContent = "";
+  okEl.textContent = "Conectando...";
+  const email = (document.getElementById("lEmail").value || "").trim();
+  const password = (document.getElementById("lPass").value || "").trim();
+  if(!email || !password){
+    okEl.textContent = "";
+    errEl.textContent = "Ingresa tu usuario/correo y contraseña.";
+    return;
+  }
+  const {status, data} = await api("/panel/api/login",{method:"POST",body:JSON.stringify({email,password})});
+  okEl.textContent = "";
+  if(status !== 200 || !data.ok){
+    errEl.textContent = data.error || ("No se pudo iniciar sesión (HTTP " + status + ")");
+    return;
+  }
+  if(data.token){ try{ localStorage.setItem("vp_tok", data.token); }catch(_e){} }
+  syncBusy = false;
+  await loadMe(false);
+  if(document.getElementById("dashBox").classList.contains("hide")){
+    errEl.textContent = "Sesión validada, pero no cargó el panel. Verifica conexión o recarga la página.";
+  }
+}
+async function doLogout(){ try{ localStorage.removeItem("vp_tok"); }catch(_e){} await api("/panel/api/logout",{method:"POST"}); loadMe(); }
+function genCustom(){
+  const m = parseInt(document.getElementById("customMonths").value, 10);
+  if(!m || m < 1 || m > 60){ showToast("Ingresa una cantidad válida de meses (1 a 60).","warn"); return; }
+  genCode(m, false);
+}
+async function genCode(meses, demo10){
+  const cliente = document.getElementById("cName").value || "Cliente";
+  const pantallas = parseInt(document.getElementById("cPantallas").value || "2", 10);
+  const demo_minutos = parseInt(document.getElementById("demoMins").value || "10", 10);
+  const {data} = await api("/panel/api/generate",{method:"POST",body:JSON.stringify({meses,demo10,cliente,pantallas,demo_minutos})});
+  if(!data.ok){ showToast(data.error,"warn"); return; }
+  const d = data.data;
+  lastCode = d.codigo;
+  const dm = d.demo_minutos || 10;
+  const dur = d.es_demo_10min ? `${dm} minutos (1 pantalla)` : (d.meses + (d.meses===1?" mes":" meses") + " — " + d.duracion_dias + " días (" + (d.max_dispositivos||2) + " pantallas)");
+  const winDlUrl = (((window.myPlatforms || {}).windows || {}).download_url || "").trim();
+  const winWaLine = winDlUrl ? `\n*PC Windows (.exe):* ${winDlUrl}` : "";
+  lastWa = `*Acceso VP Play+ Activado*\n\n*Cliente:* ${d.cliente}\n*Código:* ${d.codigo}\n*Plan:* ${dur}\n\n*Instalación (TV / Fire Stick / Celular):*\n1. Abre *Downloader* e ingresa el código: *${d.downloader_code}*\n   Descarga directa: https://aftv.news/${d.downloader_code}${winWaLine}\n2. Instala la app VP Play+\n3. Ingresa tu código: *${d.codigo}*`;
+  document.getElementById("resCode").textContent = d.codigo;
+  document.getElementById("resMeta").innerHTML = `<b>Cliente:</b> ${d.cliente} &nbsp;|&nbsp; <b>Plan:</b> ${dur}<br><b>Downloader:</b> <code>${d.downloader_code}</code> &nbsp;|&nbsp; <a href="https://aftv.news/${d.downloader_code}" target="_blank" style="color:#38bdf8">https://aftv.news/${d.downloader_code}</a>`;
+  document.getElementById("genCard").classList.remove("hide");
+  document.getElementById("cName").value="";
+  document.getElementById("customMonths").value="";
+  showToast(`Código ${d.codigo} generado.`,"ok");
+  loadMe();
+}
+function copyWa(){ navigator.clipboard.writeText(lastWa); showToast("Mensaje completo copiado para WhatsApp.","ok"); }
+function copyCodeOnly(){ navigator.clipboard.writeText(lastCode); showToast("Código " + lastCode + " copiado.","ok"); }
+async function resetCode(codigo){
+  if(!(await askVpConfirm({icon:"📺",tone:"info",badge:"Gestión de Pantallas",title:`¿Reiniciar pantallas de ${codigo}?`,okText:"Reiniciar a 0",bodyHtml:`Se desvincularán los equipos actuales del código <b>${escHtmlVr(codigo)}</b> para permitir conectar dispositivos nuevos.`}))) return;
+  const {data} = await api("/panel/api/reset",{method:"POST",body:JSON.stringify({codigo})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast("Pantallas reiniciadas a 0.","ok"); loadMe(); }
+}
+async function deleteCode(codigo){
+  if(!(await askVpConfirm({icon:"🗑️",tone:"danger",badge:"Eliminar Código",title:`¿Eliminar código ${codigo}?`,okText:"Sí, eliminar",bodyHtml:`El código <b>${escHtmlVr(codigo)}</b> será borrado permanentemente de Turso DB.`}))) return;
+  const {data} = await api("/panel/api/delete",{method:"POST",body:JSON.stringify({codigo})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast("Código eliminado.","ok"); loadMe(); }
+}
+function openRenewModal(codigo, cliente){
+  renewTarget = codigo;
+  document.getElementById("mCode").textContent = codigo;
+  document.getElementById("mCliente").textContent = "Cliente: " + cliente;
+  document.getElementById("mCustom").value = "";
+  document.getElementById("renewModal").classList.remove("hide");
+}
+function closeRenewModal(){ document.getElementById("renewModal").classList.add("hide"); }
+function doRenewCustom(){
+  const m = parseInt(document.getElementById("mCustom").value, 10);
+  if(!m || m < 1 || m > 60){ showToast("Ingresa una cantidad válida de meses (1 a 60).","warn"); return; }
+  doRenew(m);
+}
+async function doRenew(meses){
+  const {data} = await api("/panel/api/renew",{method:"POST",body:JSON.stringify({codigo:renewTarget,meses})});
+  if(!data.ok){ showToast(data.error,"warn"); return; }
+  closeRenewModal();
+  showToast("Código " + renewTarget + " renovado +" + meses + " mes(es).","ok");
+  loadMe();
+}
+function onSupTipoChange(){
+  const t = document.getElementById("supTipo").value;
+  const c = document.getElementById("supCreds");
+  const txt = document.getElementById("supTxt");
+  if(t === "soporte"){
+    c.classList.add("hide");
+    c.value = "";
+    txt.placeholder = "Describe el canal caído, error o consulta técnica para el Super Admin...";
+  } else {
+    c.classList.remove("hide");
+    txt.placeholder = "Nota opcional (ej: Transferencia Nequi / Binance por 12 créditos)...";
+  }
+}
+async function sendSupport(){
+  const fd = new FormData();
+  fd.append("tipo", document.getElementById("supTipo").value);
+  fd.append("mensaje", document.getElementById("supTxt").value || "");
+  fd.append("creditos_solicitados", document.getElementById("supCreds").value || "");
+  const f = document.getElementById("supFile").files[0];
+  if(f) fd.append("comprobante", f);
+  const {data} = await api("/panel/api/support",{method:"POST",body:fd});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  document.getElementById("supTxt").value="";
+  document.getElementById("supCreds").value="";
+  document.getElementById("supFile").value="";
+  document.getElementById("supMsg").textContent="Enviado al Super Admin.";
+  showToast("Solicitud enviada al Super Admin.","ok");
+}
+function showToast(msg, type="info"){
+  let box = document.getElementById("toastBox");
+  if(!box){ box = document.createElement("div"); box.id="toastBox"; box.className="toast-box"; document.body.appendChild(box); }
+  const t = document.createElement("div");
+  t.className = "toast " + (type==="ok"||type==="warn"||type==="err" ? type : "");
+  const span = document.createElement("span");
+  span.textContent = msg;
+  const cls = document.createElement("button");
+  cls.type = "button";
+  cls.className = "toast-close";
+  cls.innerHTML = "&times;";
+  cls.onclick = ()=> t.remove();
+  t.appendChild(span);
+  t.appendChild(cls);
+  box.appendChild(t);
+  setTimeout(()=>{ if(t.parentNode) t.remove(); }, 4500);
+}
+function closeFinModal(){ document.getElementById("finModal").classList.add("hide"); }
+function fmtMoney(n){ return "$" + Number(n || 0).toLocaleString("es-CO"); }
+let curFinMonth = "";
+async function openFinModal(mesOpt){
+  document.getElementById("finModal").classList.remove("hide");
+  const qMes = mesOpt !== undefined ? mesOpt : curFinMonth;
+  const urlF = "/panel/api/admin/finances" + (qMes ? ("?mes=" + encodeURIComponent(qMes)) : "");
+  const {data} = await api(urlF);
+  if(!data.ok){ showToast(data.error || "No se pudo cargar finanzas.","err"); return; }
+  curFinMonth = data.mes_filtro || "";
+  const msel = document.getElementById("finMonthSel");
+  if(msel){
+    const opts = (data.meses_disponibles || []).map(m=>`<option value="${m}" ${m===curFinMonth?'selected':''}>Mes: ${m}</option>`);
+    opts.push(`<option value="ALL" ${curFinMonth==='ALL'?'selected':''}>Histórico Total</option>`);
+    msel.innerHTML = opts.join("");
+  }
+  document.getElementById("finTotalMonto").textContent = fmtMoney(data.total_monto);
+  document.getElementById("finTotalDueno").textContent = fmtMoney(data.total_dueno_60);
+  document.getElementById("finTotalMgr").textContent = fmtMoney(data.total_manager_40);
+  document.getElementById("finTotalCreds").textContent = `${data.total_creditos || 0} (${data.total_ops || 0})`;
+  const mb = document.getElementById("finMgrBody");
+  mb.innerHTML = "";
+  (data.managers || []).forEach(m=>{
+    const tr = document.createElement("tr");
+    const rolTag = m.rol === "SUBMANAGER"
+      ? `<span class="badge" style="background:rgba(167,139,250,.18);color:#ddd6fe">SOCIO ${m.comision_pct}/${m.admin_pct}</span>`
+      : `<span class="badge info-b">MANAGER ${m.comision_pct}/${m.admin_pct}</span>`;
+    const supLine = m.supervisor ? `<div style="font-size:10.5px;color:#38bdf8">Sup: ${escHtmlVr(m.supervisor)}</div>` : "";
+    const liqBtn = m.pagado
+      ? `<button class="btn-success btn-sm" style="padding:3px 8px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',false)">✅ Liquidado (${escHtmlVr(m.mes_liq)})</button>`
+      : `<button class="btn-warn btn-sm" style="padding:3px 8px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',true)">⏳ Marcar Pagado</button>`;
+    tr.innerHTML = `<td data-label="Gestor"><b>${escHtmlVr(m.email)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(m.nombre)}</div>${supLine}</td><td data-label="Perfil / %">${rolTag}</td><td data-label="Red">${m.total_reclutados} (${m.activos} act.)</td><td data-label="Créd.">${m.creditos_cargados}</td><td data-label="Bruto 100%"><b>${fmtMoney(m.monto_generado)}</b></td><td data-label="Su Ganancia" style="color:#fbbf24"><b>${fmtMoney(m.comision_40)}</b> (${m.comision_pct}%)</td><td data-label="Deben Enviarte" style="color:#34d399"><b>${fmtMoney(m.tu_parte_60)}</b> (${m.admin_pct}%)</td><td data-label="Estado Mes">${liqBtn}</td>`;
+    mb.appendChild(tr);
+  });
+  if(!(data.managers || []).length){
+    mb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center">Aún no hay Managers ni Socios creados.</td></tr>';
+  }
+  const mv = document.getElementById("finMovBody");
+  mv.innerHTML = "";
+  (data.movimientos || []).forEach(x=>{
+    const tr = document.createElement("tr");
+    const isPremio = Number(x.monto || 0) === 0 || String(x.nota || "").toLowerCase().includes("premio");
+    const gPct = Number(x.gestor_pct || 0);
+    const pUnit = Number(x.precio_unitario || 0);
+    const unitTxt = pUnit > 0 ? `<span style="font-size:10.5px;color:#94a3b8"> ($${pUnit}/cr)</span>` : "";
+    const splitTxt = Number(x.parte_manager || 0) > 0 ? `<div style="font-size:10.5px;color:var(--muted)">Tú ${100-gPct}%: ${fmtMoney(x.parte_dueno)} · Gestor ${gPct}%: ${fmtMoney(x.parte_manager)}</div>` : "";
+    const montoHtml = isPremio ? '<span class="badge ok">PREMIO ($0)</span>' : `<b>${fmtMoney(x.monto)}</b>${unitTxt}${splitTxt}`;
+    tr.innerHTML = `<td data-label="Fecha" class="nowrap">${String(x.fecha||"").slice(0,16).replace("T"," ")}</td><td data-label="Cuenta">${escHtmlVr(x.target_email)}</td><td data-label="Créditos">+${x.creditos}</td><td data-label="Precio / Monto">${montoHtml}</td><td data-label="Gestor">${escHtmlVr(x.gestor_email || "Directo")}</td><td data-label="Nota">${escHtmlVr(x.nota || "")}</td>`;
+    mv.appendChild(tr);
+  });
+  if(!(data.movimientos || []).length){
+    mv.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center">Sin movimientos en este período.</td></tr>';
+  }
+}
+async function toggleFinPaid(gestorEmail, mesStr, nextState){
+  const {data} = await api("/panel/api/admin/finances_mark_paid",{method:"POST",body:JSON.stringify({gestor_email:gestorEmail, mes:mesStr, pagado:nextState})});
+  if(!data.ok){ showToast(data.error || "Error actualizando estado.","err"); return; }
+  showToast(nextState ? `Mes ${mesStr} marcado como liquidado para ${gestorEmail}.` : `Mes ${mesStr} reabierto como pendiente.`,"ok");
+  openFinModal(curFinMonth);
+}
+function reqManagerCharge(email){
+  const tipo = document.getElementById("supTipo");
+  const creds = document.getElementById("supCreds");
+  const txt = document.getElementById("supTxt");
+  if(tipo) tipo.value = "recompra";
+  onSupTipoChange();
+  if(txt) txt.value = `Solicitud de carga para revendedor: ${email} — Adjunto comprobante de pago.`;
+  if(creds){ creds.scrollIntoView({behavior:"smooth", block:"center"}); creds.focus(); }
+  showToast("Completa los créditos y adjunta el comprobante para " + email,"info");
+}
+function openTestListModal(){ document.getElementById("testListModal").classList.remove("hide"); }
+function closeTestListModal(){ stopTestPlayer(); document.getElementById("testListModal").classList.add("hide"); }
+let tlChannels = [], tlFiltered = [], tlHls = null, tlMpeg = null, tlCurrentListUrl = "";
+function stopTestPlayer(){
+  const vid = document.getElementById("tlVideo");
+  if(tlHls){ try{ tlHls.destroy(); }catch(_e){} tlHls = null; }
+  if(tlMpeg){ try{ tlMpeg.destroy(); }catch(_e){} tlMpeg = null; }
+  if(vid){ try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(_e){} }
+  const np = document.getElementById("tlNowPlaying");
+  if(np){ np.style.color = "#38bdf8"; np.textContent = "Selecciona un canal para probar la señal en vivo"; }
+}
+async function loadPlaylistChannels(url){
+  tlCurrentListUrl = url || "";
+  const pbox = document.getElementById("tlPlayerBox");
+  const listEl = document.getElementById("tlChanList");
+  const grpSel = document.getElementById("tlGroupFilter");
+  pbox.classList.remove("hide");
+  listEl.innerHTML = '<div style="color:var(--muted);font-size:12px">Cargando canales de Latinoamérica y España...</div>';
+  stopTestPlayer();
+  const {data} = await api("/panel/api/admin/parse_playlist",{method:"POST",body:JSON.stringify({url})});
+  if(!data.ok){ listEl.innerHTML = `<div style="color:#fca5a5;font-size:12px">${data.error||"Error cargando canales."}</div>`; return; }
+  tlChannels = data.channels || [];
+  grpSel.innerHTML = '<option value="">Todos los países / categorías</option>';
+  (data.groups || []).forEach(g=>{
+    const o = document.createElement("option");
+    o.value = g; o.textContent = g;
+    grpSel.appendChild(o);
+  });
+  document.getElementById("tlChanSearch").value = "";
+  filterTestChannels();
+}
+function filterTestChannels(){
+  const g = document.getElementById("tlGroupFilter").value;
+  const q = (document.getElementById("tlChanSearch").value || "").trim().toLowerCase();
+  tlFiltered = tlChannels.filter(c => (!g || c.group === g) && (!q || c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)));
+  document.getElementById("tlChanCount").textContent = `${tlFiltered.length} canales`;
+  const listEl = document.getElementById("tlChanList");
+  listEl.innerHTML = "";
+  tlFiltered.slice(0, 150).forEach((c, idx)=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-sec btn-sm";
+    b.style.cssText = "text-align:left;justify-content:space-between;display:flex;gap:8px;padding:7px 10px";
+    b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</span><small style="color:var(--muted);flex-shrink:0">${c.group}</small>`;
+    b.onclick = ()=> playTestChannel(idx);
+    listEl.appendChild(b);
+  });
+  if(!tlFiltered.length){
+    listEl.innerHTML = '<div style="color:var(--muted);font-size:12px">No se encontraron canales con ese filtro.</div>';
+  }
+}
+function _toXtreamHlsCandidate(rawUrl){
+  try{
+    const u = new URL(rawUrl);
+    if(u.pathname.toLowerCase().endsWith(".m3u8")) return null;
+    if(u.pathname.toLowerCase().endsWith(".ts")){
+      return u.origin + u.pathname.slice(0, -3) + ".m3u8" + u.search;
+    }
+    const parts = u.pathname.split("/").filter(Boolean);
+    if(parts.length === 3 && /^[0-9]+$/.test(parts[2])){
+      return `${u.origin}/live/${parts[0]}/${parts[1]}/${parts[2]}.m3u8${u.search}`;
+    }
+  }catch(_e){}
+  return null;
+}
+async function explainTestChannelFailure(c){
+  const np = document.getElementById("tlNowPlaying");
+  if(!np) return;
+  np.style.color = "#fbbf24";
+  np.textContent = "Verificando causa exacta en servidor para " + c.name + "...";
+  const {data} = await api("/panel/api/admin/stream_diag",{method:"POST",body:JSON.stringify({url:c.url, list_url:tlCurrentListUrl})});
+  if(data && data.ok && data.reason){
+    np.style.color = (data.state === "codec_app_only") ? "#34d399" : "#fca5a5";
+    np.textContent = c.name + " — " + data.reason;
+  } else {
+    np.style.color = "#fca5a5";
+    np.textContent = "Sin señal en proveedor: " + c.name;
+  }
+}
+function playTestChannel(idx, forceHlsUrl=null){
+  const c = tlFiltered[idx];
+  if(!c) return;
+  stopTestPlayer();
+  const vid = document.getElementById("tlVideo");
+  const np = document.getElementById("tlNowPlaying");
+  np.style.cssText = "font-size:12px;color:#38bdf8;margin-bottom:6px;white-space:normal;line-height:1.35";
+  const targetStreamUrl = forceHlsUrl || c.url;
+  np.textContent = (forceHlsUrl ? "Probando modo HLS compatible: " : "Conectando señal: ") + c.name + "...";
+  let tk = "";
+  try{ tk = localStorage.getItem("vp_tok") || ""; }catch(_e){}
+  const proxyUrl = getActiveApiBase() + "/panel/api/admin/stream_proxy?url=" + encodeURIComponent(targetStreamUrl) + (tk ? ("&t=" + encodeURIComponent(tk)) : "");
+  const low = targetStreamUrl.toLowerCase();
+  if(low.includes(".m3u8") && window.Hls && Hls.isSupported()){
+    tlHls = new Hls({enableWorker:true});
+    tlHls.loadSource(proxyUrl);
+    tlHls.attachMedia(vid);
+    tlHls.on(Hls.Events.MANIFEST_PARSED, ()=>{ np.style.color = "#34d399"; np.textContent = "EN VIVO: " + c.name; vid.play().catch(()=>{}); });
+    tlHls.on(Hls.Events.ERROR, (_e, d)=>{ if(d && d.fatal) explainTestChannelFailure(c); });
+  } else if(window.mpegts && mpegts.isSupported()){
+    tlMpeg = mpegts.createPlayer({type:"mpegts", isLive:true, url:proxyUrl});
+    tlMpeg.attachMediaElement(vid);
+    tlMpeg.load();
+    tlMpeg.play().catch(()=>{});
+    vid.onplaying = ()=>{ np.style.color = "#34d399"; np.textContent = "EN VIVO: " + c.name; };
+    tlMpeg.on(mpegts.Events.ERROR, ()=>{
+      const hlsAlt = !forceHlsUrl ? _toXtreamHlsCandidate(c.url) : null;
+      if(hlsAlt && window.Hls && Hls.isSupported()){
+        playTestChannel(idx, hlsAlt);
+      } else {
+        explainTestChannelFailure(c);
+      }
+    });
+  } else {
+    vid.src = proxyUrl;
+    vid.onerror = ()=> explainTestChannelFailure(c);
+    vid.play().catch(()=>{});
+  }
+}
+async function runTestList(){
+  const urls = document.getElementById("tlUrls").value.trim();
+  if(!urls){ showToast("Pega al menos una URL para probar.","warn"); return; }
+  const btn = document.getElementById("tlRunBtn");
+  const st = document.getElementById("tlStatus");
+  const box = document.getElementById("tlResults");
+  btn.disabled = true;
+  st.textContent = "Analizando API y probando video real...";
+  box.innerHTML = "";
+  document.getElementById("tlPlayerBox").classList.add("hide");
+  stopTestPlayer();
+  try{
+    const {data} = await api("/panel/api/admin/test_playlist",{method:"POST",body:JSON.stringify({urls})});
+    if(!data.ok){ showToast(data.error || "Error al probar lista.","err"); st.textContent=""; return; }
+    const res = data.results || [];
+    st.textContent = `Completado (${res.length} lista${res.length===1?'':'s'}).`;
+    res.forEach((r, idx)=>{
+      const card = document.createElement("div");
+      card.style.cssText = `background:var(--card2);border:1px solid ${r.ok ? 'rgba(16,185,129,.4)' : 'rgba(239,68,68,.4)'};border-radius:10px;padding:10px 12px;font-size:12.5px`;
+      const badge = r.ok ? '<span class="badge ok">ACTIVA + VIDEO OK</span>' : '<span class="badge bad">CAÍDA / ERROR</span>';
+      const motivo = r.fail_reason ? `<div style="color:#fca5a5;margin-top:4px"><b>Motivo:</b> ${r.fail_reason}</div>` : "";
+      const recHtml = r.recomendacion ? `<div style="color:#38bdf8;margin-top:5px;font-weight:600">${r.recomendacion}</div>` : "";
+      const canBrowse = r.ok || String(r.status || "").toUpperCase() === "ACTIVE";
+      const playBtn = canBrowse ? `<button class="btn-primary btn-sm" style="margin-top:6px" onclick="loadPlaylistChannels(decodeURIComponent('${encodeURIComponent(r.url)}'))">Ver Canales / Reproducir</button>` : "";
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><code style="font-size:11.5px;word-break:break-all;color:#e2e8f0">${r.url}</code>${badge}</div><div style="display:flex;gap:14px;flex-wrap:wrap;color:var(--muted)"><span><b>Estado:</b> ${r.status}</span><span><b>Conexiones:</b> ${r.active_connections} / ${r.max_connections}</span><span><b>Expira:</b> ${r.expiration}</span><span><b>Latencia:</b> ${r.latency_ms} ms</span></div><div style="margin-top:4px;color:#cbd5e1"><b>Prueba Video:</b> ${r.video_detail}</div>${motivo}${recHtml}${playBtn}`;
+      box.appendChild(card);
+      if(idx === 0 && res.length === 1 && canBrowse) loadPlaylistChannels(r.url);
+    });
+  }finally{
+    btn.disabled = false;
+  }
+}
+let vrSearchItems = [], vrSummary = null, vrFilterType = "all", vrFilterList = "all", vrHls = null, vrMpeg = null;
+function escHtmlVr(s){
+  return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+let _vpConfResolver = null;
+function askVpConfirm(opts={}){
+  return new Promise(resolve=>{
+    _vpConfResolver = resolve;
+    const modal = document.getElementById("vpConfirmModal");
+    const ic = document.getElementById("vpConfIcon");
+    const bdg = document.getElementById("vpConfBadge");
+    const ttl = document.getElementById("vpConfTitle");
+    const bdy = document.getElementById("vpConfBody");
+    const okB = document.getElementById("vpConfOkBtn");
+    const tone = opts.tone || "info";
+    ic.textContent = opts.icon || (tone === "danger" ? "🗑️" : (tone === "success" ? "✨" : "🔀"));
+    if(tone === "danger"){
+      ic.style.background = "rgba(239,68,68,.16)";
+      ic.style.borderColor = "rgba(239,68,68,.42)";
+      bdg.style.color = "#f87171";
+      okB.className = "btn-danger btn-sm";
+    } else if(tone === "success"){
+      ic.style.background = "rgba(16,185,129,.16)";
+      ic.style.borderColor = "rgba(16,185,129,.42)";
+      bdg.style.color = "#34d399";
+      okB.className = "btn-success btn-sm";
+    } else {
+      ic.style.background = "rgba(56,189,248,.16)";
+      ic.style.borderColor = "rgba(56,189,248,.42)";
+      bdg.style.color = "#38bdf8";
+      okB.className = "btn-primary btn-sm";
+    }
+    bdg.textContent = opts.badge || "VP Play+ · Confirmación";
+    ttl.textContent = opts.title || "Confirmar acción";
+    bdy.innerHTML = opts.bodyHtml || "";
+    okB.textContent = opts.okText || "Confirmar";
+    okB.style.cssText = "padding:7px 18px;font-size:12.5px;font-weight:700";
+    modal.classList.remove("hide");
+  });
+}
+function resolveVpConfirm(ans){
+  const modal = document.getElementById("vpConfirmModal");
+  if(modal) modal.classList.add("hide");
+  if(_vpConfResolver){
+    const fn = _vpConfResolver;
+    _vpConfResolver = null;
+    fn(!!ans);
+  }
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && _vpConfResolver) resolveVpConfirm(false); });
+function openVodReplaceModal(){
+  document.getElementById("vodReplaceModal").classList.remove("hide");
+  loadSavedVodReemplazos();
+}
+function closeVodReplaceModal(){
+  stopVrPlayer();
+  document.getElementById("vodReplaceModal").classList.add("hide");
+}
+function stopVrPlayer(){
+  const vid = document.getElementById("vrVideo");
+  if(vrHls){ try{ vrHls.destroy(); }catch(_e){} vrHls = null; }
+  if(vrMpeg){ try{ vrMpeg.destroy(); }catch(_e){} vrMpeg = null; }
+  if(vid){ try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(_e){} }
+}
+async function loadSavedVodReemplazos(){
+  const box = document.getElementById("vrSavedList");
+  if(!box) return;
+  const {data} = await api("/panel/api/admin/vod_reemplazos");
+  if(!data.ok){ box.innerHTML = ""; return; }
+  const items = data.items || [];
+  if(!items.length){
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Aún no has agregado películas o series individuales.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  items.forEach(it=>{
+    const row = document.createElement("div");
+    row.style.cssText = "background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px";
+    const tipoBadge = it.type === "series" ? `<span class="badge info-b">SERIE (${it.count} cap.)</span>` : '<span class="badge ok">PELÍCULA</span>';
+    const catBadge = it.category ? `<span class="badge" style="background:rgba(148,163,184,.15);color:#cbd5e1">${escHtmlVr(it.category)}</span>` : '';
+    const origTxt = (it.list_label ? (escHtmlVr(it.list_label) + " · ") : "") + escHtmlVr(it.server_name || "-");
+    row.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:200px;flex:1">${it.cover ? `<img src="${escHtmlVr(it.cover)}" onerror="this.style.display='none'" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ''}<div><b>${escHtmlVr(it.name)}</b> ${tipoBadge} ${catBadge}<div style="color:var(--muted);font-size:11px">Origen: ${origTxt} · Agregado: ${escHtmlVr(it.added_at || "-")}</div></div></div><button class="btn-danger btn-sm" onclick="deleteVodReplace('${escHtmlVr(it.key)}')">Quitar</button>`;
+    box.appendChild(row);
+  });
+}
+function setVrFilter(kind, val){
+  if(kind === "type") vrFilterType = val;
+  if(kind === "list") vrFilterList = val;
+  renderVrFiltersAndResults();
+}
+function renderVrFiltersAndResults(){
+  const fbar = document.getElementById("vrFilterBar");
+  const tTabs = document.getElementById("vrTypeTabs");
+  const lTabs = document.getElementById("vrListTabs");
+  const box = document.getElementById("vrResults");
+  if(!vrSearchItems.length){
+    fbar.classList.add("hide");
+    box.innerHTML = "";
+    return;
+  }
+  fbar.classList.remove("hide");
+  const mCnt = vrSearchItems.filter(x=>x.type==="movie").length;
+  const sCnt = vrSearchItems.filter(x=>x.type==="series").length;
+  const mkBtn = (active, lbl, fn)=>`<button type="button" class="${active ? 'btn-primary' : 'btn-sec'} btn-sm" style="padding:4px 10px;font-size:11.5px" onclick="${fn}">${lbl}</button>`;
+
+  tTabs.innerHTML = [
+    mkBtn(vrFilterType==="all", `Todo (${vrSearchItems.length})`, `setVrFilter('type','all')`),
+    mkBtn(vrFilterType==="movie", `🎬 Películas (${mCnt})`, `setVrFilter('type','movie')`),
+    mkBtn(vrFilterType==="series", `📺 Series (${sCnt})`, `setVrFilter('type','series')`),
+  ].join("");
+
+  const byList = {};
+  vrSearchItems.forEach(x=>{
+    const k = String(x.short_label || x.list_label || "Otra");
+    byList[k] = (byList[k] || 0) + 1;
+  });
+  const listKeys = Object.keys(byList).sort((a,b)=>{
+    const na = parseInt(a.replace(/\D+/g,"")||"99",10);
+    const nb = parseInt(b.replace(/\D+/g,"")||"99",10);
+    return na - nb;
+  });
+  lTabs.innerHTML = [
+    mkBtn(vrFilterList==="all", "Todas las listas", `setVrFilter('list','all')`),
+    ...listKeys.map(k=>mkBtn(vrFilterList===k, `${k==='Lista #1' ? '🥇 ' : '📦 '}${escHtmlVr(k)} (${byList[k]})`, `setVrFilter('list','${escHtmlVr(k)}')`))
+  ].join("");
+
+  const filtered = vrSearchItems.map((it, idx)=>({it, idx})).filter(({it})=>{
+    if(vrFilterType !== "all" && it.type !== vrFilterType) return false;
+    if(vrFilterList !== "all" && String(it.short_label || it.list_label) !== vrFilterList) return false;
+    return true;
+  });
+
+  box.innerHTML = "";
+  if(!filtered.length){
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px">No hay opciones con este filtro.</div>';
+    return;
+  }
+  const inPrimGlobal = !!(vrSummary && vrSummary.in_primary);
+  filtered.forEach(({it, idx})=>{
+    const card = document.createElement("div");
+    card.style.cssText = `background:var(--card2);border:1px solid ${it.already_added ? 'rgba(34,197,94,.55)' : (it.is_primary ? 'var(--border)' : 'rgba(56,189,248,.4)')};border-radius:10px;padding:9px 11px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
+    const srvBadge = it.is_primary
+      ? `<span class="badge warn-b">🥇 ${escHtmlVr(it.short_label || 'Lista #1')} (Principal)</span>`
+      : `<span class="badge ok">📦 ${escHtmlVr(it.short_label || it.list_label || 'Alternativa')}</span>`;
+    const typeLbl = it.type === "series" ? "📺 Serie" : ("🎬 Película ." + escHtmlVr(it.ext || "mp4"));
+    const catTxt = it.cat_name ? ` · <span>${escHtmlVr(it.cat_name)}</span>` : "";
+    const addedBadge = it.already_added ? ` <span class="badge ok">✅ Ya agregada</span>` : "";
+    const btnAddLbl = it.already_added
+      ? "Actualizar"
+      : (!inPrimGlobal ? (it.type === "series" ? "➕ Agregar solo esta Serie" : "➕ Agregar solo esta Película") : (it.is_primary ? "📌 Fijar #1" : "➕ Agregar / Reemplazar"));
+    const coverHtml = it.cover
+      ? `<img src="${escHtmlVr(it.cover)}" loading="lazy" onerror="this.style.display='none'" style="width:40px;height:58px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#0f172a">`
+      : `<div style="width:40px;height:58px;border-radius:6px;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${it.type==='series'?'📺':'🎬'}</div>`;
+
+    card.innerHTML = `<div style="display:flex;gap:9px;align-items:center;min-width:0;flex:1">${coverHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;line-height:1.25;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:11px">${srvBadge}<span>${typeLbl}${catTxt}</span></div><div style="color:#94a3b8;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtmlVr(it.server_name)}</div></div></div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0"><button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" onclick="previewVodItem(${idx})">▶ Probar</button><button class="btn-success btn-sm" style="padding:4px 8px;font-size:11px" onclick="applyVodReplace(${idx})">${btnAddLbl}</button></div>`;
+    box.appendChild(card);
+  });
+}
+async function runVodSearch(){
+  const query = document.getElementById("vrQuery").value.trim();
+  const extra_url = document.getElementById("vrExtraUrl").value.trim();
+  if(query.length < 2){ showToast("Escribe al menos 2 letras para buscar.","warn"); return; }
+  const btn = document.getElementById("vrSearchBtn");
+  const st = document.getElementById("vrStatus");
+  const diag = document.getElementById("vrDiagBanner");
+  const fbar = document.getElementById("vrFilterBar");
+  const box = document.getElementById("vrResults");
+  btn.disabled = true;
+  st.textContent = "Consultando todas tus listas activas (#1 a #N)... (la primera vez puede tardar ~6-10s; luego es instantáneo)";
+  diag.classList.add("hide");
+  fbar.classList.add("hide");
+  box.innerHTML = "";
+  vrFilterType = "all";
+  vrFilterList = "all";
+  try{
+    const {data} = await api("/panel/api/admin/vod_search",{method:"POST",body:JSON.stringify({query,extra_url})});
+    if(!data.ok){ showToast(data.error || "Error al buscar.","err"); st.textContent = data.error || "Error al buscar."; return; }
+    vrSearchItems = data.results || [];
+    vrSummary = data.summary || {};
+    const bd = vrSummary.lists_breakdown || [];
+    const otherLists = bd.filter(x=>!x.is_primary);
+    const otherTxt = otherLists.map(x=>`<b>${escHtmlVr(x.short_label)}</b> (${x.count})`).join(", ");
+
+    st.textContent = `Revisadas ${vrSummary.responded_lists || 0}/${vrSummary.total_lists || 0} listas oficiales · Mostrando ${vrSearchItems.length} opciones distribuidas (${vrSummary.movies_count || 0} películas y ${vrSummary.series_count || 0} series encontradas en total).`;
+
+    diag.classList.remove("hide");
+    if(!vrSearchItems.length){
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca";
+      diag.innerHTML = `❌ <b>No está en ninguna de tus listas:</b> Se revisaron las <b>${vrSummary.total_lists || 0} listas activas</b> y no existe ninguna película ni serie llamada <b>«${escHtmlVr(query)}»</b>.`;
+      return;
+    }
+    if(!vrSummary.in_primary){
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fef3c7";
+      diag.innerHTML = `⚠️ <b>En la Lista #1 Principal (${escHtmlVr(vrSummary.primary_name || 'Principal')}) NO está «${escHtmlVr(query)}»</b>, pero <b>SÍ se encontró en ${otherTxt}</b>.<br><span style="color:#fde68a">👉 ¿Deseas agregar <b>únicamente esa película o serie</b> al contenido general? Prueba abajo la opción que prefieras y pulsa <b>«➕ Agregar solo esta»</b> (se agrega sola sin meter el resto de esa lista).</span>`;
+    } else {
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#d1fae5";
+      diag.innerHTML = `✅ <b>«${escHtmlVr(query)}» SÍ está en la Lista #1 Principal</b> (${vrSummary.primary_count} opción/es)${otherTxt ? ` y también disponible en ${otherTxt}` : ""}.<br><span style="color:#a7f3d0">👉 Si buscas una entrega/secuela que solo aparece en otra lista o quieres reemplazar una copia con falla, pulsa <b>«➕ Agregar / Reemplazar»</b> en esa versión específica.</span>`;
+    }
+    renderVrFiltersAndResults();
+  }finally{
+    btn.disabled = false;
+  }
+}
+async function previewVodItem(idx){
+  const it = vrSearchItems[idx];
+  if(!it) return;
+  stopVrPlayer();
+  const pbox = document.getElementById("vrPreviewBox");
+  const np = document.getElementById("vrNowPlaying");
+  const vid = document.getElementById("vrVideo");
+  pbox.classList.remove("hide");
+  np.textContent = "Verificando stream en " + it.server_name + "...";
+  const {data} = await api("/panel/api/admin/vod_preview",{method:"POST",body:JSON.stringify(it)});
+  if(!data.ok){ np.textContent = data.error || "Error probando stream."; showToast(data.error || "No dio señal.","err"); return; }
+  np.textContent = `${data.probe_ok ? 'SEÑAL OK' : 'SIN SEÑAL'} (${data.probe_detail}) — ${data.label}`;
+  if(!data.probe_ok){ showToast("Ese archivo no respondió (" + data.probe_detail + "). Prueba otro servidor.","warn"); return; }
+  let tk = "";
+  try{ tk = localStorage.getItem("vp_tok") || ""; }catch(_e){}
+  const proxyUrl = getActiveApiBase() + "/panel/api/admin/stream_proxy?url=" + encodeURIComponent(data.stream_url) + (tk ? ("&t=" + encodeURIComponent(tk)) : "");
+  const low = data.stream_url.toLowerCase();
+  if(low.includes(".m3u8") && window.Hls && Hls.isSupported()){
+    vrHls = new Hls({enableWorker:true});
+    vrHls.loadSource(proxyUrl);
+    vrHls.attachMedia(vid);
+    vrHls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+  } else if(low.endsWith(".ts") && window.mpegts && mpegts.isSupported()){
+    vrMpeg = mpegts.createPlayer({type:"mpegts", isLive:false, url:proxyUrl});
+    vrMpeg.attachMediaElement(vid);
+    vrMpeg.load();
+    vrMpeg.play().catch(()=>{});
+  } else {
+    vid.src = proxyUrl;
+    vid.play().catch(()=>{});
+  }
+}
+async function applyVodReplace(idx){
+  const it = vrSearchItems[idx];
+  if(!it) return;
+  const customT = document.getElementById("vrCustomTitle").value.trim();
+  const replace_title = customT || it.name;
+  const tipoWord = it.type === "series" ? "Serie completa (capítulos)" : "Película individual";
+  const origLbl = (it.short_label || it.list_label || it.server_name || "Lista alternativa");
+  const notInMain = !!(vrSummary && !vrSummary.in_primary);
+  const ok = await askVpConfirm({
+    icon: it.type === "series" ? "📺" : "🎬",
+    tone: "success",
+    badge: notInMain ? "Agregar al Catálogo General" : "Prioridad #1 en Catálogo",
+    title: notInMain ? "Agregar únicamente este título" : "Fijar título en la App",
+    okText: "Sí, agregar a la App",
+    bodyHtml: `<div style="font-weight:700;color:#f8fafc;font-size:14px;margin-bottom:6px">«${escHtmlVr(replace_title)}»</div>`
+      + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">`
+      + `<span class="badge ok">${escHtmlVr(origLbl)}</span>`
+      + `<span class="badge info-b">${tipoWord}</span>`
+      + (it.cat_name ? `<span class="badge" style="background:rgba(148,163,184,.18);color:#e2e8f0">${escHtmlVr(it.cat_name)}</span>` : "")
+      + `</div>`
+      + `<div style="font-size:12px;color:#94a3b8">${notInMain ? "En la Lista #1 Principal no está disponible. Se agregará <b>únicamente este enlace</b> (sin cargar el resto de esa lista) y se sincronizará al abrir la App." : "Se verificará la señal de video y quedará priorizada automáticamente al abrir la App."}</div>`
+  });
+  if(!ok) return;
+  showToast("Verificando señal de video y agregando al catálogo general...","info");
+  const {data} = await api("/panel/api/admin/vod_replace_add",{method:"POST",body:JSON.stringify({item:it, replace_title})});
+  if(!data.ok){ showToast(data.error || "No se pudo agregar.","err"); return; }
+  it.already_added = true;
+  renderVrFiltersAndResults();
+  showToast(data.message || "Agregado al catálogo general.","ok");
+  loadSavedVodReemplazos();
+}
+async function deleteVodReplace(key){
+  const ok = await askVpConfirm({
+    icon: "🗑️",
+    tone: "danger",
+    badge: "Catálogo Individual",
+    title: "¿Retirar este título?",
+    okText: "Sí, quitar",
+    bodyHtml: "Este título dejará de estar en la micro-lista individual prioritaria de Turso DB."
+  });
+  if(!ok) return;
+  const {data} = await api("/panel/api/admin/vod_replace_delete",{method:"POST",body:JSON.stringify({key})});
+  if(!data.ok){ showToast(data.error || "Error al quitar.","err"); return; }
+  showToast("Título retirado.","ok");
+  loadSavedVodReemplazos();
+}
+let poItemsCache = [], poSuggestedUrls = [];
+function openPlaylistsOrderModal(){
+  document.getElementById("playlistsOrderModal").classList.remove("hide");
+  loadPlaylistsOrder();
+}
+function closePlaylistsOrderModal(){
+  document.getElementById("playlistsOrderModal").classList.add("hide");
+}
+async function loadPlaylistsOrder(){
+  const box = document.getElementById("poListBox");
+  const st = document.getElementById("poStatus");
+  const rBtn = document.getElementById("poRefreshBtn");
+  const aBtn = document.getElementById("poApplyAllBtn");
+  if(!box) return;
+  rBtn.disabled = true;
+  aBtn.classList.add("hide");
+  st.textContent = "Auditando países prioritarios (AR, CO, UY, CL, PY, ES), deportes, FHD, video en vivo, ping y conexiones...";
+  box.innerHTML = '<div style="padding:14px;font-size:12.5px;color:var(--muted)">Analizando cobertura por país y señal real en todas tus listas (puede tomar ~4-8s la primera vez)...</div>';
+  try{
+    const {data} = await api("/panel/api/admin/playlists_order");
+    if(!data.ok){
+      box.innerHTML = `<div style="padding:12px;color:#fca5a5;font-size:12.5px">${escHtmlVr(data.error || "Error consultando listas.")}</div>`;
+      st.textContent = "";
+      return;
+    }
+    poItemsCache = data.items || [];
+    poSuggestedUrls = data.suggested_urls || [];
+    st.textContent = `${poItemsCache.length} listas activas en Turso DB` + (data.vod_individual_active ? " · (+ Catálogo VOD Individual en #0)" : "");
+    if(data.has_better_order){
+      aBtn.classList.remove("hide");
+    }
+    renderPlaylistsOrderRows();
+  }finally{
+    rBtn.disabled = false;
+  }
+}
+function renderPlaylistsOrderRows(){
+  const box = document.getElementById("poListBox");
+  if(!poItemsCache.length){
+    box.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:12.5px">No hay listas configuradas.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  const total = poItemsCache.length;
+  poItemsCache.forEach(it=>{
+    const p = it.current_pos;
+    const sp = it.suggested_pos;
+    const posBadge = p === 1
+      ? '<span class="badge warn-b" style="font-size:11.5px">🥇 #1 PRINCIPAL</span>'
+      : (p === 2 ? '<span class="badge info-b" style="font-size:11.5px">🥈 #2 CARGA CON #1</span>' : (p === 3 ? '<span class="badge ok" style="font-size:11.5px">🥉 #3 TERCERA</span>' : `<span class="badge" style="background:rgba(148,163,184,.16);color:#e2e8f0;font-size:11.5px">#${p}</span>`));
+    const vidTag = !it.ok
+      ? '<span style="color:#f87171">● Caída / Vencida</span>'
+      : (it.stream_ok ? '<span style="color:#4ade80">● Video OK</span>' : '<span style="color:#fbbf24">● Login OK / Video sin señal</span>');
+    const c = it.countries || {};
+    const countryPills = it.ok ? (
+      `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:11px">`
+      + `<span style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);padding:1px 6px;border-radius:5px;color:#e0f2fe">🇦🇷 Arg: <b>${c.ar||0}</b></span>`
+      + `<span style="background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.3);padding:1px 6px;border-radius:5px;color:#fef9c3">🇨🇴 Col: <b>${c.co||0}</b></span>`
+      + `<span style="background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);padding:1px 6px;border-radius:5px;color:#dbeafe">🇺🇾 Uru: <b>${c.uy||0}</b></span>`
+      + `<span style="background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.3);padding:1px 6px;border-radius:5px;color:#fee2e2">🇨🇱 Chi: <b>${c.cl||0}</b></span>`
+      + `<span style="background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.3);padding:1px 6px;border-radius:5px;color:#d1fae5">🇵🇾 Par: <b>${c.py||0}</b></span>`
+      + `<span style="background:rgba(148,163,184,.13);padding:1px 6px;border-radius:5px;color:#cbd5e1">🌎 Otros Latam: <b>${c.other||0}</b></span>`
+      + `<span style="background:rgba(249,115,22,.13);padding:1px 6px;border-radius:5px;color:#ffedd5">🇪🇸 Esp: <b>${c.es||0}</b></span>`
+      + `</div>`
+    ) : "";
+    const stb = it.stability || {};
+    const d7 = stb.drops_7d || 0;
+    const upPct = (stb.uptime_pct !== undefined) ? stb.uptime_pct : 100;
+    let stabPill = `<span style="color:#4ade80;font-weight:700" title="${escHtmlVr(stb.last_drop_txt || 'Sin caídas')}">🛡️ 0 caídas (7d) · ${upPct}%</span>`;
+    if(d7 === 1){
+      stabPill = `<span style="color:#fde047;font-weight:600" title="${escHtmlVr(stb.last_drop_txt || '')}">⚡ 1 caída en 7d (${upPct}%)</span>`;
+    } else if(d7 === 2){
+      stabPill = `<span style="color:#fb923c;font-weight:700" title="${escHtmlVr(stb.last_drop_txt || '')}">⚠️ 2 caídas en 7d (${upPct}%)</span>`;
+    } else if(d7 >= 3){
+      stabPill = `<span style="color:#f87171;font-weight:800" title="${escHtmlVr(stb.last_drop_txt || '')}">🚨 Inestable: ${d7} caídas en 7d (${upPct}%)</span>`;
+    }
+    const spArr = it.sports || [];
+    const extraLine = it.ok ? (
+      `<div style="font-size:11px;color:#94a3b8;margin-top:4px">`
+      + `⚽ <b>Deportes:</b> ${spArr.length ? escHtmlVr(spArr.join(", ")) : "Básicos"}`
+      + ` · 📺 <b>FHD/HD:</b> ${it.fhd_pct||0}%`
+      + ` · 🎬 <b>Películas:</b> ${(it.vod_count||0).toLocaleString()}`
+      + ` · ${stabPill}`
+      + (it.duplicate_of_pos ? ` · <span style="color:#fbbf24">🔄 Mismo panel que #${it.duplicate_of_pos}</span>` : "")
+      + `</div>`
+    ) : `<div style="font-size:11px;margin-top:4px">${stabPill}</div>`;
+    const metricsTxt = `${vidTag} · Puntaje: <b>${it.ok ? (it.pts + '/100') : '0'}</b> · Ping: <b>${it.ok ? (it.ping_ms + ' ms') : '-'}</b> · Conexiones: <b>${escHtmlVr(it.conns)}</b> · Expira: <b>${escHtmlVr(it.exp_str)}</b>${countryPills}${extraLine}`;
+
+    let sugStyle = "background:rgba(16,185,129,.11);border:1px solid rgba(16,185,129,.32);color:#bbf7d0";
+    let sugIcon = "✅";
+    if(it.suggestion_kind === "promote"){
+      sugStyle = "background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);color:#e0f2fe";
+      sugIcon = "💡";
+    } else if(it.suggestion_kind === "demote"){
+      sugStyle = "background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.42);color:#fef3c7";
+      sugIcon = "⚠️";
+    } else if(it.suggestion_kind === "down"){
+      sugStyle = "background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.4);color:#fecaca";
+      sugIcon = "🔴";
+    }
+    const applySugBtn = (sp && sp !== p)
+      ? `<button class="btn-success btn-sm" style="padding:3px 9px;font-size:11px;margin-top:5px" onclick="movePlaylistPos(${p},${sp},'${escHtmlVr(it.name)}')">Aplicar → #${sp}</button>`
+      : "";
+
+    const sugBox = `<div style="${sugStyle};border-radius:8px;padding:7px 10px;min-width:225px;max-width:290px;font-size:11.5px;line-height:1.35"><div><b>${sugIcon} ${escHtmlVr(it.suggestion_title)}</b></div><div style="opacity:.88;font-size:11px;margin-top:2px">${escHtmlVr(it.suggestion_reason)}</div>${applySugBtn}</div>`;
+
+    const selOpts = Array.from({length:total}, (_,i)=>i+1).map(n=>`<option value="${n}" ${n===p?'selected':''}>Mover a #${n}</option>`).join("");
+    const controls = `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">`
+      + (p !== 1 ? `<button class="btn-sec btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #1 Principal" onclick="movePlaylistPos(${p},1,'${escHtmlVr(it.name)}')">🥇 #1</button>` : '')
+      + (p !== 2 && total >= 2 ? `<button class="btn-primary btn-sm" style="padding:4px 8px;font-size:11px" title="Poner de #2 para cargar junto con la #1" onclick="movePlaylistPos(${p},2,'${escHtmlVr(it.name)}')">🥈 #2</button>` : '')
+      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p<=1?'disabled':''} title="Subir 1 puesto" onclick="movePlaylistPos(${p},${p-1},'${escHtmlVr(it.name)}')">⬆️</button>`
+      + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p>=total?'disabled':''} title="Bajar 1 puesto" onclick="movePlaylistPos(${p},${p+1},'${escHtmlVr(it.name)}')">⬇️</button>`
+      + `<select style="width:auto;margin:0;padding:4px 6px;font-size:11px;height:28px" onchange="if(Number(this.value)!==${p})movePlaylistPos(${p},Number(this.value),'${escHtmlVr(it.name)}')">${selOpts}</select>`
+      + `</div>`;
+
+    const row = document.createElement("div");
+    row.style.cssText = `background:var(--card2);border:1px solid ${p<=2 ? 'rgba(56,189,248,.42)' : 'var(--border)'};border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap`;
+    row.innerHTML = `<div style="min-width:220px;flex:1"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${posBadge}<b style="font-size:13px">${escHtmlVr(it.name)}</b><code style="font-size:11px;color:#94a3b8">${escHtmlVr(it.host)}</code></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px">${metricsTxt}</div></div>${sugBox}${controls}`;
+    box.appendChild(row);
+  });
+}
+async function movePlaylistPos(fromPos, toPos, name){
+  if(fromPos === toPos) return;
+  const itemObj = poItemsCache.find(x=>x.current_pos === fromPos) || {};
+  const stb = itemObj.stability || {};
+  const d7 = stb.drops_7d || 0;
+  const destBadge = toPos === 1
+    ? '<span class="badge warn-b">🥇 #1 PRINCIPAL</span>'
+    : (toPos === 2 ? '<span class="badge info-b">🥈 #2 CARGA CON #1</span>' : `<span class="badge ok">Puesto #${toPos}</span>`);
+  const roleDesc = toPos === 1
+    ? "Abrirá de primera en todas las Apps y tendrá prioridad máxima en TV, Películas y Series."
+    : (toPos === 2 ? "Cargará su catálogo de TV, Películas y Series en segundo plano junto con la Lista #1." : `Quedará ubicada en la posición #${toPos} de prioridad.`);
+  const warnDropHtml = (toPos <= 2 && d7 >= 2)
+    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fecaca;font-size:11.5px">⚠️ <b>Aviso de estabilidad:</b> Esta lista registra <b>${d7} caídas en los últimos 7 días</b> (${stb.uptime_pct || 0}% uptime).</div>`
+    : "";
+  const dupWarnHtml = (toPos <= 2 && itemObj.duplicate_of_pos)
+    ? `<div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fef3c7;font-size:11.5px">🔄 <b>Nota:</b> Comparte el mismo servidor/catálogo que la Lista #${itemObj.duplicate_of_pos}.</div>`
+    : "";
+
+  const ok = await askVpConfirm({
+    icon: toPos === 1 ? "🥇" : (toPos === 2 ? "🥈" : "🔀"),
+    tone: (toPos <= 2 && d7 >= 3) ? "danger" : "info",
+    badge: "Super Admin · Prioridad en Turso DB",
+    title: `Mover ${name}`,
+    okText: `Mover a #${toPos}`,
+    bodyHtml: `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">`
+      + `<span class="badge" style="background:rgba(148,163,184,.2);color:#e2e8f0">Actual #${fromPos}</span>`
+      + `<span style="color:#38bdf8;font-weight:800">➜</span>`
+      + destBadge
+      + (itemObj.pts !== undefined ? `<span style="font-size:11.5px;color:#94a3b8;margin-left:auto">Puntaje: <b>${itemObj.pts}/100</b></span>` : "")
+      + `</div>`
+      + `<div style="font-size:12.5px;color:#e2e8f0;margin-bottom:6px">${roleDesc}</div>`
+      + `<div style="font-size:11.5px;color:#94a3b8">⚡ Se actualizará Turso DB al instante y las Apps sincronizarán al abrir <b>sin tocar ni reinstalar el APK</b>.</div>`
+      + warnDropHtml + dupWarnHtml
+  });
+  if(!ok){
+    renderPlaylistsOrderRows();
+    return;
+  }
+  showToast(`Moviendo lista a #${toPos}...`,"info");
+  const {data} = await api("/panel/api/admin/playlists_reorder",{method:"POST",body:JSON.stringify({action:"move_to", from_pos:fromPos, to_pos:toPos})});
+  if(!data.ok){ showToast(data.error || "No se pudo mover.","err"); renderPlaylistsOrderRows(); return; }
+  showToast(data.message || "Orden actualizado.","ok");
+  loadPlaylistsOrder();
+}
+async function applyAllSuggestedOrder(){
+  if(!poSuggestedUrls.length) return;
+  const ok = await askVpConfirm({
+    icon: "✨",
+    tone: "success",
+    badge: "Optimización Inteligente",
+    title: "¿Aplicar todo el orden sugerido?",
+    okText: "Sí, aplicar orden óptimo",
+    bodyHtml: `Se ordenarán tus listas priorizando:<br>`
+      + `<div style="margin:6px 0 8px;padding-left:6px;font-size:12px;color:#e2e8f0">`
+      + `• 🌎 Cobertura Latina (🇦🇷 🇨🇴 🇺🇾 🇨🇱 🇵🇾 + 🇪🇸) y Deportes<br>`
+      + `• 🛡️ Estabilidad histórica (0 caídas recientes arriba)<br>`
+      + `• ⚡ Menor ping, más conexiones libres y catálogos distintos en #1 y #2`
+      + `</div>`
+      + `<div style="font-size:11.5px;color:#94a3b8">Las Apps tomarán el nuevo orden automáticamente al abrir sin reinstalar nada.</div>`
+  });
+  if(!ok) return;
+  showToast("Aplicando orden sugerido en Turso DB...","info");
+  const {data} = await api("/panel/api/admin/playlists_reorder",{method:"POST",body:JSON.stringify({action:"apply_suggested", ordered_urls:poSuggestedUrls})});
+  if(!data.ok){ showToast(data.error || "No se pudo aplicar.","err"); return; }
+  showToast(data.message || "Orden sugerido aplicado.","ok");
+  loadPlaylistsOrder();
+}
+let deferredPwaPrompt = null;
+const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent || "") && !(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) && !window.navigator.standalone;
+function _togglePwaBtns(show){
+  ["btnInstallPwa", "btnInstallPwaLogin"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.classList.toggle("hide", !show);
+  });
+}
+if(isIosSafari) _togglePwaBtns(true);
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  _togglePwaBtns(true);
+});
+window.addEventListener("appinstalled", ()=>{
+  deferredPwaPrompt = null;
+  _togglePwaBtns(false);
+  showToast("App del Panel instalada correctamente en tu dispositivo.","ok");
+});
+async function installPwa(){
+  if(deferredPwaPrompt){
+    deferredPwaPrompt.prompt();
+    try{ await deferredPwaPrompt.userChoice; }catch(_e){}
+    deferredPwaPrompt = null;
+    _togglePwaBtns(false);
+    return;
+  }
+  if(isIosSafari){
+    await askVpConfirm({
+      icon: "📲",
+      tone: "info",
+      badge: "Instalar en iPhone / iPad",
+      title: "Agregar VP Panel a tu pantalla",
+      okText: "Entendido",
+      bodyHtml: "1. Toca el botón <b>Compartir (⬆️)</b> en la barra de Safari.<br>2. Selecciona <b>«Agregar a pantalla de inicio»</b>.<br>3. Pulsa <b>Agregar</b> para tener la App directa siempre sincronizada."
+    });
+  }
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+function checkApkUpdateBanner(){
+  const a = (window.myPlatforms || {}).android || {};
+  const ver = String(a.latest_version_name || "").trim();
+  const code = String(a.latest_version_code || "").trim();
+  const key = ver + "_" + code;
+  let seen = "";
+  try{ seen = localStorage.getItem("vp_seen_apk_ver") || ""; }catch(_e){}
+  const box = document.getElementById("apkUpdateAlert");
+  const lbl = document.getElementById("apkUpdLabel");
+  const nEl = document.getElementById("apkUpdNotes");
+  if(!box || !lbl) return;
+  if(ver && key !== seen){
+    lbl.textContent = "VP Play+ v" + ver + (code ? (" (Build " + code + ")") : "");
+    const notes = String(a.update_notes || "").trim();
+    if(nEl){
+      nEl.textContent = notes ? ("Mejoras: " + notes) : "";
+      nEl.classList.toggle("hide", !notes);
+    }
+    box.classList.remove("hide");
+  } else {
+    box.classList.add("hide");
+  }
+}
+function dismissApkUpdateBanner(){
+  const a = (window.myPlatforms || {}).android || {};
+  const key = String(a.latest_version_name || "").trim() + "_" + String(a.latest_version_code || "").trim();
+  try{ localStorage.setItem("vp_seen_apk_ver", key); }catch(_e){}
+  const box = document.getElementById("apkUpdateAlert");
+  if(box) box.classList.add("hide");
+}
+loadMe();
+</script>
+</body></html>
