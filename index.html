@@ -552,23 +552,23 @@
       </div>
     </div>
 
-    <!-- SECCIÓN ESPECIAL: BUSCADOR UNIVERSAL DE CANALES, PAÍSES, DEPORTES Y EVENTOS EN VIVO -->
+    <!-- SECCIÓN ESPECIAL: BUSCADOR REAL DE CANALES, LIGAS Y CARPETAS EN TUS LISTAS -->
     <div id="channelsTabWrap" class="card hide">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div>
           <h3 class="ttl" style="margin:0">
             <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-            <span>Buscador Universal de Canales, Ligas, Equipos y Eventos</span>
+            <span>Buscador Real de Canales, Ligas y Carpetas en Listas</span>
           </h3>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px">Encuentra cualquier canal de TV, país, cine, noticias, infantil, 24/7, club, pelea, liga o deporte en todas las listas activas. En torneos y equipos verifica la programación en vivo: si no hay partido ni transmisión activa, no muestra señales de relleno.</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Escanea directamente tus 7 listas activas para decirte en qué lista y carpeta exacta está cada liga, partido del día o canal (Fútbol Argentino, Colombiano, Liga de España, Libertadores, NBA, Noticias, Cine, 24/7). Solo muestra señales reales cargadas en las listas; si no existe, no muestra nada inventado.</div>
         </div>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <input id="lvQuery" style="flex:1;min-width:230px;margin:0" placeholder="Busca cualquier canal, país, club, liga o deporte (ej: HBO, Caracol, Noticias Argentina, Real Madrid, NBA, UFC, F1, Primera B)..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
+        <input id="lvQuery" style="flex:1;min-width:230px;margin:0" placeholder="Ej: Futbol Argentino, Futbol Colombiano, Liga de España, Libertadores, Primera B, Noticias, NBA, HBO..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
         <button id="lvSearchBtn" type="button" class="btn-primary btn-sm" style="padding:0 18px;height:40px" onclick="runLiveChannelSearch()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Buscar</span>
+          <span>Buscar en Listas</span>
         </button>
       </div>
 
@@ -581,8 +581,8 @@
       </details>
 
       <div id="lvStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
-      <div id="lvFixturesBox" class="hide" style="margin-bottom:12px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:11px 13px"></div>
-      <div id="lvDiagBanner" class="hide" style="margin-bottom:12px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45"></div>
+      <div id="lvDiagBanner" class="hide" style="margin-bottom:10px;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45"></div>
+      <div id="lvFoldersBox" class="hide" style="margin-bottom:12px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:11px 13px"></div>
 
       <div id="lvFilterBar" class="hide" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
         <div id="lvKindTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
@@ -597,7 +597,7 @@
         <video id="lvVideo" controls autoplay playsinline style="width:100%;max-height:240px;background:#000;border-radius:8px"></video>
       </div>
 
-      <div id="lvResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;max-height:430px;overflow-y:auto"></div>
+      <div id="lvResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;max-height:440px;overflow-y:auto"></div>
     </div>
 
     <!-- SECCIÓN 4: RECARGAS Y SOPORTE -->
@@ -2920,20 +2920,17 @@ async function deleteVodReplace(key){
   showToast("Título retirado.","ok");
   loadSavedVodReemplazos();
 }
-let lvItems = [], lvSummary = null, lvFilterKind = "all", lvFilterList = "all", lvHls = null, lvMpeg = null;
+let lvItems = [], lvSummary = null, lvFilterKind = "all", lvFilterList = "all", lvFilterFolder = "all", lvHls = null, lvMpeg = null;
 function stopLvPlayer(){
   const vid = document.getElementById("lvVideo");
   if(lvHls){ try{ lvHls.destroy(); }catch(_e){} lvHls = null; }
   if(lvMpeg){ try{ lvMpeg.destroy(); }catch(_e){} lvMpeg = null; }
   if(vid){ try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(_e){} }
 }
-function quickLiveSearch(q){
-  const inp = document.getElementById("lvQuery");
-  if(inp){ inp.value = q; runLiveChannelSearch(); }
-}
 function setLvFilter(group, val){
   if(group === "kind") lvFilterKind = val;
-  if(group === "list") lvFilterList = val;
+  if(group === "list"){ lvFilterList = val; lvFilterFolder = "all"; }
+  if(group === "folder") lvFilterFolder = (lvFilterFolder === val) ? "all" : val;
   renderLvFiltersAndResults();
 }
 async function runLiveChannelSearch(){
@@ -2946,19 +2943,20 @@ async function runLiveChannelSearch(){
   document.getElementById("lvPreviewBox").classList.add("hide");
   const btn = document.getElementById("lvSearchBtn");
   const st = document.getElementById("lvStatus");
-  const fxBox = document.getElementById("lvFixturesBox");
   const diag = document.getElementById("lvDiagBanner");
+  const fbox = document.getElementById("lvFoldersBox");
   const fbar = document.getElementById("lvFilterBar");
   const box = document.getElementById("lvResults");
 
   btn.disabled = true;
-  st.textContent = "Consultando cartelera en tiempo real y escaneando señales en vivo en todas las listas...";
-  fxBox.classList.add("hide");
+  st.textContent = "Escaneando carpetas y canales reales en tus listas activas (la primera lectura puede tardar unos segundos)...";
   diag.classList.add("hide");
+  fbox.classList.add("hide");
   fbar.classList.add("hide");
   box.innerHTML = "";
   lvFilterKind = "all";
   lvFilterList = "all";
+  lvFilterFolder = "all";
 
   try{
     const {data} = await api("/panel/api/live_search", {method:"POST", body:JSON.stringify({query, extra_url})});
@@ -2969,28 +2967,15 @@ async function runLiveChannelSearch(){
     }
     lvItems = data.results || [];
     lvSummary = data.summary || {};
-    const fxs = lvSummary.active_fixtures || [];
 
-    st.textContent = `Listas verificadas: ${lvSummary.responded_lists || 0}/${lvSummary.total_lists || 0}`
-      + (lvSummary.tournament_detected ? ` · Categoría detectada: ${lvSummary.tournament_detected}` : "")
-      + ` · ${lvItems.length} señales encontradas.`;
-
-    if(fxs.length > 0){
-      fxBox.classList.remove("hide");
-      fxBox.innerHTML = `<div style="font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px">Partidos Programados / En Vivo (${escHtmlVr(lvSummary.tournament_detected || query)})</div>`
-        + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:7px">`
-        + fxs.map(f=>`<div style="background:#111827;border:1px solid ${f.is_live?'rgba(52,211,153,.5)':'var(--border)'};border-radius:8px;padding:8px 10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:3px"><span class="role-tag role-mgr" style="font-size:10px;padding:1px 6px">${escHtmlVr(f.league)}</span><span style="font-size:11px;font-weight:600;color:${f.is_live?'#34d399':'#38bdf8'}">${escHtmlVr(f.when)}</span></div><div style="font-weight:700;color:#f8fafc">${escHtmlVr(f.match)}</div>${f.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">${escHtmlVr(f.note)}</div>` : ''}</div>`).join("")
-        + `</div>`;
-    }
+    st.textContent = `Listas verificadas en línea: ${lvSummary.responded_lists || 0}/${lvSummary.total_lists || 0}`
+      + (lvSummary.category_detected ? ` · ${lvSummary.category_detected}` : "")
+      + ` · ${lvSummary.total_matches || lvItems.length} coincidencias reales (mostrando ${lvItems.length}).`;
 
     diag.classList.remove("hide");
     if(!lvItems.length){
-      diag.style.cssText = "margin-bottom:12px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.35);color:#fecaca";
-      if(lvSummary.no_active_fixtures){
-        diag.innerHTML = `<b>Sin transmisiones activas para «${escHtmlVr(lvSummary.tournament_detected || query)}»:</b> Se verificó la cartelera oficial y las <b>${lvSummary.total_lists || 0} listas activas</b>; actualmente no hay partidos en emisión ni canales de evento programados para esta categoría.`;
-      } else {
-        diag.innerHTML = `<b>No se encontraron canales que transmitan «${escHtmlVr(query)}»:</b> Se revisaron las <b>${lvSummary.total_lists || 0} listas activas</b> y ninguna incluye esta señal en este momento.`;
-      }
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.35);color:#fecaca";
+      diag.innerHTML = `<b>No existe «${escHtmlVr(query)}» en las listas activas ahora mismo:</b> Se revisaron <b>${lvSummary.responded_lists || 0} de ${lvSummary.total_lists || 0} listas</b> y ninguna tiene una carpeta, canal o partido diario con esta transmisión en este momento.`;
       return;
     }
 
@@ -2999,14 +2984,29 @@ async function runLiveChannelSearch(){
     const otherTxt = otherLists.map(x=>`<b>${escHtmlVr(x.short_label)}</b> (${x.count})`).join(", ");
 
     if(!lvSummary.in_primary){
-      diag.style.cssText = "margin-bottom:12px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fef3c7";
-      diag.innerHTML = `<b>No aparece en la Lista #1 Principal</b>, pero <b>sí se encontró transmisión en ${otherTxt}</b>.`
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fef3c7";
+      diag.innerHTML = `<b>No está en la Lista #1 Principal</b>, pero <b>SÍ está realmente en ${otherTxt}</b>.`
         + (lvSummary.can_manage
-            ? `<br><span style="color:#fde68a">Puedes probar el canal abajo y pulsar <b>Incorporar Canal</b> para sumarlo individualmente al catálogo general de la App sin mover ni cargar toda esa lista.</span>`
-            : `<br><span style="color:#fde68a">Está disponible en las listas de respaldo sincronizadas del sistema.</span>`);
+            ? `<br><span style="color:#fde68a">Abajo ves la carpeta exacta donde aparece en esas listas y puedes pulsar <b>Incorporar</b> para llevar ese canal puntual a la App principal sin cargar toda la lista.</span>`
+            : "");
     } else {
-      diag.style.cssText = "margin-bottom:12px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#d1fae5";
-      diag.innerHTML = `<b>Disponible en la Lista #1 Principal</b> (${lvSummary.primary_count} señal/es)${otherTxt ? ` y también de respaldo en ${otherTxt}` : ""}.`;
+      diag.style.cssText = "margin-bottom:10px;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.45;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#d1fae5";
+      diag.innerHTML = `<b>Sí está en la Lista #1 Principal</b> (${lvSummary.primary_count} señal/es)${otherTxt ? ` y también en ${otherTxt}` : ""}.`;
+    }
+
+    // Mostrar mapa real de "Dónde ubicarlo por Lista y Carpeta"
+    if(bd.length > 0){
+      fbox.classList.remove("hide");
+      fbox.innerHTML = `<div style="font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Dónde ubicarlo en tus listas (Carpetas Reales)</div>`
+        + `<div style="display:flex;flex-direction:column;gap:6px">`
+        + bd.map(l=>{
+            const fPills = (l.folders || []).map(f=>{
+              const fKey = `${l.short_label}||${f.folder}`;
+              return `<button type="button" class="sub-pill" style="padding:3px 8px;font-size:11px" onclick="setLvFilter('list','${escHtmlVr(l.short_label)}');setLvFilter('folder',decodeURIComponent('${encodeURIComponent(fKey)}'))"><span>${escHtmlVr(f.folder)}</span><b>${f.count}</b></button>`;
+            }).join(" ");
+            return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px"><span class="badge ${l.is_primary?'ok':'info-b'}" style="min-width:86px;justify-content:center">${escHtmlVr(l.short_label)}${l.is_primary?' · Principal':''}</span><div style="display:flex;gap:5px;flex-wrap:wrap;flex:1">${fPills}</div></div>`;
+          }).join("")
+        + `</div>`;
     }
 
     renderLvFiltersAndResults();
@@ -3026,14 +3026,15 @@ function renderLvFiltersAndResults(){
     return;
   }
   fbar.classList.remove("hide");
-  const dCnt = lvItems.filter(x=>x.match_kind==="direct").length;
-  const bCnt = lvItems.filter(x=>x.match_kind==="broadcaster").length;
+  const evCnt = lvItems.filter(x=>x.match_kind==="event").length;
+  const chCnt = lvItems.filter(x=>x.match_kind==="channel").length;
   const mkBtn = (active, lbl, fn)=>`<button type="button" class="${active ? 'btn-primary' : 'btn-sec'} btn-sm" style="padding:4px 10px;font-size:11.5px" onclick="${fn}">${lbl}</button>`;
 
   kTabs.innerHTML = [
-    mkBtn(lvFilterKind==="all", `Todas las señales (${lvItems.length})`, `setLvFilter('kind','all')`),
-    dCnt ? mkBtn(lvFilterKind==="direct", `Eventos / Coincidencia Directa (${dCnt})`, `setLvFilter('kind','direct')`) : "",
-    bCnt ? mkBtn(lvFilterKind==="broadcaster", `Canales Oficiales que Transmiten (${bCnt})`, `setLvFilter('kind','broadcaster')`) : "",
+    mkBtn(lvFilterKind==="all", `Todo (${lvItems.length})`, `setLvFilter('kind','all')`),
+    evCnt ? mkBtn(lvFilterKind==="event", `Eventos / Partidos del Día (${evCnt})`, `setLvFilter('kind','event')`) : "",
+    chCnt ? mkBtn(lvFilterKind==="channel", `Canales Fijos / 24h (${chCnt})`, `setLvFilter('kind','channel')`) : "",
+    lvFilterFolder !== "all" ? mkBtn(true, `Carpeta filtrada (Quitar)`, `setLvFilter('folder',decodeURIComponent('${encodeURIComponent(lvFilterFolder)}'))`) : ""
   ].join("");
 
   const byList = {};
@@ -3054,6 +3055,10 @@ function renderLvFiltersAndResults(){
   const filtered = lvItems.map((it, idx)=>({it, idx})).filter(({it})=>{
     if(lvFilterKind !== "all" && it.match_kind !== lvFilterKind) return false;
     if(lvFilterList !== "all" && String(it.short_label || it.list_label) !== lvFilterList) return false;
+    if(lvFilterFolder !== "all"){
+      const fk = `${it.short_label}||${it.cat_name}`;
+      if(fk !== lvFilterFolder) return false;
+    }
     return true;
   });
 
@@ -3065,13 +3070,13 @@ function renderLvFiltersAndResults(){
   const canManage = !!(lvSummary && lvSummary.can_manage);
   filtered.forEach(({it, idx})=>{
     const card = document.createElement("div");
-    card.style.cssText = `background:var(--card2);border:1px solid ${it.already_added ? 'rgba(34,197,94,.55)' : (it.match_kind==='direct' ? 'rgba(56,189,248,.42)' : 'var(--border)')};border-radius:10px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
+    card.style.cssText = `background:var(--card2);border:1px solid ${it.already_added ? 'rgba(34,197,94,.55)' : (it.match_kind==='event' ? 'rgba(56,189,248,.42)' : 'var(--border)')};border-radius:10px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
     const listBadge = it.is_primary
       ? `<span class="badge ok">${escHtmlVr(it.short_label || 'Lista #1')} · Principal</span>`
       : `<span class="badge info-b">${escHtmlVr(it.short_label || 'Respaldo')}</span>`;
-    const kindBadge = it.match_kind === "direct"
-      ? `<span class="role-tag role-mgr" style="font-size:10.5px;padding:2px 6px">Señal Directa</span>`
-      : `<span class="role-tag role-dist" style="font-size:10.5px;padding:2px 6px">Canal Transmisor</span>`;
+    const kindBadge = it.match_kind === "event"
+      ? `<span class="role-tag role-mgr" style="font-size:10.5px;padding:2px 6px">Evento / Partido</span>`
+      : `<span class="role-tag role-dist" style="font-size:10.5px;padding:2px 6px">Canal Fijo</span>`;
     const addedBadge = it.already_added ? ` <span class="badge ok">Incorporado</span>` : "";
     const logoHtml = it.cover
       ? `<img src="${escHtmlVr(it.cover)}" loading="lazy" onerror="this.style.display='none'" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0f172a;padding:3px;border:1px solid var(--border);flex-shrink:0">`
@@ -3084,7 +3089,7 @@ function renderLvFiltersAndResults(){
         + `</div>`
       : "";
 
-    card.innerHTML = `<div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">${logoHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;color:#f8fafc;line-height:1.3;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px">${listBadge}${kindBadge}</div><div style="color:var(--muted);font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtmlVr(it.cat_name || 'TV en Vivo')}${it.match_reason ? (' · ' + escHtmlVr(it.match_reason)) : ''}</div></div></div>${actionsHtml}`;
+    card.innerHTML = `<div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">${logoHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;color:#f8fafc;line-height:1.3;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px">${listBadge}${kindBadge}</div><div style="color:#93c5fd;font-size:11.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Carpeta: ${escHtmlVr(it.cat_name || 'TV en Vivo')}</div></div></div>${actionsHtml}`;
     box.appendChild(card);
   });
 }
@@ -3133,7 +3138,7 @@ async function addLiveChannelToApp(idx){
     badge: "Incorporar Señal en Vivo a la App",
     title: `¿Agregar «${replace_title}»?`,
     okText: "Sí, incorporar canal",
-    bodyHtml: `Se verificará la señal en vivo desde <b>${escHtmlVr(it.short_label || 'Lista alternativa')}</b> y se incorporará únicamente este canal al catálogo general de la App sin cargar el resto de esa lista.`
+    bodyHtml: `Se verificará la señal en vivo desde <b>${escHtmlVr(it.short_label || 'Lista alternativa')}</b> (Carpeta: <b>${escHtmlVr(it.cat_name || 'TV')}</b>) y se incorporará únicamente este canal al catálogo general de la App.`
   });
   if(!ok) return;
   showToast("Verificando señal de video e incorporando canal...","info");
