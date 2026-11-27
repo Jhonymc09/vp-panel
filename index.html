@@ -152,6 +152,28 @@
   .acct-sub{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .country-chip{background:rgba(30,41,59,.75);border:1px solid var(--border2);padding:2px 7px;border-radius:5px;color:#cbd5e1;font-size:11px;display:inline-flex;align-items:center;gap:4px}
   .country-chip span{color:var(--accent);font-weight:700;font-size:10px;letter-spacing:.04em}
+  *{scrollbar-width:thin;scrollbar-color:#334155 transparent}
+  *::-webkit-scrollbar{width:6px;height:6px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
+  *::-webkit-scrollbar-thumb:hover{background:#475569}
+  .fin-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .fin-kpi{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .fin-kpi-lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fin-kpi-val{font-size:clamp(18px,2.5vw,22px);font-weight:800;color:#f8fafc;line-height:1.15}
+  .fin-kpi-sub{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:768px){.fin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .fin-acc{background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:border-color .15s}
+  .fin-acc[open]{border-color:rgba(56,189,248,.38);background:#0c1322}
+  .fin-acc>summary{list-style:none;cursor:pointer;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;user-select:none}
+  .fin-acc>summary::-webkit-details-marker{display:none}
+  .fin-acc>summary:hover{background:rgba(30,41,59,.32)}
+  .fin-chev{transition:transform .18s ease;color:var(--muted);flex-shrink:0}
+  .fin-acc[open]>summary .fin-chev{transform:rotate(180deg);color:var(--accent)}
+  .fin-acc-body{padding:0 15px 15px;border-top:1px solid var(--border)}
+  .role-split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;margin-bottom:12px}
+  .role-split-card{background:#111827;border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+  .pay-banner{background:linear-gradient(90deg,rgba(14,116,144,.22),rgba(15,23,42,.9));border:1px solid rgba(56,189,248,.35);border-radius:11px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -382,46 +404,66 @@
       </div>
     </div>
 
-    <!-- SECCIÓN 2: LIQUIDACIÓN MENSUAL (EXCLUSIVO MANAGER Y SOCIO COMERCIAL) -->
+    <!-- SECCIÓN 2: ESTADO DE CUENTA E INFORMES POR ROL (CORTE DÍA 15) -->
     <div id="settlementBox" class="card hide">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <h3 class="ttl" style="margin:0">
-            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            <span id="settleTitle">Resumen de Liquidación Mensual</span>
-          </h3>
-          <span id="settleStatusBadge" class="badge warn-b">Pendiente de liquidar</span>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 class="ttl" style="margin:0">
+              <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span id="settleTitle">Estado de Cuenta e Informes por Rol</span>
+            </h3>
+            <span id="settleStatusBadge" class="badge warn-b">Por liquidar</span>
+          </div>
+          <div id="settleCutoffHint" style="font-size:12px;color:var(--muted);margin-top:3px">Ciclo mensual del día 16 al día 15 de cada mes.</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <select id="mySettleMonth" style="width:auto;margin:0;padding:6px 10px;height:34px;font-size:12.5px" onchange="changeMySettlementMonth(this.value)"></select>
-          <button class="btn-primary btn-sm" onclick="copyMySettlementSummary()">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <select id="mySettleMonth" style="width:auto;min-width:235px;margin:0;padding:6px 10px;height:34px;font-size:12.5px" onchange="changeMySettlementMonth(this.value)"></select>
+          <button type="button" class="btn-sec btn-sm" onclick="copyMySettlementSummary()">
+            <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             Copiar Resumen
           </button>
         </div>
       </div>
-      <div class="grid" style="margin-bottom:10px">
-        <div class="stat"><div class="num" id="stCreds" style="font-size:20px">0</div><div class="lbl">Créditos Pagos del Mes</div></div>
-        <div class="stat"><div class="num" id="stBruto" style="font-size:20px">$0</div><div class="lbl">Total Recaudado (100%)</div></div>
-        <div class="stat"><div class="num" id="stMia" style="font-size:20px;color:#34d399">$0</div><div class="lbl" id="stMiaLbl">Tu Ganancia (30%)</div></div>
-        <div class="stat" style="border-color:rgba(56,189,248,.45)"><div class="num" id="stAdmin" style="font-size:20px;color:#38bdf8">$0</div><div class="lbl" id="stAdminLbl">A Enviar a Administración (70%)</div></div>
-      </div>
-      <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
-        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span>Cálculo informativo automático según las cargas de créditos del período (los bonos de referido sin cobro no suman deuda).</span>
-      </div>
-      <div id="supSubmgrBox" class="hide" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
-        <div style="font-size:12.5px;font-weight:700;color:#e2e8f0;margin-bottom:8px;display:flex;align-items:center;gap:6px">
-          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          <span>Socios Comerciales bajo tu Supervisión</span>
+
+      <div class="fin-kpi-grid">
+        <div class="fin-kpi">
+          <span class="fin-kpi-lbl">Créditos del Corte</span>
+          <span class="fin-kpi-val" id="stCreds">0</span>
+          <span class="fin-kpi-sub" id="stOpsSub">0 operaciones pagas</span>
         </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Socio</th><th>Esquema</th><th>Créd. Mes</th><th>Recaudado</th><th>Ganancia Socio</th><th>A Enviar al Admin</th><th>Estado</th></tr></thead>
-            <tbody id="supSubmgrBody"></tbody>
-          </table>
+        <div class="fin-kpi">
+          <span class="fin-kpi-lbl">Recaudado Red (100%)</span>
+          <span class="fin-kpi-val" id="stBruto">$0</span>
+          <span class="fin-kpi-sub">Facturación bruta del ciclo</span>
+        </div>
+        <div class="fin-kpi">
+          <span class="fin-kpi-lbl" id="stMiaLbl">Mi Ganancia (40%)</span>
+          <span class="fin-kpi-val" id="stMia" style="color:#34d399">$0</span>
+          <span class="fin-kpi-sub">Comisión neta retenida</span>
+        </div>
+        <div class="fin-kpi" style="border-color:rgba(56,189,248,.42)">
+          <span class="fin-kpi-lbl" id="stAdminLbl">A Enviar a Admin (60%)</span>
+          <span class="fin-kpi-val" id="stAdmin" style="color:#38bdf8">$0</span>
+          <span class="fin-kpi-sub" id="stDueSub">Cierre día 15 de cada mes</span>
         </div>
       </div>
+
+      <!-- Barra de Pago / Estar al Día -->
+      <div id="settlePayBar" class="pay-banner">
+        <div style="min-width:220px;flex:1">
+          <div id="settlePayTitle" style="font-size:13px;font-weight:700;color:#f8fafc">Mantén tu cuenta al día en cada corte del día 15</div>
+          <div id="settlePayDesc" style="font-size:12px;color:#94a3b8;margin-top:2px">Puedes abonar o liquidar el cierre adjuntando tu comprobante para confirmación inmediata.</div>
+        </div>
+        <button id="btnOpenPaySettle" type="button" class="btn-primary btn-sm" onclick="openPaySettlementModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Reportar Pago del Corte</span>
+        </button>
+      </div>
+
+      <!-- Informes Desplegables por Rol (Revendedores, Distribuidores, Socios Supervisados, Movimientos) -->
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Informes Desplegables por Perfil</div>
+      <div id="mgrRoleReports"></div>
     </div>
 
     <!-- SECCIÓN 3: CÓDIGOS DIRECTOS Y CLIENTES -->
@@ -604,39 +646,104 @@
   </div>
 </div>
 
-<!-- Modal Auditoría de Finanzas y Liquidación Mensual (Exclusivo Super Admin) -->
-<div id="finModal" class="modal-bg hide" onclick="if(event.target===this)closeFinModal()">
-  <div class="modal" style="max-width:880px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<!-- Modal Reportar Pago de Corte Día 15 (Managers y Socios) -->
+<div id="paySettleModal" class="modal-bg hide" onclick="if(event.target===this)closePaySettlementModal()">
+  <div class="modal" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h3 class="ttl" style="margin:0">
-        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
-        <span>Finanzas y Liquidaciones Mensuales (Managers y Socios)</span>
+        <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Reportar Pago de Corte</span>
       </h3>
-      <div style="display:flex;gap:8px;align-items:center">
-        <select id="finMonthSel" style="width:auto;margin:0;padding:5px 10px;height:32px;font-size:12px" onchange="openFinModal(this.value)"></select>
-        <button class="btn-sec btn-sm" onclick="closeFinModal()">Cerrar</button>
+      <button type="button" class="btn-sec btn-sm" onclick="closePaySettlementModal()">Cerrar</button>
+    </div>
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+      <div style="font-size:11.5px;color:var(--muted)" id="paySettlePeriodLbl">Corte Mensual</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px">
+        <span style="font-size:12.5px;color:#cbd5e1">Monto a enviar a Administración:</span>
+        <b id="paySettleAmountLbl" style="font-size:20px;color:#38bdf8">$0</b>
       </div>
     </div>
-    <div class="stats" style="margin-bottom:14px">
-      <div class="stat"><small>Total Bruto Período</small><b id="finTotalMonto">$0</b></div>
-      <div class="stat"><small>Tu Parte Admin (60% / 70% / Directo)</small><b id="finTotalDueno" style="color:var(--ok)">$0</b></div>
-      <div class="stat"><small>Ganancia Gestores (40% / 30%)</small><b id="finTotalMgr" style="color:#fbbf24">$0</b></div>
-      <div class="stat"><small>Créditos / Ops</small><b id="finTotalCreds">0</b></div>
+    <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Medio de pago utilizado</label>
+    <select id="paySettleMethod">
+      <option value="Transferencia Bancaria / Alias">Transferencia Bancaria / Alias</option>
+      <option value="MercadoPago">MercadoPago</option>
+      <option value="Binance / USDT">Binance / USDT</option>
+      <option value="Otro medio acordado">Otro medio acordado</option>
+    </select>
+    <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Comprobante de transferencia (captura)</label>
+    <input id="paySettleFile" type="file" accept="image/*" style="padding:8px">
+    <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Referencia o nota</label>
+    <input id="paySettleNote" placeholder="Ej: Comprobante #48291 — Cierre quincena día 15">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+      <button type="button" class="btn-sec btn-sm" onclick="closePaySettlementModal()">Cancelar</button>
+      <button id="btnSubmitPaySettle" type="button" class="btn-primary btn-sm" onclick="submitPaySettlement()">Enviar Comprobante y Quedar al Día</button>
     </div>
-    <h4 style="margin:0 0 8px;font-size:13px;color:var(--muted)">Liquidación por Manager (40/60) y Socio Comercial (30/70)</h4>
-    <div class="tbl-wrap" style="margin-bottom:14px;max-height:220px;overflow-y:auto">
-      <table>
-        <thead><tr><th>Gestor</th><th>Perfil / %</th><th>Red</th><th>Créd.</th><th>Bruto 100%</th><th>Su Ganancia</th><th>Deben Enviarte</th><th>Estado Mes</th></tr></thead>
-        <tbody id="finMgrBody"></tbody>
-      </table>
+  </div>
+</div>
+
+<!-- Modal Ejecutivo de Finanzas y Cortes Día 15 (Exclusivo Super Admin) -->
+<div id="finModal" class="modal-bg hide" onclick="if(event.target===this)closeFinModal()">
+  <div class="modal" style="max-width:980px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3 class="ttl" style="margin:0;font-size:17px">
+            <svg class="ico-lg accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+            <span>Centro Financiero y Cortes Mensuales</span>
+          </h3>
+          <span id="finCutoffPill" class="badge info-b">Corte día 15</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Ciclo contable del día 16 al día 15 de cada mes · Despliega cada gestor para auditar su red por perfil.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="finMonthSel" style="width:auto;min-width:245px;margin:0;padding:6px 10px;height:34px;font-size:12.5px" onchange="openFinModal(this.value)"></select>
+        <button type="button" class="btn-sec btn-sm" onclick="closeFinModal()">Cerrar</button>
+      </div>
     </div>
-    <h4 style="margin:0 0 8px;font-size:13px;color:var(--muted)">Detalle de Movimientos y Precios Pactados</h4>
-    <div class="tbl-wrap" style="max-height:220px;overflow-y:auto">
-      <table>
-        <thead><tr><th>Fecha</th><th>Cuenta</th><th>Créditos</th><th>Precio / Monto</th><th>Gestor</th><th>Nota</th></tr></thead>
-        <tbody id="finMovBody"></tbody>
-      </table>
+
+    <div class="fin-kpi-grid">
+      <div class="fin-kpi">
+        <span class="fin-kpi-lbl">Facturación Bruta</span>
+        <span class="fin-kpi-val" id="finTotalMonto">$0</span>
+        <span class="fin-kpi-sub" id="finTotalCreds">0 créditos · 0 cargas</span>
+      </div>
+      <div class="fin-kpi">
+        <span class="fin-kpi-lbl">Tu Ingreso Neto Admin</span>
+        <span class="fin-kpi-val" id="finTotalDueno" style="color:#34d399">$0</span>
+        <span class="fin-kpi-sub">60% Managers · 70% Socios · Directo</span>
+      </div>
+      <div class="fin-kpi" style="border-color:rgba(56,189,248,.38)">
+        <span class="fin-kpi-lbl">Pendiente por Cobrar</span>
+        <span class="fin-kpi-val" id="finPorCobrar" style="color:#38bdf8">$0</span>
+        <span class="fin-kpi-sub" id="finCobradoSub">Confirmado: $0</span>
+      </div>
+      <div class="fin-kpi">
+        <span class="fin-kpi-lbl">Comisión Gestores</span>
+        <span class="fin-kpi-val" id="finTotalMgr" style="color:#fbbf24">$0</span>
+        <span class="fin-kpi-sub">Retenido por Managers y Socios</span>
+      </div>
     </div>
+
+    <div id="finFilterTabs" class="sub-tabs" style="margin-bottom:12px"></div>
+    <div id="finManagersAccordion"></div>
+
+    <details class="fin-acc" style="margin-top:14px">
+      <summary>
+        <div style="display:flex;align-items:center;gap:8px">
+          <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <b style="font-size:13px">Bitácora General de Todos los Movimientos del Período</b>
+        </div>
+        <svg class="ico fin-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="fin-acc-body">
+        <div class="tbl-wrap" style="margin-top:10px;max-height:260px;overflow-y:auto">
+          <table>
+            <thead><tr><th>Fecha</th><th>Cuenta</th><th>Créditos</th><th>Monto y Reparto</th><th>Gestor</th><th>Detalle</th></tr></thead>
+            <tbody id="finMovBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -1106,6 +1213,7 @@ function canAutoSync(){
   if(!document.getElementById("priceModal").classList.contains("hide")) return false;
   if(!document.getElementById("downloadsModal").classList.contains("hide")) return false;
   if(!document.getElementById("finModal").classList.contains("hide")) return false;
+  if(!document.getElementById("paySettleModal").classList.contains("hide")) return false;
   if(!document.getElementById("testListModal").classList.contains("hide")) return false;
   if(!document.getElementById("vodReplaceModal").classList.contains("hide")) return false;
   if(!document.getElementById("playlistsOrderModal").classList.contains("hide")) return false;
@@ -1548,37 +1656,192 @@ async function doExtendAdmDemo(horas){
   loadMe();
 }
 let lastMySettlement = null;
+function _renderPaymentBadgeHtml(stPago, montoPend){
+  if(stPago === 1 || Number(montoPend || 0) === 0){
+    return `<span class="badge ok"><span class="dot ok-d"></span>${stPago===1 ? 'Al día · Liquidado' : 'Al día ($0)'}</span>`;
+  }
+  if(stPago === 2){
+    return `<span class="badge info-b"><span class="dot warn-d"></span>Comprobante en validación</span>`;
+  }
+  return `<span class="badge warn-b"><span class="dot warn-d"></span>Saldo por liquidar</span>`;
+}
 function renderMySettlement(liq){
   if(!liq) return;
   lastMySettlement = liq;
   const sel = document.getElementById("mySettleMonth");
   if(sel){
-    sel.innerHTML = (liq.meses_disponibles || [liq.mes]).map(m=>`<option value="${m}" ${m===liq.mes?'selected':''}>Mes: ${m}</option>`).join("");
+    const opts = (liq.ciclos_opciones || [{id:liq.mes, label:liq.etiqueta_mes || liq.mes}]);
+    sel.innerHTML = opts.map(o=>`<option value="${escHtmlVr(o.id)}" ${o.id===liq.mes?'selected':''}>${escHtmlVr(o.label)}</option>`).join("");
   }
+  const ci = liq.corte_info || {};
+  const hint = document.getElementById("settleCutoffHint");
+  if(hint && ci.fecha_corte_texto){
+    hint.textContent = `Cierre de facturación: cada día 15 · Próximo corte: ${ci.fecha_corte_texto} (${ci.dias_para_corte === 0 ? 'Cierra hoy' : ('faltan ' + ci.dias_para_corte + ' días')})`;
+  }
+  const stPago = Number(liq.estado_pago || (liq.pagado ? 1 : 0));
+  const montoEnv = Number(liq.enviar_admin || 0);
   const bdg = document.getElementById("settleStatusBadge");
   if(bdg){
-    bdg.className = liq.pagado ? "badge ok" : "badge warn-b";
-    bdg.innerHTML = `<span class="dot ${liq.pagado ? 'ok-d' : 'warn-d'}"></span><span>${liq.pagado ? 'Liquidado al Admin' : 'Pendiente de liquidar'}</span>`;
+    if(stPago === 1 || montoEnv === 0){
+      bdg.className = "badge ok";
+      bdg.innerHTML = `<span class="dot ok-d"></span><span>${stPago===1 ? 'Cuenta al Día · Liquidado' : 'Cuenta al Día ($0)'}</span>`;
+    } else if(stPago === 2){
+      bdg.className = "badge info-b";
+      bdg.innerHTML = `<span class="dot warn-d"></span><span>Comprobante en Validación</span>`;
+    } else {
+      bdg.className = "badge warn-b";
+      bdg.innerHTML = `<span class="dot warn-d"></span><span>Por Liquidar al Corte</span>`;
+    }
   }
   const wsDot = document.getElementById("wsDotSettle");
-  if(wsDot) wsDot.className = "dot " + (liq.pagado ? "ok-d" : "warn-d");
+  if(wsDot) wsDot.className = "dot " + ((stPago === 1 || montoEnv === 0) ? "ok-d" : "warn-d");
+
   document.getElementById("stCreds").textContent = String(liq.creditos_mes || 0);
+  const opsSub = document.getElementById("stOpsSub");
+  if(opsSub){
+    opsSub.textContent = `${liq.ops_mes || 0} cargas pagas` + (liq.bonos_creditos_mes ? ` · +${liq.bonos_creditos_mes} cr. bono ($0)` : "");
+  }
   document.getElementById("stBruto").textContent = fmtMoney(liq.bruto_mes || 0);
   document.getElementById("stMia").textContent = fmtMoney(liq.mi_ganancia || 0);
-  document.getElementById("stMiaLbl").textContent = `Tu Ganancia (${liq.comision_pct}%)`;
-  document.getElementById("stAdmin").textContent = fmtMoney(liq.enviar_admin || 0);
-  document.getElementById("stAdminLbl").textContent = `A Enviar a Administración (${liq.admin_pct}%)`;
+  document.getElementById("stMiaLbl").textContent = `Mi Ganancia (${liq.comision_pct}%)`;
+  document.getElementById("stAdmin").textContent = fmtMoney(montoEnv);
+  document.getElementById("stAdminLbl").textContent = `A Enviar a Admin (${liq.admin_pct}%)`;
 
-  const supBox = document.getElementById("supSubmgrBox");
-  const supBody = document.getElementById("supSubmgrBody");
-  const sups = liq.supervisados || [];
-  if(supBox && supBody){
-    if(sups.length > 0){
-      supBox.classList.remove("hide");
-      supBody.innerHTML = sups.map(s=>`<tr><td data-label="Socio"><b>${escHtmlVr(s.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(s.email)}</div></td><td data-label="Esquema"><span class="role-tag role-sub">${s.comision_pct}% / ${s.admin_pct}%</span></td><td data-label="Créd. Mes">${s.creditos}</td><td data-label="Recaudado"><b>${fmtMoney(s.bruto)}</b></td><td data-label="Ganancia Socio" style="color:#34d399">${fmtMoney(s.ganancia_socio)}</td><td data-label="A Enviar al Admin" style="color:#38bdf8"><b>${fmtMoney(s.enviar_admin)}</b></td><td data-label="Estado">${s.pagado ? '<span class="badge ok"><span class="dot ok-d"></span>Pagado</span>' : '<span class="badge warn-b"><span class="dot warn-d"></span>Pendiente</span>'}</td></tr>`).join("");
+  const payTitle = document.getElementById("settlePayTitle");
+  const payDesc = document.getElementById("settlePayDesc");
+  const payBtn = document.getElementById("btnOpenPaySettle");
+  if(payTitle && payDesc && payBtn){
+    if(stPago === 1){
+      payTitle.textContent = `Corte liquidado correctamente${liq.fecha_pago ? (' el ' + liq.fecha_pago) : ''}`;
+      payDesc.textContent = "Tu estado de cuenta en este período se encuentra 100% al día con Administración.";
+      payBtn.classList.add("hide");
+    } else if(montoEnv === 0){
+      payTitle.textContent = "Tu cuenta está al día en este período";
+      payDesc.textContent = "Aún no registras saldo pendiente por enviar en este corte.";
+      payBtn.classList.add("hide");
+    } else if(stPago === 2){
+      payTitle.textContent = "Comprobante enviado — En verificación por Administración";
+      payDesc.textContent = (liq.nota_pago ? ("Referencia registrada: " + liq.nota_pago + " · ") : "") + "Puedes reenviar otro soporte si necesitas actualizarlo.";
+      payBtn.classList.remove("hide");
+      payBtn.querySelector("span").textContent = "Actualizar Comprobante";
     } else {
-      supBox.classList.add("hide");
+      payTitle.textContent = `Saldo del corte a transferir a Administración: ${fmtMoney(montoEnv)}`;
+      payDesc.textContent = "Los cortes cierran el día 15 de cada mes. Puedes enviar tu comprobante en cualquier momento para quedar al día.";
+      payBtn.classList.remove("hide");
+      payBtn.querySelector("span").textContent = "Pagar / Enviar Comprobante";
     }
+  }
+
+  // Renderizar Informes Desplegables por Rol
+  const box = document.getElementById("mgrRoleReports");
+  if(!box) return;
+  const chev = `<svg class="ico fin-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const sections = [];
+
+  function buildRoleAccordion(rep, title, roleClass, openDefault){
+    if(!rep) return "";
+    const rowsHtml = (rep.cuentas || []).length
+      ? `<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Cuenta</th><th>Tarifa</th><th>Créd. Corte</th><th>Saldo Actual</th><th>Recaudado</th><th>Enviar Admin (${liq.admin_pct}%)</th></tr></thead><tbody>`
+        + rep.cuentas.map(c=>{
+            const admPart = c.bruto_mes - Math.round(c.bruto_mes * (liq.comision_pct / 100));
+            const pTxt = c.precio_pactado > 0 ? `$${c.precio_pactado}/cr` : "Escala oficial";
+            return `<tr><td data-label="Cuenta"><b>${escHtmlVr(c.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(c.email)}</div></td><td data-label="Tarifa">${escHtmlVr(pTxt)}</td><td data-label="Créd. Corte"><b>${c.creditos_mes}</b> (${c.ops_mes} op.)</td><td data-label="Saldo Actual">${c.saldo_actual} cr.</td><td data-label="Recaudado"><b>${fmtMoney(c.bruto_mes)}</b></td><td data-label="Enviar Admin" style="color:#38bdf8"><b>${fmtMoney(admPart)}</b></td></tr>`;
+          }).join("")
+        + `</tbody></table></div>`
+      : `<div style="padding:12px 0;font-size:12.5px;color:var(--muted)">No tienes cuentas registradas con este perfil todavía.</div>`;
+
+    return `<details class="fin-acc" ${openDefault ? 'open' : ''}>`
+      + `<summary>`
+      + `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">`
+      + `<span class="role-tag ${roleClass}">${escHtmlVr(title)}</span>`
+      + `<span style="font-size:12.5px;color:#cbd5e1"><b>${rep.total_cuentas}</b> cuentas (${rep.con_movimiento} activas en corte)</span>`
+      + `</div>`
+      + `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">`
+      + `<span style="font-size:12px;color:var(--muted)">Créd.: <b style="color:#f8fafc">${rep.creditos_mes}</b></span>`
+      + `<span style="font-size:12px;color:var(--muted)">Bruto: <b style="color:#f8fafc">${fmtMoney(rep.bruto)}</b></span>`
+      + `<span style="font-size:12px;color:#34d399">Tu ${liq.comision_pct}%: <b>${fmtMoney(rep.mi_ganancia)}</b></span>`
+      + `<span style="font-size:12px;color:#38bdf8">Admin ${liq.admin_pct}%: <b>${fmtMoney(rep.enviar_admin)}</b></span>`
+      + chev
+      + `</div>`
+      + `</summary>`
+      + `<div class="fin-acc-body">${rowsHtml}</div>`
+      + `</details>`;
+  }
+
+  sections.push(buildRoleAccordion(liq.informe_revendedores, "Revendedores", "role-res", true));
+  if(liq.rol === "MANAGER"){
+    sections.push(buildRoleAccordion(liq.informe_distribuidores, "Distribuidores Mayoristas", "role-dist", false));
+    const sups = liq.supervisados || [];
+    const supTotalBruto = sups.reduce((a,s)=>a+Number(s.bruto||0), 0);
+    const supTotalEnv = sups.reduce((a,s)=>a+Number(s.enviar_admin||0), 0);
+    const supRows = sups.length
+      ? `<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Socio Comercial</th><th>Red</th><th>Esquema</th><th>Créd. Corte</th><th>Recaudado</th><th>Ganancia Socio</th><th>Envía a Admin</th><th>Estado</th></tr></thead><tbody>`
+        + sups.map(s=>`<tr><td data-label="Socio"><b>${escHtmlVr(s.nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(s.email)}</div></td><td data-label="Red">${s.total_revendedores||0} rev.</td><td data-label="Esquema"><span class="role-tag role-sub">${s.comision_pct}/${s.admin_pct}</span></td><td data-label="Créd. Corte">${s.creditos}</td><td data-label="Recaudado"><b>${fmtMoney(s.bruto)}</b></td><td data-label="Ganancia Socio" style="color:#34d399">${fmtMoney(s.ganancia_socio)}</td><td data-label="Envía a Admin" style="color:#38bdf8"><b>${fmtMoney(s.enviar_admin)}</b></td><td data-label="Estado">${_renderPaymentBadgeHtml(Number(s.estado_pago||0), s.enviar_admin)}</td></tr>`).join("")
+        + `</tbody></table></div>`
+      : `<div style="padding:12px 0;font-size:12.5px;color:var(--muted)">No hay Socios Comerciales (30/70) bajo tu supervisión en este momento.</div>`;
+
+    sections.push(
+      `<details class="fin-acc">`
+      + `<summary>`
+      + `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="role-tag role-sub">Socios Supervisados (30/70)</span><span style="font-size:12.5px;color:#cbd5e1"><b>${sups.length}</b> socios a cargo</span></div>`
+      + `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:12px;color:var(--muted)">Bruto Socios: <b style="color:#f8fafc">${fmtMoney(supTotalBruto)}</b></span><span style="font-size:12px;color:#38bdf8">Envían a Admin: <b>${fmtMoney(supTotalEnv)}</b></span>${chev}</div>`
+      + `</summary><div class="fin-acc-body">${supRows}</div></details>`
+    );
+  }
+
+  const movs = liq.movimientos || [];
+  const movRows = movs.length
+    ? `<div class="tbl-wrap" style="margin-top:10px;max-height:260px;overflow-y:auto"><table><thead><tr><th>Fecha</th><th>Cuenta</th><th>Perfil</th><th>Créditos</th><th>Bruto</th><th>Tu ${liq.comision_pct}%</th><th>Admin ${liq.admin_pct}%</th></tr></thead><tbody>`
+      + movs.map(mv=>{
+          const rLbl = mv.target_rol === "DISTRIBUTOR" ? '<span class="role-tag role-dist">Distribuidor</span>' : '<span class="role-tag role-res">Revendedor</span>';
+          if(mv.es_premio){
+            return `<tr><td data-label="Fecha" class="nowrap">${escHtmlVr(mv.fecha)}</td><td data-label="Cuenta">${escHtmlVr(mv.target_email)}</td><td data-label="Perfil">${rLbl}</td><td data-label="Créditos">+${mv.creditos}</td><td data-label="Bruto"><span class="badge ok">Bono ($0)</span></td><td data-label="Tu %">$0</td><td data-label="Admin %">$0</td></tr>`;
+          }
+          const uTxt = mv.precio_unitario > 0 ? ` <small style="color:var(--muted)">($${mv.precio_unitario}/cr)</small>` : "";
+          return `<tr><td data-label="Fecha" class="nowrap">${escHtmlVr(mv.fecha)}</td><td data-label="Cuenta"><b>${escHtmlVr(mv.target_nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(mv.target_email)}</div></td><td data-label="Perfil">${rLbl}</td><td data-label="Créditos">+${mv.creditos}${uTxt}</td><td data-label="Bruto"><b>${fmtMoney(mv.monto)}</b></td><td data-label="Tu %" style="color:#34d399">${fmtMoney(mv.mi_ganancia)}</td><td data-label="Admin %" style="color:#38bdf8"><b>${fmtMoney(mv.enviar_admin)}</b></td></tr>`;
+        }).join("")
+      + `</tbody></table></div>`
+    : `<div style="padding:12px 0;font-size:12.5px;color:var(--muted)">Sin movimientos registrados en este corte.</div>`;
+
+  sections.push(
+    `<details class="fin-acc">`
+    + `<summary>`
+    + `<div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">Detalle Cronológico de Operaciones del Corte (${movs.length})</b></div>`
+    + chev
+    + `</summary><div class="fin-acc-body">${movRows}</div></details>`
+  );
+
+  box.innerHTML = sections.join("");
+}
+function openPaySettlementModal(){
+  if(!lastMySettlement) return;
+  document.getElementById("paySettlePeriodLbl").textContent = lastMySettlement.etiqueta_mes || ("Corte " + lastMySettlement.mes);
+  document.getElementById("paySettleAmountLbl").textContent = fmtMoney(lastMySettlement.enviar_admin || 0);
+  document.getElementById("paySettleNote").value = "";
+  document.getElementById("paySettleFile").value = "";
+  document.getElementById("paySettleModal").classList.remove("hide");
+}
+function closePaySettlementModal(){
+  document.getElementById("paySettleModal").classList.add("hide");
+}
+async function submitPaySettlement(){
+  if(!lastMySettlement) return;
+  const btn = document.getElementById("btnSubmitPaySettle");
+  const fd = new FormData();
+  fd.append("mes", lastMySettlement.mes);
+  fd.append("metodo", document.getElementById("paySettleMethod").value || "");
+  fd.append("nota", document.getElementById("paySettleNote").value || "");
+  const f = document.getElementById("paySettleFile").files[0];
+  if(f) fd.append("comprobante", f);
+  btn.disabled = true;
+  try{
+    const {data} = await api("/panel/api/pay_settlement", {method:"POST", body:fd});
+    if(!data.ok){ showToast(data.error || "No se pudo enviar el reporte.","err"); return; }
+    closePaySettlementModal();
+    showToast(data.message || "Pago reportado correctamente.","ok");
+    if(data.liquidacion) renderMySettlement(data.liquidacion);
+  }finally{
+    btn.disabled = false;
   }
 }
 async function changeMySettlementMonth(mes){
@@ -1588,13 +1851,13 @@ async function changeMySettlementMonth(mes){
 function copyMySettlementSummary(){
   if(!lastMySettlement) return;
   const l = lastMySettlement;
-  const txt = `*Resumen Mensual VP Play+ (${l.mes})*\n`
-    + `• Créditos activados: ${l.creditos_mes}\n`
-    + `• Total generado (100%): ${fmtMoney(l.bruto_mes)}\n`
+  const txt = `*Estado de Cuenta VP Play+ — ${l.etiqueta_mes || l.mes}*\n`
+    + `• Créditos activados en el corte: ${l.creditos_mes}\n`
+    + `• Total recaudado (100%): ${fmtMoney(l.bruto_mes)}\n`
     + `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}\n`
     + `• *Valor a enviar a Administración (${l.admin_pct}%): ${fmtMoney(l.enviar_admin)}*`;
   navigator.clipboard.writeText(txt);
-  showToast("Resumen de liquidación copiado al portapapeles.","ok");
+  showToast("Resumen del corte copiado al portapapeles.","ok");
 }
 function onAdmRolChange(){
   const canPickRol = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER");
@@ -1912,41 +2175,40 @@ function showToast(msg, type="info"){
 }
 function closeFinModal(){ document.getElementById("finModal").classList.add("hide"); }
 function fmtMoney(n){ return "$" + Number(n || 0).toLocaleString("es-CO"); }
-let curFinMonth = "";
+let curFinMonth = "", lastFinData = null, finViewFilter = "ALL";
+function setFinViewFilter(f){
+  finViewFilter = f;
+  renderFinManagersView();
+}
 async function openFinModal(mesOpt){
   document.getElementById("finModal").classList.remove("hide");
   const qMes = mesOpt !== undefined ? mesOpt : curFinMonth;
   const urlF = "/panel/api/admin/finances" + (qMes ? ("?mes=" + encodeURIComponent(qMes)) : "");
   const {data} = await api(urlF);
   if(!data.ok){ showToast(data.error || "No se pudo cargar finanzas.","err"); return; }
+  lastFinData = data;
   curFinMonth = data.mes_filtro || "";
   const msel = document.getElementById("finMonthSel");
   if(msel){
-    const opts = (data.meses_disponibles || []).map(m=>`<option value="${m}" ${m===curFinMonth?'selected':''}>Mes: ${m}</option>`);
-    opts.push(`<option value="ALL" ${curFinMonth==='ALL'?'selected':''}>Histórico Total</option>`);
+    const opts = (data.ciclos_opciones || []).map(o=>`<option value="${escHtmlVr(o.id)}" ${o.id===curFinMonth?'selected':''}>${escHtmlVr(o.label)}</option>`);
+    opts.push(`<option value="ALL" ${curFinMonth==='ALL'?'selected':''}>Histórico Total Acumulado</option>`);
     msel.innerHTML = opts.join("");
+  }
+  const ci = data.corte_info || {};
+  const cp = document.getElementById("finCutoffPill");
+  if(cp && ci.fecha_corte_texto){
+    cp.textContent = `Próximo corte: ${ci.fecha_corte_texto} (${ci.dias_para_corte === 0 ? 'Hoy' : (ci.dias_para_corte + 'd')})`;
   }
   document.getElementById("finTotalMonto").textContent = fmtMoney(data.total_monto);
   document.getElementById("finTotalDueno").textContent = fmtMoney(data.total_dueno_60);
   document.getElementById("finTotalMgr").textContent = fmtMoney(data.total_manager_40);
-  document.getElementById("finTotalCreds").textContent = `${data.total_creditos || 0} (${data.total_ops || 0})`;
-  const mb = document.getElementById("finMgrBody");
-  mb.innerHTML = "";
-  (data.managers || []).forEach(m=>{
-    const tr = document.createElement("tr");
-    const rolTag = m.rol === "SUBMANAGER"
-      ? `<span class="badge" style="background:rgba(167,139,250,.18);color:#ddd6fe">SOCIO ${m.comision_pct}/${m.admin_pct}</span>`
-      : `<span class="badge info-b">MANAGER ${m.comision_pct}/${m.admin_pct}</span>`;
-    const supLine = m.supervisor ? `<div style="font-size:10.5px;color:#38bdf8">Sup: ${escHtmlVr(m.supervisor)}</div>` : "";
-    const liqBtn = m.pagado
-      ? `<button class="btn-success btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',false)">${vpSvg('check')}<span>Liquidado (${escHtmlVr(m.mes_liq)})</span></button>`
-      : `<button class="btn-warn btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',true)">${vpSvg('clock')}<span>Marcar Pagado</span></button>`;
-    tr.innerHTML = `<td data-label="Gestor"><b>${escHtmlVr(m.email)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(m.nombre)}</div>${supLine}</td><td data-label="Perfil / %">${rolTag}</td><td data-label="Red">${m.total_reclutados} (${m.activos} act.)</td><td data-label="Créd.">${m.creditos_cargados}</td><td data-label="Bruto 100%"><b>${fmtMoney(m.monto_generado)}</b></td><td data-label="Su Ganancia" style="color:#fbbf24"><b>${fmtMoney(m.comision_40)}</b> (${m.comision_pct}%)</td><td data-label="Deben Enviarte" style="color:#34d399"><b>${fmtMoney(m.tu_parte_60)}</b> (${m.admin_pct}%)</td><td data-label="Estado Mes">${liqBtn}</td>`;
-    mb.appendChild(tr);
-  });
-  if(!(data.managers || []).length){
-    mb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center">Aún no hay Managers ni Socios creados.</td></tr>';
-  }
+  document.getElementById("finPorCobrar").textContent = fmtMoney(data.por_cobrar_pendiente || 0);
+  document.getElementById("finPorCobrar").style.color = (data.por_cobrar_pendiente > 0) ? "#38bdf8" : "#34d399";
+  document.getElementById("finCobradoSub").textContent = `Confirmado ya recibido: ${fmtMoney(data.cobrado_confirmado || 0)}`;
+  document.getElementById("finTotalCreds").textContent = `${data.total_creditos || 0} créditos en ${data.total_ops || 0} cargas` + (data.total_bonos ? ` (+${data.total_bonos} bono $0)` : "");
+
+  renderFinManagersView();
+
   const mv = document.getElementById("finMovBody");
   mv.innerHTML = "";
   (data.movimientos || []).forEach(x=>{
@@ -1954,20 +2216,145 @@ async function openFinModal(mesOpt){
     const isPremio = Number(x.monto || 0) === 0 || String(x.nota || "").toLowerCase().includes("premio");
     const gPct = Number(x.gestor_pct || 0);
     const pUnit = Number(x.precio_unitario || 0);
-    const unitTxt = pUnit > 0 ? `<span style="font-size:10.5px;color:#94a3b8"> ($${pUnit}/cr)</span>` : "";
-    const splitTxt = Number(x.parte_manager || 0) > 0 ? `<div style="font-size:10.5px;color:var(--muted)">Tú ${100-gPct}%: ${fmtMoney(x.parte_dueno)} · Gestor ${gPct}%: ${fmtMoney(x.parte_manager)}</div>` : "";
-    const montoHtml = isPremio ? '<span class="badge ok">PREMIO ($0)</span>' : `<b>${fmtMoney(x.monto)}</b>${unitTxt}${splitTxt}`;
-    tr.innerHTML = `<td data-label="Fecha" class="nowrap">${String(x.fecha||"").slice(0,16).replace("T"," ")}</td><td data-label="Cuenta">${escHtmlVr(x.target_email)}</td><td data-label="Créditos">+${x.creditos}</td><td data-label="Precio / Monto">${montoHtml}</td><td data-label="Gestor">${escHtmlVr(x.gestor_email || "Directo")}</td><td data-label="Nota">${escHtmlVr(x.nota || "")}</td>`;
+    const unitTxt = pUnit > 0 ? `<span style="font-size:11px;color:#94a3b8"> ($${pUnit}/cr)</span>` : "";
+    const splitTxt = (!isPremio && gPct > 0) ? `<div style="font-size:11px;color:var(--muted)">Admin ${100-gPct}%: <b style="color:#34d399">${fmtMoney(x.parte_dueno)}</b> · Gestor ${gPct}%: ${fmtMoney(x.parte_manager)}</div>` : (!isPremio ? `<div style="font-size:11px;color:#34d399">100% Directo Admin</div>` : "");
+    const montoHtml = isPremio ? '<span class="badge ok">Bono Referido ($0)</span>' : `<b>${fmtMoney(x.monto)}</b>${unitTxt}${splitTxt}`;
+    const gShort = x.gestor_email ? String(x.gestor_email).replace("@vpmas.com", "") : "Directo Admin";
+    tr.innerHTML = `<td data-label="Fecha" class="nowrap">${String(x.fecha||"").slice(0,16).replace("T"," ")}</td><td data-label="Cuenta"><b>${escHtmlVr(x.target_nombre || x.target_email)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(x.target_email)}</div></td><td data-label="Créditos">+${x.creditos}</td><td data-label="Monto">${montoHtml}</td><td data-label="Gestor">${escHtmlVr(gShort)}</td><td data-label="Detalle">${escHtmlVr(x.nota || "")}</td>`;
     mv.appendChild(tr);
   });
   if(!(data.movimientos || []).length){
-    mv.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center">Sin movimientos en este período.</td></tr>';
+    mv.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px">Sin movimientos en este período de corte.</td></tr>';
   }
 }
-async function toggleFinPaid(gestorEmail, mesStr, nextState){
-  const {data} = await api("/panel/api/admin/finances_mark_paid",{method:"POST",body:JSON.stringify({gestor_email:gestorEmail, mes:mesStr, pagado:nextState})});
+
+function renderFinManagersView(){
+  if(!lastFinData) return;
+  const allM = lastFinData.managers || [];
+  const cntMgr = allM.filter(m=>m.rol==="MANAGER").length;
+  const cntSub = allM.filter(m=>m.rol==="SUBMANAGER").length;
+  const cntPend = allM.filter(m=>m.tu_parte_60 > 0 && m.estado_pago !== 1).length;
+
+  const tabsEl = document.getElementById("finFilterTabs");
+  if(tabsEl){
+    const tabs = [
+      {id:"ALL", lbl:"Todos los Gestores", cnt:allM.length},
+      {id:"PENDING", lbl:"Por Cobrar / En Revisión", cnt:cntPend},
+      {id:"MANAGER", lbl:"Managers (40/60)", cnt:cntMgr},
+      {id:"SUBMANAGER", lbl:"Socios (30/70)", cnt:cntSub},
+    ];
+    tabsEl.innerHTML = tabs.map(t=>`<button type="button" class="sub-pill ${finViewFilter===t.id?'active':''}" onclick="setFinViewFilter('${t.id}')"><span>${t.lbl}</span><b>${t.cnt}</b></button>`).join("");
+  }
+
+  const list = allM.filter(m=>{
+    if(finViewFilter === "PENDING") return m.tu_parte_60 > 0 && m.estado_pago !== 1;
+    if(finViewFilter === "MANAGER" || finViewFilter === "SUBMANAGER") return m.rol === finViewFilter;
+    return true;
+  });
+
+  const accBox = document.getElementById("finManagersAccordion");
+  if(!accBox) return;
+  const chev = `<svg class="ico fin-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const cards = [];
+
+  if(!list.length){
+    cards.push(`<div style="background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:18px;text-align:center;color:var(--muted);font-size:13px">No hay gestores en este filtro para el período seleccionado.</div>`);
+  }
+
+  list.forEach((m, idx)=>{
+    const isSub = m.rol === "SUBMANAGER";
+    const rolTag = isSub
+      ? `<span class="role-tag role-sub">Socio ${m.comision_pct}/${m.admin_pct}</span>`
+      : `<span class="role-tag role-mgr">Manager ${m.comision_pct}/${m.admin_pct}</span>`;
+    const supInfo = m.supervisor ? ` · <span style="color:#38bdf8">Sup: ${escHtmlVr(String(m.supervisor).replace('@vpmas.com',''))}</span>` : "";
+    const stBadge = _renderPaymentBadgeHtml(Number(m.estado_pago || 0), m.tu_parte_60);
+
+    const actionBtn = (m.estado_pago === 1)
+      ? `<button type="button" class="btn-sec btn-sm" style="border-color:rgba(52,211,153,.4);color:#34d399" onclick="event.preventDefault();event.stopPropagation();toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',0)">${vpSvg('check')}<span>Liquidado</span></button>`
+      : (m.tu_parte_60 > 0
+          ? `<button type="button" class="${m.estado_pago===2?'btn-success':'btn-primary'} btn-sm" onclick="event.preventDefault();event.stopPropagation();toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',1)">${vpSvg('check')}<span>${m.estado_pago===2 ? 'Confirmar Pago' : 'Marcar Pagado'}</span></button>`
+          : '');
+
+    const dr = m.desglose_roles || {};
+    const rRes = dr.revendedores || {cuentas:0, creditos:0, bruto:0, parte_admin:0, parte_gestor:0};
+    const rDist = dr.distribuidores || {cuentas:0, creditos:0, bruto:0, parte_admin:0, parte_gestor:0};
+
+    const noteBanner = m.nota_pago
+      ? `<div style="margin-top:10px;background:rgba(14,116,144,.22);border:1px solid rgba(56,189,248,.38);border-radius:8px;padding:9px 12px;font-size:12px;color:#e0f2fe"><b>Comprobante / Referencia enviada por el gestor:</b> ${escHtmlVr(m.nota_pago)}${m.fecha_pago ? ` <span style="color:#94a3b8">(${escHtmlVr(m.fecha_pago)})</span>` : ''}</div>`
+      : "";
+
+    const roleSplitHtml = `<div class="role-split-grid">`
+      + `<div class="role-split-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="role-tag role-res">Revendedores (${rRes.cuentas})</span><b style="font-size:12px">${rRes.creditos} créd.</b></div><div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between"><span>Bruto: <b style="color:#f8fafc">${fmtMoney(rRes.bruto)}</b></span><span style="color:#34d399">Tu ${m.admin_pct}%: <b>${fmtMoney(rRes.parte_admin)}</b></span></div></div>`
+      + (!isSub ? `<div class="role-split-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="role-tag role-dist">Distribuidores (${rDist.cuentas})</span><b style="font-size:12px">${rDist.creditos} créd.</b></div><div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between"><span>Bruto: <b style="color:#f8fafc">${fmtMoney(rDist.bruto)}</b></span><span style="color:#34d399">Tu ${m.admin_pct}%: <b>${fmtMoney(rDist.parte_admin)}</b></span></div></div>` : '')
+      + `<div class="role-split-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge ok">Bonos Referido ($0)</span><b style="font-size:12px">+${m.bonos_otorgados||0} créd.</b></div><div style="font-size:11.5px;color:var(--muted)">Cortesías otorgadas sin costo de liquidación</div></div>`
+      + `</div>`;
+
+    const mMovs = m.movimientos || [];
+    const movTbl = mMovs.length
+      ? `<div class="tbl-wrap" style="max-height:210px;overflow-y:auto"><table><thead><tr><th>Fecha</th><th>Cuenta</th><th>Rol</th><th>Créditos</th><th>Bruto</th><th>Tu ${m.admin_pct}%</th><th>Su ${m.comision_pct}%</th></tr></thead><tbody>`
+        + mMovs.map(mv=>{
+            const tTag = mv.target_rol === "DISTRIBUTOR" ? '<span class="role-tag role-dist">Distribuidor</span>' : '<span class="role-tag role-res">Revendedor</span>';
+            if(mv.es_premio){
+              return `<tr><td data-label="Fecha" class="nowrap">${escHtmlVr(mv.fecha)}</td><td data-label="Cuenta">${escHtmlVr(mv.target_email)}</td><td data-label="Rol">${tTag}</td><td data-label="Créditos">+${mv.creditos}</td><td data-label="Bruto"><span class="badge ok">Bono ($0)</span></td><td data-label="Tu %">$0</td><td data-label="Su %">$0</td></tr>`;
+            }
+            const uTxt = mv.precio_unitario > 0 ? ` <small style="color:var(--muted)">($${mv.precio_unitario})</small>` : "";
+            return `<tr><td data-label="Fecha" class="nowrap">${escHtmlVr(mv.fecha)}</td><td data-label="Cuenta"><b>${escHtmlVr(mv.target_nombre)}</b><div style="font-size:11px;color:var(--muted)">${escHtmlVr(mv.target_email)}</div></td><td data-label="Rol">${tTag}</td><td data-label="Créditos">+${mv.creditos}${uTxt}</td><td data-label="Bruto"><b>${fmtMoney(mv.monto)}</b></td><td data-label="Tu %" style="color:#34d399"><b>${fmtMoney(mv.parte_dueno)}</b></td><td data-label="Su %" style="color:#fbbf24">${fmtMoney(mv.parte_manager)}</td></tr>`;
+          }).join("")
+        + `</tbody></table></div>`
+      : `<div style="font-size:12px;color:var(--muted);padding:6px 0">Este gestor no registra cargas de créditos en este corte.</div>`;
+
+    cards.push(
+      `<details class="fin-acc" ${(idx === 0 && m.monto_generado > 0) ? 'open' : ''}>`
+      + `<summary>`
+      + `<div style="display:flex;align-items:center;gap:10px;min-width:220px;flex:1;flex-wrap:wrap">`
+      + chev
+      + `<div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:14px;color:#f8fafc">${escHtmlVr(m.nombre)}</b>${rolTag}${stBadge}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px"><code>${escHtmlVr(m.email)}</code> · Red: ${m.total_reclutados} cuentas (${m.creditos_cargados} cr. en corte)${supInfo}</div></div>`
+      + `</div>`
+      + `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end">`
+      + `<div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Bruto 100%</div><b style="font-size:13.5px">${fmtMoney(m.monto_generado)}</b></div>`
+      + `<div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Su ${m.comision_pct}%</div><b style="font-size:13.5px;color:#fbbf24">${fmtMoney(m.comision_40)}</b></div>`
+      + `<div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Te envía (${m.admin_pct}%)</div><b style="font-size:15px;color:#34d399">${fmtMoney(m.tu_parte_60)}</b></div>`
+      + actionBtn
+      + `</div>`
+      + `</summary>`
+      + `<div class="fin-acc-body">${noteBanner}${roleSplitHtml}${movTbl}</div>`
+      + `</details>`
+    );
+  });
+
+  // Si hubo ventas directas del Super Admin (100% Admin), mostrarlas limpias abajo
+  const dir = lastFinData.directo_admin || {};
+  if(finViewFilter === "ALL" && Number(dir.bruto || 0) > 0){
+    cards.push(
+      `<details class="fin-acc">`
+      + `<summary>`
+      + `<div style="display:flex;align-items:center;gap:10px">${chev}<span class="role-tag role-mgr">Ventas Directas Super Admin (100%)</span><span style="font-size:12px;color:var(--muted)">${dir.ops} cargas directas · ${dir.creditos} créd.</span></div>`
+      + `<div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Ingreso Directo 100%</div><b style="font-size:14.5px;color:#34d399">${fmtMoney(dir.bruto)}</b></div>`
+      + `</summary>`
+      + `<div class="fin-acc-body"><div style="font-size:12px;color:var(--muted);padding-top:10px">Cargas realizadas directamente desde tu cuenta Super Admin sin intermediación de Manager.</div></div>`
+      + `</details>`
+    );
+  }
+
+  accBox.innerHTML = cards.join("");
+}
+
+async function toggleFinPaid(gestorEmail, mesStr, nextStateInt){
+  const isPaid = Number(nextStateInt) === 1;
+  const ok = await askVpConfirm({
+    svg: isPaid ? "check" : "clock",
+    tone: isPaid ? "success" : "info",
+    badge: "Estado de Liquidación · Corte Día 15",
+    title: isPaid ? "¿Confirmar pago recibido?" : "¿Reabrir corte como pendiente?",
+    okText: isPaid ? "Sí, marcar al día" : "Reabrir pendiente",
+    bodyHtml: isPaid
+      ? `La cuenta <code>${escHtmlVr(gestorEmail)}</code> quedará marcada <b>Al día / Liquidada</b> en el período <b>${escHtmlVr(mesStr)}</b>.`
+      : `El período <b>${escHtmlVr(mesStr)}</b> de <code>${escHtmlVr(gestorEmail)}</code> volverá a estado <b>Pendiente de cobro</b>.`
+  });
+  if(!ok) return;
+  const {data} = await api("/panel/api/admin/finances_mark_paid",{method:"POST",body:JSON.stringify({gestor_email:gestorEmail, mes:mesStr, estado_pago:Number(nextStateInt)})});
   if(!data.ok){ showToast(data.error || "Error actualizando estado.","err"); return; }
-  showToast(nextState ? `Mes ${mesStr} marcado como liquidado para ${gestorEmail}.` : `Mes ${mesStr} reabierto como pendiente.`,"ok");
+  showToast(isPaid ? `Pago confirmado: ${gestorEmail} está al día.` : `Corte reabierto como pendiente.`,"ok");
   openFinModal(curFinMonth);
 }
 function reqManagerCharge(email){
