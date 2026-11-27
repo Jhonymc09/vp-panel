@@ -306,7 +306,7 @@
       </button>
       <button id="wsBtnChannels" type="button" class="ws-tab" onclick="switchWsTab('channels')">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-        <span>Buscar Canales y Eventos</span>
+        <span>Buscador de Canales</span>
       </button>
       <button id="wsBtnSettle" type="button" class="ws-tab hide" onclick="switchWsTab('settlement')">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -552,35 +552,24 @@
       </div>
     </div>
 
-    <!-- SECCIÓN ESPECIAL: BUSCADOR AVANZADO DE CANALES Y EVENTOS DEPORTIVOS -->
+    <!-- SECCIÓN ESPECIAL: BUSCADOR UNIVERSAL DE CANALES, PAÍSES, DEPORTES Y EVENTOS EN VIVO -->
     <div id="channelsTabWrap" class="card hide">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div>
           <h3 class="ttl" style="margin:0">
             <svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-            <span>Buscador Avanzado de Canales, Ligas y Partidos en Vivo</span>
+            <span>Buscador Universal de Canales, Ligas, Equipos y Eventos</span>
           </h3>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px">Cruza en tiempo real la cartelera deportiva (Primera B, Reducido, Primera C, LPF, Copas) con todas las listas activas. Si un torneo no tiene partidos ni señal activa hoy, te lo indica sin inventar canales.</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Encuentra cualquier canal de TV, país, cine, noticias, infantil, 24/7, club, pelea, liga o deporte en todas las listas activas. En torneos y equipos verifica la programación en vivo: si no hay partido ni transmisión activa, no muestra señales de relleno.</div>
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <input id="lvQuery" style="flex:1;min-width:230px;margin:0" placeholder="Busca liga, evento, equipo o canal (ej: Reducido Argentina, Primera B, Primera C, TyC Sports Play)..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="lvQuery" style="flex:1;min-width:230px;margin:0" placeholder="Busca cualquier canal, país, club, liga o deporte (ej: HBO, Caracol, Noticias Argentina, Real Madrid, NBA, UFC, F1, Primera B)..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
         <button id="lvSearchBtn" type="button" class="btn-primary btn-sm" style="padding:0 18px;height:40px" onclick="runLiveChannelSearch()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Buscar Señales</span>
+          <span>Buscar</span>
         </button>
-      </div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-        <span style="font-size:11.5px;color:var(--muted);align-self:center;margin-right:2px">Accesos rápidos:</span>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Reducido Argentina')">Reducido Argentina</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Primera B')">Primera B</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Primera Nacional')">Primera Nacional</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Primera C Argentina')">Primera C Argentina</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Liga Profesional')">Liga Profesional</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('Copa Argentina')">Copa Argentina</button>
-        <button type="button" class="sub-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickLiveSearch('TyC Sports Play')">TyC Sports Play</button>
       </div>
 
       <details id="lvAdvOpts" class="hide" style="margin-bottom:10px;font-size:12px;color:var(--muted)">
@@ -608,7 +597,7 @@
         <video id="lvVideo" controls autoplay playsinline style="width:100%;max-height:240px;background:#000;border-radius:8px"></video>
       </div>
 
-      <div id="lvResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;max-height:420px;overflow-y:auto"></div>
+      <div id="lvResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;max-height:430px;overflow-y:auto"></div>
     </div>
 
     <!-- SECCIÓN 4: RECARGAS Y SOPORTE -->
