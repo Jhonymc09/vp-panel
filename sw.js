@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vp-panel-shell-v14';
+const CACHE_NAME = 'vp-panel-shell-v15';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

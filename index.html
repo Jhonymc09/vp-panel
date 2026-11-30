@@ -677,6 +677,15 @@
         </button>
       </div>
 
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Accesos Rápidos:</span>
+        <button type="button" class="sub-pill" onclick="quickSearchChannel('Futbol Argentino')"><svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Pack Fútbol LPF (ESPN / TNT)</span></button>
+        <button type="button" class="sub-pill" onclick="quickSearchChannel('Primera B Reducido')"><svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>Ascenso & Reducido (Primera B / C)</span></button>
+        <button type="button" class="sub-pill" onclick="quickSearchChannel('TyC Sports Play')"><svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>TyC Sports Play</span></button>
+        <button type="button" class="sub-pill" onclick="quickSearchChannel('Libertadores')"><svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Copa Libertadores</span></button>
+        <button type="button" class="sub-pill" onclick="quickSearchChannel('Argentina Noticias')"><svg class="ico accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span>Noticias AR (TN / C5N / LN+)</span></button>
+      </div>
+
       <details id="lvAdvOpts" class="hide" style="margin-bottom:10px;font-size:12px;color:var(--muted)">
         <summary style="cursor:pointer;user-select:none">Opciones de administrador (personalizar nombre, pegar lista extra o refrescar índice)</summary>
         <div class="form-grid" style="margin-top:8px">
@@ -3119,6 +3128,13 @@ function setLvFilter(group, val){
   if(group === "list"){ lvFilterList = val; lvFilterFolder = "all"; }
   if(group === "folder") lvFilterFolder = (lvFilterFolder === val) ? "all" : val;
   renderLvFiltersAndResults();
+}
+function quickSearchChannel(q){
+  const el = document.getElementById("lvQuery");
+  if(el){
+    el.value = q;
+    runLiveChannelSearch();
+  }
 }
 async function runLiveChannelSearch(){
   const query = (document.getElementById("lvQuery").value || "").trim();
