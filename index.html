@@ -3516,13 +3516,46 @@ function renderPlaylistsOrderRows(){
       + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p<=1?'disabled':''} title="Subir 1 puesto" onclick="movePlaylistPos(${p},${p-1},'${escHtmlVr(it.name)}')">${vpSvg('up')}</button>`
       + `<button class="btn-sec btn-sm" style="padding:4px 7px;font-size:11px" ${p>=total?'disabled':''} title="Bajar 1 puesto" onclick="movePlaylistPos(${p},${p+1},'${escHtmlVr(it.name)}')">${vpSvg('down')}</button>`
       + `<select style="width:auto;margin:0;padding:4px 6px;font-size:11px;height:28px" onchange="if(Number(this.value)!==${p})movePlaylistPos(${p},Number(this.value),'${escHtmlVr(it.name)}')">${selOpts}</select>`
+      + (total > 1 ? `<button class="btn-danger btn-sm" style="padding:4px 7px;font-size:11px" title="Eliminar lista de Turso DB" onclick="deletePlaylistPos(${p},'${escHtmlVr(it.name)}')">${vpSvg('trash')}</button>` : '')
       + `</div>`;
+
+    const fullUrlBox = it.url
+      ? `<div id="poUrlBox_${p}" class="hide" style="margin-top:6px;padding:6px 8px;background:#0b111e;border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><code style="font-size:11px;color:#7dd3fc;word-break:break-all;flex:1">${escHtmlVr(it.url)}</code><button type="button" class="btn-sec btn-sm" style="padding:3px 8px;font-size:11px;flex-shrink:0" onclick="copyPoUrl(${p})">${vpSvg('copy')}<span>Copiar</span></button></div>`
+      : "";
+    const eyeBtn = it.url
+      ? `<button type="button" class="btn-sec btn-sm" style="padding:2px 6px;font-size:11px;border-radius:6px" title="Ver / ocultar enlace completo" onclick="togglePoUrl(${p})">${vpSvg('eye')}</button>`
+      : "";
 
     const row = document.createElement("div");
     row.style.cssText = `background:var(--card2);border:1px solid ${p<=2 ? 'rgba(56,189,248,.42)' : 'var(--border)'};border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap`;
-    row.innerHTML = `<div style="min-width:220px;flex:1"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${posBadge}<b style="font-size:13px">${escHtmlVr(it.name)}</b><code style="font-size:11px;color:#94a3b8">${escHtmlVr(it.host)}</code></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px">${metricsTxt}</div></div>${sugBox}${controls}`;
+    row.innerHTML = `<div style="min-width:220px;flex:1"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${posBadge}<b style="font-size:13px">${escHtmlVr(it.name)}</b><code style="font-size:11px;color:#94a3b8">${escHtmlVr(it.host)}</code>${eyeBtn}</div>${fullUrlBox}<div style="font-size:11.5px;color:var(--muted);margin-top:4px">${metricsTxt}</div></div>${sugBox}${controls}`;
     box.appendChild(row);
   });
+}
+function togglePoUrl(pos){
+  const el = document.getElementById("poUrlBox_" + pos);
+  if(el) el.classList.toggle("hide");
+}
+function copyPoUrl(pos){
+  const it = poItemsCache.find(x=>x.current_pos === pos);
+  if(!it || !it.url) return;
+  navigator.clipboard.writeText(it.url).then(()=>showToast("Enlace completo copiado al portapapeles.","ok")).catch(()=>showToast("No se pudo copiar.","err"));
+}
+async function deletePlaylistPos(pos, name){
+  const ok = await askVpConfirm({
+    svg: "trash",
+    tone: "danger",
+    badge: "Eliminar Lista de Turso DB",
+    title: `¿Eliminar «${name}» (#${pos})?`,
+    okText: "Sí, eliminar lista",
+    bodyHtml: `Se quitará permanentemente de las listas oficiales en Turso DB.<br><span style="color:#fca5a5;font-size:12px">La App VP Play+ dejará de consultarla al sincronizar.</span>`
+  });
+  if(!ok) return;
+  showToast(`Eliminando lista #${pos}...`,"info");
+  const {data} = await api("/panel/api/admin/playlists_reorder",{method:"POST",body:JSON.stringify({action:"delete", pos})});
+  if(!data.ok){ showToast(data.error || "No se pudo eliminar.","err"); return; }
+  showToast(data.message || "Lista eliminada.","ok");
+  loadPlaylistsOrder();
 }
 async function movePlaylistPos(fromPos, toPos, name){
   if(fromPos === toPos) return;
