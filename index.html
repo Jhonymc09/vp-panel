@@ -1847,7 +1847,29 @@ function renderAdminTable(){
     const credsHtml = (isSup || isMgr || isSub)
       ? `<span style="color:#94a3b8;font-size:12px">Liquidación mensual</span>`
       : `<b style="font-size:14px;color:${Number(x.creditos||0)>0?'#f8fafc':'#94a3b8'}">${x.creditos}</b> <span style="font-size:11.5px;color:var(--muted)">créd.</span>`;
-    const actHtml = `<div class="acct-cell"><span><b>${x.total_vendidos || 0}</b> activados</span><div class="acct-sub">${x.demos_hoy || 0} demos hoy</div></div>`;
+    const vend = Number(x.total_vendidos || 0);
+    const dHoy = Number(x.demos_hoy || 0);
+    const credN = Number(x.creditos || 0);
+    let diasAlta = 0;
+    if(x.creado_en){
+      const tsA = Date.parse(String(x.creado_en).slice(0,10));
+      if(!isNaN(tsA)) diasAlta = Math.floor((Date.now() - tsA) / 86400000);
+    }
+    let alertBadge = "";
+    if(!isSup){
+      if(dHoy >= 2 && vend === 0){
+        alertBadge = `<div class="acct-sub" style="color:#f87171;font-weight:600"><span class="dot bad-d"></span>Alerta: ${dHoy} demos hoy, 0 ventas</div>`;
+      } else if(credN === 1 && vend === 0 && diasAlta >= 15){
+        alertBadge = `<div class="acct-sub" style="color:#f87171;font-weight:600"><span class="dot bad-d"></span>Alerta: 1 créd. estancado (${diasAlta}d)</div>`;
+      } else if(vend === 0 && dHoy === 0 && diasAlta >= 15){
+        alertBadge = `<div class="acct-sub" style="color:#f87171;font-weight:600"><span class="dot bad-d"></span>Sin movimiento (${diasAlta}d)</div>`;
+      } else if(dHoy > 0 && vend === 0){
+        alertBadge = `<div class="acct-sub" style="color:#fbbf24;font-weight:600"><span class="dot warn-d"></span>Solo demos (Seguimiento)</div>`;
+      } else if(vend > 0){
+        alertBadge = `<div class="acct-sub" style="color:#34d399;font-weight:600"><span class="dot ok-d"></span>Productivo</div>`;
+      }
+    }
+    const actHtml = `<div class="acct-cell"><span><b>${vend}</b> activados</span><div class="acct-sub">${dHoy} demos hoy</div>${alertBadge}</div>`;
 
     let stDot = "ok-d", stTxt = "Activo";
     if(!isAct){ stDot = "bad-d"; stTxt = "Suspendido"; }
