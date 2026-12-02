@@ -1209,7 +1209,8 @@
         <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Build Mínimo</label><input id="pAndMin" type="number" placeholder="ej: 128"></div>
         <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Código Downloader</label><input id="pDlCode" placeholder="ej: 9749807"></div>
       </div>
-      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .APK (aftv.news o directo)</label><input id="pAndUrl" style="margin:0" placeholder="https://aftv.news/..."></div>
+      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .APK (MediaFire, GitHub o directo)</label><input id="pAndUrl" style="margin:0" placeholder="https://www.mediafire.com/file/..."></div>
+      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace corto para clientes (se genera automático al cambiar el link de arriba, o pega tu bit.ly)</label><input id="pAndShortUrl" style="margin:0" placeholder="Automático al cambiar enlace APK (ej: https://tinyurl.com/... o https://bit.ly/...)"></div>
       <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Resumen breve de mejoras (visible en el panel)</label><input id="pAndNotes" style="margin:0" placeholder="Ej: Guardado exacto al retomar películas/series, adelantar/retroceder +15s y mejoras de estabilidad."></div>
 
       <div style="font-size:11.5px;color:#38bdf8;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.04em">Windows PC (.exe)</div>
@@ -1770,6 +1771,8 @@ function updateDownloadsView(){
     document.getElementById("pAndMin").value = a.min_version_code || "";
     document.getElementById("pDlCode").value = dlCode !== "-" ? dlCode : "";
     document.getElementById("pAndUrl").value = a.apk_url || "";
+    const pShortEl = document.getElementById("pAndShortUrl");
+    if(pShortEl) pShortEl.value = a.short_url || "";
     const pNotesEl = document.getElementById("pAndNotes");
     if(pNotesEl) pNotesEl.value = andNotes;
     document.getElementById("pWinVer").value = w.latest_version || "";
@@ -1778,7 +1781,7 @@ function updateDownloadsView(){
     document.getElementById("pWinMsg").value = w.update_message || "";
   }
   const andVerTxt = a.latest_version_name ? ("v" + a.latest_version_name) : "Última versión";
-  const andUrlTxt = (a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim();
+  const andUrlTxt = (a.short_url || a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim();
   const winVerTxt = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
   let shareLines = [
     `NUEVA ACTUALIZACIÓN — VP Play+`,
@@ -1814,6 +1817,7 @@ async function savePlatforms(){
     android_min_version_code: document.getElementById("pAndMin").value.trim(),
     downloader_code: document.getElementById("pDlCode").value.trim(),
     android_apk_url: document.getElementById("pAndUrl").value.trim(),
+    android_short_url: (document.getElementById("pAndShortUrl") ? document.getElementById("pAndShortUrl").value.trim() : ""),
     android_update_notes: (document.getElementById("pAndNotes") ? document.getElementById("pAndNotes").value.trim() : ""),
     windows_latest_version: document.getElementById("pWinVer").value.trim(),
     windows_min_version: document.getElementById("pWinMin").value.trim(),
