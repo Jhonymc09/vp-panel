@@ -670,7 +670,23 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <input id="lvQuery" style="flex:1;min-width:230px;margin:0" placeholder="Ej: Futbol Argentino, Futbol Colombiano, Liga de España, Libertadores, Primera B, Noticias, NBA, HBO..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
+        <select id="lvCountry" style="width:auto;min-width:165px;margin:0;height:40px">
+          <option value="">Todos los países</option>
+          <option value="Argentina">Argentina</option>
+          <option value="Colombia">Colombia</option>
+          <option value="México">México</option>
+          <option value="España">España</option>
+          <option value="Chile">Chile</option>
+          <option value="Perú">Perú</option>
+          <option value="Ecuador">Ecuador</option>
+          <option value="Uruguay">Uruguay</option>
+          <option value="Paraguay">Paraguay</option>
+          <option value="Bolivia">Bolivia</option>
+          <option value="Venezuela">Venezuela</option>
+          <option value="Brasil">Brasil</option>
+          <option value="Estados Unidos">EE.UU.</option>
+        </select>
+        <input id="lvQuery" style="flex:1;min-width:210px;margin:0" placeholder="Ej: ESPN, TNT Sports, TyC, Caracol, HBO, Liga..." onkeydown="if(event.key==='Enter')runLiveChannelSearch()">
         <button id="lvSearchBtn" type="button" class="btn-primary btn-sm" style="padding:0 18px;height:40px" onclick="runLiveChannelSearch()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <span>Buscar en Listas</span>
@@ -3275,12 +3291,13 @@ function quickSearchChannel(q){
 }
 async function runLiveChannelSearch(){
   const query = (document.getElementById("lvQuery").value || "").trim();
+  const country = (document.getElementById("lvCountry") ? document.getElementById("lvCountry").value : "").trim();
   const extraEl = document.getElementById("lvExtraUrl");
   const extra_url = extraEl ? extraEl.value.trim() : "";
   const forceChk = document.getElementById("lvForceRefresh");
   const force_refresh = !!(forceChk && forceChk.checked);
   if(forceChk) forceChk.checked = false;
-  if(query.length < 2){ showToast("Escribe al menos 2 letras para buscar.","warn"); return; }
+  if(query.length < 2 && country.length < 2){ showToast("Selecciona un país o escribe al menos 2 letras para buscar.","warn"); return; }
 
   stopLvPlayer();
   document.getElementById("lvPreviewBox").classList.add("hide");
@@ -3302,7 +3319,7 @@ async function runLiveChannelSearch(){
   lvFilterFolder = "all";
 
   try{
-    const {data} = await api("/panel/api/live_search", {method:"POST", body:JSON.stringify({query, extra_url, force_refresh})});
+    const {data} = await api("/panel/api/live_search", {method:"POST", body:JSON.stringify({query, country, extra_url, force_refresh})});
     if(!data.ok){
       st.textContent = data.error || "Error al buscar.";
       showToast(data.error || "Error al buscar canales.","err");
