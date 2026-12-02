@@ -851,12 +851,27 @@
       </div>
     </div>
     <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Medio de pago utilizado</label>
-    <select id="paySettleMethod">
+    <select id="paySettleMethod" onchange="onPaySettleMethodChange()">
       <option value="Transferencia Bancaria / Alias">Transferencia Bancaria / Alias</option>
       <option value="MercadoPago">MercadoPago</option>
       <option value="Binance / USDT">Binance / USDT</option>
       <option value="Otro medio acordado">Otro medio acordado</option>
     </select>
+    <div id="paySettleBinanceBox" class="hide" style="background:rgba(245,158,11,.10);border:1px solid rgba(250,204,21,.45);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#fde047">BINANCE PAY (USDT · SIN COMISIÓN)</div>
+          <div style="font-size:13px;color:#f8fafc;margin-top:2px">ID / Usuario: <code id="binancePayIdTxt" style="color:#facc15;font-weight:700">User-893972dc</code></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn-sec btn-sm" style="padding:4px 9px;font-size:11px" onclick="copyBinanceId()">Copiar ID</button>
+          <button type="button" class="btn-primary btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleBinanceQr()">Ver QR</button>
+        </div>
+      </div>
+      <div id="paySettleBinanceQrWrap" class="hide" style="margin-top:10px;text-align:center">
+        <img id="paySettleBinanceQrImg" src="" alt="QR Binance Pay" style="max-width:210px;width:100%;border-radius:10px;border:1px solid var(--border2);background:#fff;padding:4px">
+      </div>
+    </div>
     <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Comprobante de transferencia (captura)</label>
     <input id="paySettleFile" type="file" accept="image/*" style="padding:8px">
     <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">Referencia o nota</label>
@@ -2148,7 +2163,30 @@ function openPaySettlementModal(){
   document.getElementById("paySettleAmountLbl").textContent = fmtMoney(lastMySettlement.enviar_admin || 0);
   document.getElementById("paySettleNote").value = "";
   document.getElementById("paySettleFile").value = "";
+  onPaySettleMethodChange();
   document.getElementById("paySettleModal").classList.remove("hide");
+}
+function onPaySettleMethodChange(){
+  const val = (document.getElementById("paySettleMethod").value || "");
+  const box = document.getElementById("paySettleBinanceBox");
+  const qrWrap = document.getElementById("paySettleBinanceQrWrap");
+  if(box) box.classList.toggle("hide", !val.includes("Binance"));
+  if(qrWrap) qrWrap.classList.add("hide");
+}
+function copyBinanceId(){
+  navigator.clipboard.writeText("User-893972dc").then(()=>showToast("Usuario Binance Pay copiado: User-893972dc","ok")).catch(()=>showToast("No se pudo copiar.","err"));
+}
+function toggleBinanceQr(){
+  const wrap = document.getElementById("paySettleBinanceQrWrap");
+  const img = document.getElementById("paySettleBinanceQrImg");
+  if(!wrap || !img) return;
+  if(wrap.classList.contains("hide")){
+    const base = (typeof vpActiveNode !== "undefined" && vpActiveNode) ? vpActiveNode : "https://vplay-backup.onrender.com";
+    img.src = base + "/api/binance_qr";
+    wrap.classList.remove("hide");
+  } else {
+    wrap.classList.add("hide");
+  }
 }
 function closePaySettlementModal(){
   document.getElementById("paySettleModal").classList.add("hide");
