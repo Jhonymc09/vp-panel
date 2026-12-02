@@ -703,7 +703,10 @@
       <div id="lvFoldersBox" class="hide" style="margin-bottom:12px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:11px 13px"></div>
 
       <div id="lvFilterBar" class="hide" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
-        <div id="lvKindTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div id="lvKindTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <button id="lvValidateBtn" type="button" class="btn-sec btn-sm hide" style="border-color:rgba(56,189,248,.45);color:#38bdf8" onclick="validateLiveSearchBatch()">⚡ Validar señales (latencia y estado)</button>
+        </div>
         <div id="lvListTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
       </div>
 
@@ -716,6 +719,10 @@
       </div>
 
       <div id="lvResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;max-height:440px;overflow-y:auto"></div>
+      <div id="lvSavedWrap" class="hide" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">Canales TV fijados como señal prioritaria en la App</div>
+        <div id="lvSavedList" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
     </div>
 
     <!-- SECCIÓN 4: RECARGAS Y SOPORTE -->
@@ -1562,6 +1569,7 @@ function switchWsTab(tab){
     if(btn) btn.classList.toggle("active", k === tab);
     if(box) box.classList.toggle("hide", k !== tab);
   });
+  if(tab === "channels") loadSavedLiveReemplazos();
 }
 function toggleAdmCreateDrawer(forceState){
   const dr = document.getElementById("admCreateDrawer");
@@ -2218,10 +2226,10 @@ async function changeMySettlementMonth(mes){
 function copyMySettlementSummary(){
   if(!lastMySettlement) return;
   const l = lastMySettlement;
-  const txt = `*Estado de Cuenta VP Play+ — ${l.etiqueta_mes || l.mes}*\n`
-    + `• Créditos activados en el corte: ${l.creditos_mes}\n`
-    + `• Total recaudado (100%): ${fmtMoney(l.bruto_mes)}\n`
-    + `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}\n`
+  const txt = `*Estado de Cuenta VP Play+ — ${l.etiqueta_mes || l.mes}*\\n`
+    + `• Créditos activados en el corte: ${l.creditos_mes}\\n`
+    + `• Total recaudado (100%): ${fmtMoney(l.bruto_mes)}\\n`
+    + `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}\\n`
     + `• *Valor a enviar a Administración (${l.admin_pct}%): ${fmtMoney(l.enviar_admin)}*`;
   navigator.clipboard.writeText(txt);
   showToast("Resumen del corte copiado al portapapeles.","ok");
@@ -2290,7 +2298,7 @@ async function admCreate(demoHoras){
     ? `<br><b>Esquema:</b> ${data.comision_pct}% ganancia / ${100 - (data.comision_pct||30)}% Admin`
     : (data.precio_credito > 0 ? `<br><b>Precio pactado:</b> $${data.precio_credito}/crédito` : "");
   const dl = data.downloader_code || myDownloader;
-  lastAdmWa = `*Acceso Panel ${rolLabel} — VP Play+*\n\n*Panel Oficial (Instalable):* ${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}${data.password ? `\n*Clave:* ${data.password}` : ''}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `\n*Créditos:* ${data.creditos} meses` : ''}${data.demo_hasta ? `\n*Demo válida hasta:* ${String(data.demo_hasta).slice(0,16).replace('T',' ')}` : ''}\n*Downloader App:* ${dl}`;
+  lastAdmWa = `*Acceso Panel ${rolLabel} — VP Play+*\\n\\n*Panel Oficial (Instalable):* ${PANEL_OFFICIAL_URL}\\n*Correo:* ${data.email}${data.password ? `\\n*Clave:* ${data.password}` : ''}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `\\n*Créditos:* ${data.creditos} meses` : ''}${data.demo_hasta ? `\\n*Demo válida hasta:* ${String(data.demo_hasta).slice(0,16).replace('T',' ')}` : ''}\\n*Downloader App:* ${dl}`;
   document.getElementById("admNewText").innerHTML = `<b>${rolLabel} Creado</b><br><b>Correo:</b> <code>${data.email}</code>${pwdLine}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `<br><b>Créditos:</b> ${data.creditos} meses` : ''}${extraRate}${demoLine}<br><code>${PANEL_OFFICIAL_URL}</code>`;
   card.classList.remove("hide");
   document.getElementById("aUser").value=""; document.getElementById("aName").value=""; document.getElementById("aCreds").value="";
@@ -2399,7 +2407,7 @@ async function admResetPwd(email){
     return;
   }
   lastGenPlainPwd = String(data.password || "");
-  lastAdmWa = `*Nueva Clave Panel VP Play+*\n\n*Panel Oficial:* ${PANEL_OFFICIAL_URL}\n*Correo:* ${data.email}\n*Nueva Clave:* ${data.password}`;
+  lastAdmWa = `*Nueva Clave Panel VP Play+*\\n\\n*Panel Oficial:* ${PANEL_OFFICIAL_URL}\\n*Correo:* ${data.email}\\n*Nueva Clave:* ${data.password}`;
   const card = document.getElementById("admNewCard");
   if(card){
     document.getElementById("admNewText").innerHTML = `<b>Nueva Clave Generada</b><br><b>Correo:</b> <code>${escHtmlVr(data.email)}</code><br><b>Clave:</b> <code>${escHtmlVr(data.password)}</code>`;
@@ -2490,8 +2498,8 @@ async function genCode(meses, demo10){
   const dm = d.demo_minutos || 10;
   const dur = d.es_demo_10min ? `${dm} minutos (1 pantalla)` : (d.meses + (d.meses===1?" mes":" meses") + " — " + d.duracion_dias + " días (" + (d.max_dispositivos||2) + " pantallas)");
   const winDlUrl = (((window.myPlatforms || {}).windows || {}).download_url || "").trim();
-  const winWaLine = winDlUrl ? `\n*PC Windows (.exe):* ${winDlUrl}` : "";
-  lastWa = `*Acceso VP Play+ Activado*\n\n*Cliente:* ${d.cliente}\n*Código:* ${d.codigo}\n*Plan:* ${dur}\n\n*Instalación (TV / Fire Stick / Celular):*\n1. Abre *Downloader* e ingresa el código: *${d.downloader_code}*\n   Descarga directa: https://aftv.news/${d.downloader_code}${winWaLine}\n2. Instala la app VP Play+\n3. Ingresa tu código: *${d.codigo}*`;
+  const winWaLine = winDlUrl ? `\\n*PC Windows (.exe):* ${winDlUrl}` : "";
+  lastWa = `*Acceso VP Play+ Activado*\\n\\n*Cliente:* ${d.cliente}\\n*Código:* ${d.codigo}\\n*Plan:* ${dur}\\n\\n*Instalación (TV / Fire Stick / Celular):*\\n1. Abre *Downloader* e ingresa el código: *${d.downloader_code}*\\n   Descarga directa: https://aftv.news/${d.downloader_code}${winWaLine}\\n2. Instala la app VP Play+\\n3. Ingresa tu código: *${d.codigo}*`;
   document.getElementById("resCode").textContent = d.codigo;
   document.getElementById("resMeta").innerHTML = `<b>Cliente:</b> ${d.cliente} &nbsp;|&nbsp; <b>Plan:</b> ${dur}<br><b>Downloader:</b> <code>${d.downloader_code}</code> &nbsp;|&nbsp; <a href="https://aftv.news/${d.downloader_code}" target="_blank" style="color:#38bdf8">https://aftv.news/${d.downloader_code}</a>`;
   document.getElementById("genCard").classList.remove("hide");
@@ -3077,8 +3085,8 @@ function renderVrFiltersAndResults(){
     byList[k] = (byList[k] || 0) + 1;
   });
   const listKeys = Object.keys(byList).sort((a,b)=>{
-    const na = parseInt(a.replace(/\D+/g,"")||"99",10);
-    const nb = parseInt(b.replace(/\D+/g,"")||"99",10);
+    const na = parseInt(a.replace(/\\D+/g,"")||"99",10);
+    const nb = parseInt(b.replace(/\\D+/g,"")||"99",10);
     return na - nb;
   });
   lTabs.innerHTML = [
@@ -3376,8 +3384,8 @@ function renderLvFiltersAndResults(){
     byList[k] = (byList[k] || 0) + 1;
   });
   const listKeys = Object.keys(byList).sort((a,b)=>{
-    const na = parseInt(a.replace(/\D+/g,"")||"99",10);
-    const nb = parseInt(b.replace(/\D+/g,"")||"99",10);
+    const na = parseInt(a.replace(/\\D+/g,"")||"99",10);
+    const nb = parseInt(b.replace(/\\D+/g,"")||"99",10);
     return na - nb;
   });
   lTabs.innerHTML = [
@@ -3401,9 +3409,28 @@ function renderLvFiltersAndResults(){
     return;
   }
   const canManage = !!(lvSummary && lvSummary.can_manage);
+  const vBtn = document.getElementById("lvValidateBtn");
+  if(vBtn) vBtn.classList.toggle("hide", !canManage || !filtered.length);
+
+  const probeRank = (p)=>{
+    if(!p) return 2;
+    if(p.status === "fast") return 0;
+    if(p.status === "slow") return 1;
+    if(p.status === "empty") return 3;
+    return 4;
+  };
+  filtered.sort((a,b)=>{
+    const ra = probeRank(a.it._probe), rb = probeRank(b.it._probe);
+    if(ra !== rb) return ra - rb;
+    if(a.it._probe && b.it._probe) return (a.it._probe.ms || 9999) - (b.it._probe.ms || 9999);
+    return a.idx - b.idx;
+  });
+
   filtered.forEach(({it, idx})=>{
     const card = document.createElement("div");
-    card.style.cssText = `background:var(--card2);border:1px solid ${it.already_added ? 'rgba(34,197,94,.55)' : (it.match_kind==='event' ? 'rgba(56,189,248,.42)' : 'var(--border)')};border-radius:10px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
+    const pr = it._probe || null;
+    const borderClr = it.already_added ? 'rgba(34,197,94,.55)' : (pr && pr.status==='fast' ? 'rgba(16,185,129,.55)' : (pr && pr.status==='dead' ? 'rgba(239,68,68,.45)' : (it.match_kind==='event' ? 'rgba(56,189,248,.42)' : 'var(--border)')));
+    card.style.cssText = `background:var(--card2);border:1px solid ${borderClr};border-radius:10px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px`;
     const listBadge = it.is_primary
       ? `<span class="badge ok">${escHtmlVr(it.short_label || 'Lista #1')} · Principal</span>`
       : `<span class="badge info-b">${escHtmlVr(it.short_label || 'Respaldo')}</span>`;
@@ -3411,6 +3438,13 @@ function renderLvFiltersAndResults(){
       ? `<span class="role-tag role-mgr" style="font-size:10.5px;padding:2px 6px">Evento / Partido</span>`
       : `<span class="role-tag role-dist" style="font-size:10.5px;padding:2px 6px">Canal Fijo</span>`;
     const addedBadge = it.already_added ? ` <span class="badge ok">Incorporado</span>` : "";
+    let probeBadge = "";
+    let probeReasonHtml = "";
+    if(pr){
+      const bCls = pr.status === "fast" ? "ok" : (pr.status === "slow" ? "warn-b" : "err-b");
+      probeBadge = ` <span class="badge ${bCls}">${escHtmlVr(pr.label)}</span>`;
+      probeReasonHtml = `<div style="color:${pr.status==='fast'?'#6ee7b7':(pr.status==='slow'?'#fde68a':'#fca5a5')};font-size:11px;margin-top:3px">${escHtmlVr(pr.reason || '')}</div>`;
+    }
     const logoHtml = it.cover
       ? `<img src="${escHtmlVr(it.cover)}" loading="lazy" onerror="this.style.display='none'" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0f172a;padding:3px;border:1px solid var(--border);flex-shrink:0">`
       : `<div style="width:42px;height:42px;border-radius:8px;background:#0f172a;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0">${vpSvg('tv','ico-lg')}</div>`;
@@ -3418,13 +3452,67 @@ function renderLvFiltersAndResults(){
     const actionsHtml = canManage
       ? `<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">`
         + `<button type="button" class="btn-sec btn-sm" style="padding:4px 9px;font-size:11px" onclick="previewLiveSearchItem(${idx})">${vpSvg('play')}<span>Probar</span></button>`
-        + `<button type="button" class="btn-success btn-sm" style="padding:4px 9px;font-size:11px" onclick="addLiveChannelToApp(${idx})">${vpSvg('plus')}<span>${it.already_added ? 'Actualizar' : 'Incorporar'}</span></button>`
+        + `<button type="button" class="btn-success btn-sm" style="padding:4px 9px;font-size:11px" onclick="addLiveChannelToApp(${idx})">${vpSvg('plus')}<span>${it.already_added ? 'Actualizar' : (it.is_primary ? 'Fijar #1' : 'Incorporar')}</span></button>`
         + `</div>`
       : "";
 
-    card.innerHTML = `<div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">${logoHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;color:#f8fafc;line-height:1.3;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px">${listBadge}${kindBadge}</div><div style="color:#93c5fd;font-size:11.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Carpeta: ${escHtmlVr(it.cat_name || 'TV en Vivo')}</div></div></div>${actionsHtml}`;
+    card.innerHTML = `<div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">${logoHtml}<div style="min-width:0;flex:1"><div style="font-weight:700;color:#f8fafc;line-height:1.3;word-break:break-word">${escHtmlVr(it.name)}${addedBadge}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px">${listBadge}${kindBadge}${probeBadge}</div><div style="color:#93c5fd;font-size:11.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Carpeta: ${escHtmlVr(it.cat_name || 'TV en Vivo')}</div>${probeReasonHtml}</div></div>${actionsHtml}`;
     box.appendChild(card);
   });
+}
+
+async function validateLiveSearchBatch(){
+  const visible = lvItems.map((it, idx)=>({it, idx})).filter(({it})=>{
+    if(lvFilterKind !== "all" && it.match_kind !== lvFilterKind) return false;
+    if(lvFilterList !== "all" && String(it.short_label || it.list_label) !== lvFilterList) return false;
+    if(lvFilterFolder !== "all" && `${it.short_label}||${it.cat_name}` !== lvFilterFolder) return false;
+    return true;
+  }).slice(0, 15);
+  if(!visible.length){ showToast("No hay señales visibles para validar.","warn"); return; }
+  const btn = document.getElementById("lvValidateBtn");
+  const st = document.getElementById("lvStatus");
+  if(btn) btn.disabled = true;
+  if(st) st.textContent = `Validando latencia y estado real de ${visible.length} señales...`;
+  try{
+    const {data} = await api("/panel/api/admin/live_validate_batch", {method:"POST", body:JSON.stringify({items: visible.map(x=>({idx:x.idx, item:x.it}))})});
+    if(!data.ok){ showToast(data.error || "Error validando señales.","err"); return; }
+    let fastC = 0, slowC = 0, deadC = 0;
+    (data.results || []).forEach(r=>{
+      if(lvItems[r.idx]){
+        lvItems[r.idx]._probe = r;
+        if(r.status === "fast") fastC++;
+        else if(r.status === "slow") slowC++;
+        else deadC++;
+      }
+    });
+    if(st) st.textContent = `Validación completada: ${fastC} rápida(s), ${slowC} lenta(s), ${deadC} caída(s)/sin video. Ordenadas de la más rápida a la más lenta.`;
+    renderLvFiltersAndResults();
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+async function loadSavedLiveReemplazos(){
+  const wrap = document.getElementById("lvSavedWrap");
+  const listEl = document.getElementById("lvSavedList");
+  if(!wrap || !listEl || (window.myRole !== "SUPERADMIN" && window.myRole !== "MANAGER")) return;
+  const {data} = await api("/panel/api/admin/vod_reemplazos");
+  if(!data || !data.ok) return;
+  const liveOnly = (data.items || []).filter(x=>x.type === "live");
+  wrap.classList.toggle("hide", liveOnly.length === 0);
+  if(!liveOnly.length){ listEl.innerHTML = ""; return; }
+  listEl.innerHTML = "";
+  liveOnly.forEach(it=>{
+    const row = document.createElement("div");
+    row.style.cssText = "background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px";
+    row.innerHTML = `<div style="min-width:180px;flex:1"><b>${escHtmlVr(it.name)}</b> <span class="badge warn-b">TV PRIORITARIO</span> <span class="badge" style="background:rgba(148,163,184,.15);color:#cbd5e1">${escHtmlVr(it.category || 'TV')}</span><div style="color:var(--muted);font-size:11px">Origen: ${escHtmlVr(it.list_label || it.server_name || '-')}</div></div><button type="button" class="btn-danger btn-sm" onclick="deleteLiveReplace('${escHtmlVr(it.key)}')">Quitar</button>`;
+    listEl.appendChild(row);
+  });
+}
+
+async function deleteLiveReplace(key){
+  await deleteVodReplace(key);
+  loadSavedLiveReemplazos();
 }
 
 async function previewLiveSearchItem(idx){
@@ -3479,6 +3567,7 @@ async function addLiveChannelToApp(idx){
   if(!data.ok){ showToast(data.error || "No se pudo incorporar el canal.","err"); return; }
   it.already_added = true;
   renderLvFiltersAndResults();
+  loadSavedLiveReemplazos();
   showToast(data.message || "Canal incorporado al catálogo general.","ok");
 }
 function openOnlineStatusModal(){
