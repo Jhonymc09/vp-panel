@@ -746,6 +746,22 @@
   <div id="sheetBackdrop" class="sheet-backdrop hide" onclick="closeAllMenus()"></div>
 </div>
 
+<!-- Modal Equipos Conectados por Código -->
+<div id="codeDevsModal" class="modal-bg hide">
+  <div class="modal" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
+      <h3 class="ttl" style="margin:0">Equipos Conectados <span class="accent" id="cdCode"></span></h3>
+      <button type="button" class="btn-sec btn-sm" onclick="closeCodeDevsModal()">Cerrar</button>
+    </div>
+    <p id="cdCliente" style="color:var(--muted);font-size:12.5px;margin:0 0 12px"></p>
+    <div id="cdListBox" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-danger btn-sm" id="cdResetAllBtn" onclick="resetCodeFromModal()">Liberar todos a 0</button>
+      <button type="button" class="btn-sec btn-sm" onclick="closeCodeDevsModal()">Listo</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Renovar (+Meses) -->
 <div id="renewModal" class="modal-bg hide">
   <div class="modal" style="max-width:420px">
@@ -1912,6 +1928,9 @@ function openAdmActMenu(ev, email){
   const items = [];
   if(!isSup && !isMgr && !isSub){
     items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admQuickAdd('${escHtmlVr(x.email)}','${rolU}',${pCred})">${vpSvg('plus','ico accent')}<span>Recargar Créditos</span></button>`);
+    if((window.myRole === "SUPERADMIN" || window.myRole === "MANAGER" || window.myRole === "DISTRIBUTOR") && Number(x.creditos || 0) > 0){
+      items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admDeductCreds('${safeEmail}',${Number(x.creditos||0)})">${vpSvg('minus','ico')}<span>Retirar / Sacar Créditos</span></button>`);
+    }
   }
   if(!isSup && (window.myRole === "SUPERADMIN" || (window.myRole === "MANAGER" && !isMgr))){
     items.push(`<button type="button" class="drop-item" onclick="closeAllMenus();admEditRate('${safeEmail}','${rolU}',${pCred},${cPct})">${vpSvg('dollar','ico accent')}<span>${(isMgr||isSub)?'Ajustar % Comisión':'Ajustar Precio / Crédito'}</span></button>`);
@@ -2283,6 +2302,17 @@ async function admQuickAdd(usuarioOrEmail, rolFila="RESELLER", savedPrecio=0){
   const {data} = await api("/panel/api/admin/create",{method:"POST",body:JSON.stringify({usuario:dispEmail,creditos:creds,demo_horas:0,modo:"recarga",rol:rolSelVal,precio_credito})});
   if(!data.ok) showToast(data.error,"err"); else { document.getElementById("aCreds").value=""; showToast(`+${creds} créditos sumados a ${dispEmail}.`,"ok"); loadMe(); }
 }
+async function admDeductCreds(email, saldoActual){
+  const asked = prompt(`¿Cuántos créditos deseas RETIRAR de ${email}? (Saldo actual: ${saldoActual})`, String(Math.min(saldoActual || 1, 10)));
+  if(asked === null) return;
+  const creds = parseInt(asked, 10);
+  if(!creds || creds < 1 || creds > saldoActual){ showToast(`Ingresa una cantidad entre 1 y ${saldoActual}.`,"warn"); return; }
+  const notaRaw = prompt("Motivo opcional del retiro de créditos:", "Ajuste / devolución de créditos");
+  if(notaRaw === null) return;
+  if(!(await askVpConfirm({svg:"alert",tone:"danger",badge:"Retiro de Créditos",title:`¿Retirar -${creds} créditos?`,okText:"Sí, retirar créditos",bodyHtml:`Se descontarán <b>-${creds} crédito(s)</b> de la cuenta <code>${escHtmlVr(email)}</code> (quedará en <b>${saldoActual - creds}</b>).`}))) return;
+  const {data} = await api("/panel/api/admin/deduct_credits",{method:"POST",body:JSON.stringify({email,creditos:creds,nota:notaRaw})});
+  if(!data.ok) showToast(data.error,"err"); else { showToast(`Se retiraron ${creds} créditos. Saldo: ${data.creditos}.`,"ok"); loadMe(); }
+}
 async function admToggle(email, estado){
   const {data} = await api("/panel/api/admin/toggle",{method:"POST",body:JSON.stringify({email,estado})});
   if(!data.ok) showToast(data.error,"err"); else { showToast(`Estado actualizado a ${data.estado}.`,"ok"); loadMe(); }
@@ -2373,7 +2403,8 @@ function renderTable(){
     const tr = document.createElement("tr");
     const planTxt = c.es_demo_10min ? `Demo ${c.demo_minutos||10}m` : (c.meses + (c.meses===1?" Mes":" Meses"));
     const st = c.activo ? '<span class="badge ok">ACTIVO</span>' : '<span class="badge bad">VENCIDO</span>';
-    const renBtn = c.es_demo_10min ? `<button class="btn-success btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">Activar</button>` : `<button class="btn-sec btn-sm" onclick="resetCode('${c.codigo}')">Reset</button><button class="btn-primary btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">+Mes</button>`;
+    const devsBtn = `<button class="btn-sec btn-sm" onclick="openCodeDevsModal('${c.codigo}')" title="Ver y liberar dispositivos conectados">Equipos (${c.pantallas})</button>`;
+    const renBtn = c.es_demo_10min ? `<button class="btn-success btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">Activar</button>` : `${devsBtn}<button class="btn-primary btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">+Mes</button>`;
     const delBtn = `<button class="btn-danger btn-sm" onclick="deleteCode('${c.codigo}')">Eliminar</button>`;
     tr.innerHTML = `<td data-label="Código" class="nowrap"><b>${c.codigo}</b></td><td data-label="Cliente">${c.cliente}</td><td data-label="Plan" class="nowrap">${planTxt}</td><td data-label="Estado">${st}</td><td data-label="Vence" class="nowrap">${c.vence}</td><td data-label="Pantallas" class="nowrap">${c.pantallas}</td><td data-label="Acciones"><div class="act-row">${renBtn}${delBtn}</div></td>`;
     tb.appendChild(tr);
@@ -2433,6 +2464,40 @@ async function genCode(meses, demo10){
 }
 function copyWa(){ navigator.clipboard.writeText(lastWa); showToast("Mensaje completo copiado para WhatsApp.","ok"); }
 function copyCodeOnly(){ navigator.clipboard.writeText(lastCode); showToast("Código " + lastCode + " copiado.","ok"); }
+let cdTargetCode = "";
+function openCodeDevsModal(codigo){
+  cdTargetCode = codigo;
+  const c = allCodes.find(x=>String(x.codigo) === String(codigo));
+  if(!c) return;
+  document.getElementById("cdCode").textContent = codigo;
+  document.getElementById("cdCliente").textContent = `Cliente: ${c.cliente} · Pantallas ocupadas: ${c.pantallas}`;
+  const box = document.getElementById("cdListBox");
+  const devs = Array.isArray(c.dispositivos) ? c.dispositivos : [];
+  if(!devs.length){
+    box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);background:var(--card2);border:1px solid var(--border);border-radius:10px;font-size:12.5px">No hay equipos vinculados en este momento (0 pantallas ocupadas).</div>';
+  } else {
+    box.innerHTML = devs.map((d, idx)=>{
+      const title = [d.fabricante, d.modelo].filter(Boolean).join(" ") || ("Dispositivo #" + (idx+1));
+      const sub = [d.version_android, d.ultimo_acceso ? ("Último uso: " + d.ultimo_acceso) : ""].filter(Boolean).join(" · ");
+      return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0;flex:1"><div style="font-weight:700;font-size:13px;color:#f8fafc">${escHtmlVr(title)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escHtmlVr(sub || d.device_id)}</div></div><button type="button" class="btn-danger btn-sm" onclick="unlinkSingleDevice('${escHtmlVr(codigo)}','${escHtmlVr(d.device_id)}','${escHtmlVr(title.replace(/'/g,""))}')">Desvincular</button></div>`;
+    }).join("");
+  }
+  document.getElementById("codeDevsModal").classList.remove("hide");
+}
+function closeCodeDevsModal(){ document.getElementById("codeDevsModal").classList.add("hide"); }
+async function unlinkSingleDevice(codigo, deviceId, title){
+  if(!(await askVpConfirm({svg:"tv",tone:"danger",badge:"Liberar 1 Pantalla",title:`¿Desvincular «${title}»?`,okText:"Sí, desvincular",bodyHtml:`Se liberará ese equipo del código <b>${escHtmlVr(codigo)}</b> para que pueda conectar su TV nueva, y se cerrará esa sesión en la app vieja.`}))) return;
+  const {data} = await api("/panel/api/reset",{method:"POST",body:JSON.stringify({codigo, device_id:deviceId})});
+  if(!data.ok){ showToast(data.error,"err"); return; }
+  showToast("Equipo desvinculado correctamente.","ok");
+  await loadMe();
+  openCodeDevsModal(codigo);
+}
+async function resetCodeFromModal(){
+  if(!cdTargetCode) return;
+  await resetCode(cdTargetCode);
+  closeCodeDevsModal();
+}
 async function resetCode(codigo){
   if(!(await askVpConfirm({svg:"tv",tone:"info",badge:"Gestión de Pantallas",title:`¿Reiniciar pantallas de ${codigo}?`,okText:"Reiniciar a 0",bodyHtml:`Se desvincularán los equipos actuales del código <b>${escHtmlVr(codigo)}</b> para permitir conectar dispositivos nuevos.`}))) return;
   const {data} = await api("/panel/api/reset",{method:"POST",body:JSON.stringify({codigo})});
