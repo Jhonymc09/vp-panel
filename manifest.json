@@ -1,13 +1,13 @@
 {
-  "name": "VP Play+ Panel Oficial",
-  "short_name": "VP Panel",
-  "description": "Panel oficial sincronizado para Revendedores, Distribuidores, Socios y Managers de VP Play+",
+  "name": "VP Play+ — Premium Control Center",
+  "short_name": "VP Play+",
+  "description": "Plataforma administrativa sincronizada para Revendedores, Distribuidores, Socios y Managers de VP Play+",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
   "icons": [
     {
       "src": "./icon-192.png",
