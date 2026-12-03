@@ -1369,6 +1369,7 @@
         <h4>Android / Smart TV / Fire TV</h4>
         <div class="price-row"><span>Versión actual</span><span class="price-val" id="dlAndVer">-</span></div>
         <div class="price-row"><span>Código Downloader</span><span class="price-val" id="dlAndCode">-</span></div>
+        <div class="price-row"><span>Estado descarga</span><span class="price-val" id="dlAndState">-</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <button class="btn-sec btn-sm" onclick="copyDlCode()">Copiar Downloader</button>
           <a id="dlAndLink" href="#" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Descargar APK</a>
@@ -1407,6 +1408,10 @@
       <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .APK (MediaFire, GitHub o directo)</label><input id="pAndUrl" style="margin:0" placeholder="https://www.mediafire.com/file/..."></div>
       <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace corto para clientes (se genera automático al cambiar el link de arriba, o pega tu bit.ly)</label><input id="pAndShortUrl" style="margin:0" placeholder="Automático al cambiar enlace APK (ej: https://tinyurl.com/... o https://bit.ly/...)"></div>
       <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Resumen breve de mejoras (visible en el panel)</label><input id="pAndNotes" style="margin:0" placeholder="Ej: Guardado exacto al retomar películas/series, adelantar/retroceder +15s y mejoras de estabilidad."></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;margin:4px 0 12px">
+        <input id="pAndDlEnabled" type="checkbox" checked style="width:auto;margin:0">
+        <span>Permitir descarga manual del APK (desmarca para bloquear mientras actualizas)</span>
+      </label>
 
       <div style="font-size:11.5px;color:#38bdf8;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.04em">Windows PC (.exe)</div>
       <div class="form-grid" style="margin-top:6px">
@@ -1415,6 +1420,10 @@
       </div>
       <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga .EXE (aftv.news o GitHub Release)</label><input id="pWinUrl" style="margin:0" placeholder="https://..."></div>
       <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Mensaje de actualización Windows</label><input id="pWinMsg" style="margin:0" placeholder="Nueva versión disponible..."></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;margin:4px 0 12px">
+        <input id="pWinDlEnabled" type="checkbox" checked style="width:auto;margin:0">
+        <span>Permitir descarga manual del .EXE (desmarca para bloquear mientras actualizas)</span>
+      </label>
       <button class="btn-success btn-sm" onclick="savePlatforms()">Guardar y Publicar Actualización</button>
     </details>
   </div>
@@ -1938,17 +1947,60 @@ function updateDownloadsView(){
   const dlCode = a.downloader_code || myDownloader || "-";
   document.getElementById("dlAndVer").textContent = a.latest_version_name ? ("v" + a.latest_version_name) : "-";
   document.getElementById("dlAndCode").textContent = dlCode;
-  const andHref = a.apk_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : (a.update_url || "#"));
-  document.getElementById("dlAndLink").href = andHref;
+  const andHref = (a.apk_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : (a.update_url || ""))).trim();
+  const andEnabled = (a.download_enabled !== false) && !!andHref && andHref !== "#";
+  const andStateEl = document.getElementById("dlAndState");
+  if(andStateEl){
+    andStateEl.innerHTML = andEnabled ? '<span class="badge ok">DISPONIBLE</span>' : '<span class="badge warn-b">EN ACTUALIZACIÓN</span>';
+  }
+  const andLink = document.getElementById("dlAndLink");
+  if(andLink){
+    if(andEnabled){
+      andLink.href = andHref;
+      andLink.className = "btn-primary btn-sm";
+      andLink.style.pointerEvents = "";
+      andLink.style.opacity = "";
+      andLink.removeAttribute("aria-disabled");
+      andLink.onclick = null;
+      andLink.textContent = "Descargar APK";
+    } else {
+      andLink.href = "#";
+      andLink.className = "btn-sec btn-sm";
+      andLink.style.pointerEvents = "none";
+      andLink.style.opacity = "0.48";
+      andLink.setAttribute("aria-disabled", "true");
+      andLink.onclick = function(){ return false; };
+      andLink.textContent = a.download_enabled === false ? "Descarga Pausada" : "No Disponible";
+    }
+  }
 
   const winUrl = (w.download_url || "").trim();
+  const winEnabled = (w.download_enabled !== false) && !!winUrl;
   document.getElementById("dlWinVer").textContent = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
-  document.getElementById("dlWinState").innerHTML = winUrl ? '<span class="badge ok">DISPONIBLE</span>' : '<span class="badge warn-b">EN PREPARACIÓN</span>';
+  document.getElementById("dlWinState").innerHTML = winEnabled
+    ? '<span class="badge ok">DISPONIBLE</span>'
+    : (winUrl ? '<span class="badge warn-b">EN ACTUALIZACIÓN</span>' : '<span class="badge warn-b">EN PREPARACIÓN</span>');
   const winLink = document.getElementById("dlWinLink");
   const winCopy = document.getElementById("dlWinCopyBtn");
   winLink.classList.toggle("hide", !winUrl);
-  winCopy.classList.toggle("hide", !winUrl);
-  if(winUrl) winLink.href = winUrl;
+  winCopy.classList.toggle("hide", !winEnabled);
+  if(winEnabled){
+    winLink.href = winUrl;
+    winLink.className = "btn-primary btn-sm";
+    winLink.style.pointerEvents = "";
+    winLink.style.opacity = "";
+    winLink.removeAttribute("aria-disabled");
+    winLink.onclick = null;
+    winLink.textContent = "Descargar .EXE";
+  } else if(winUrl){
+    winLink.href = "#";
+    winLink.className = "btn-sec btn-sm";
+    winLink.style.pointerEvents = "none";
+    winLink.style.opacity = "0.48";
+    winLink.setAttribute("aria-disabled", "true");
+    winLink.onclick = function(){ return false; };
+    winLink.textContent = "Descarga Pausada";
+  }
 
   const admPlat = document.getElementById("admPlatBox");
   const isSup = window.myRole === "SUPERADMIN";
@@ -1970,13 +2022,17 @@ function updateDownloadsView(){
     if(pShortEl) pShortEl.value = a.short_url || "";
     const pNotesEl = document.getElementById("pAndNotes");
     if(pNotesEl) pNotesEl.value = andNotes;
+    const pAndDlEl = document.getElementById("pAndDlEnabled");
+    if(pAndDlEl) pAndDlEl.checked = (a.download_enabled !== false);
     document.getElementById("pWinVer").value = w.latest_version || "";
     document.getElementById("pWinMin").value = w.min_version || "";
     document.getElementById("pWinUrl").value = winUrl;
     document.getElementById("pWinMsg").value = w.update_message || "";
+    const pWinDlEl = document.getElementById("pWinDlEnabled");
+    if(pWinDlEl) pWinDlEl.checked = (w.download_enabled !== false);
   }
   const andVerTxt = a.latest_version_name ? ("v" + a.latest_version_name) : "Última versión";
-  const andUrlTxt = (a.short_url || a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim();
+  const andUrlTxt = andEnabled ? (a.short_url || a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim() : "";
   const winVerTxt = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
   let shareLines = [
     `NUEVA ACTUALIZACIÓN — VP Play+`,
@@ -1986,7 +2042,7 @@ function updateDownloadsView(){
     `Código Downloader: ${dlCode}`,
     andUrlTxt ? `Enlace de descarga APK: ${andUrlTxt}` : ""
   ];
-  if(winUrl){
+  if(winEnabled){
     shareLines.push(``, `Windows PC: ${winVerTxt}`, `Enlace de descarga PC (.exe): ${winUrl}`);
   }
   const shareEl = document.getElementById("dlShareMsg");
@@ -2014,10 +2070,12 @@ async function savePlatforms(){
     android_apk_url: document.getElementById("pAndUrl").value.trim(),
     android_short_url: (document.getElementById("pAndShortUrl") ? document.getElementById("pAndShortUrl").value.trim() : ""),
     android_update_notes: (document.getElementById("pAndNotes") ? document.getElementById("pAndNotes").value.trim() : ""),
+    android_download_enabled: (document.getElementById("pAndDlEnabled") ? !!document.getElementById("pAndDlEnabled").checked : true),
     windows_latest_version: document.getElementById("pWinVer").value.trim(),
     windows_min_version: document.getElementById("pWinMin").value.trim(),
     windows_download_url: document.getElementById("pWinUrl").value.trim(),
-    windows_update_message: document.getElementById("pWinMsg").value.trim()
+    windows_update_message: document.getElementById("pWinMsg").value.trim(),
+    windows_download_enabled: (document.getElementById("pWinDlEnabled") ? !!document.getElementById("pWinDlEnabled").checked : true)
   };
   const {data} = await api("/panel/api/admin/platforms",{method:"POST",body:JSON.stringify(payload)});
   if(!data.ok){ showToast(data.error,"err"); return; }
