@@ -391,6 +391,8 @@
   }
   @media(max-width:640px){
     .price-grid{grid-template-columns:1fr}
+    /* En móvil el blur/z-index del encabezado atrapaba el bottom sheet de Herramientas debajo del fondo oscuro */
+    .topbar{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:var(--sidebar) !important;z-index:auto !important}
     .topbar-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
     .topbar-actions .btn-sm,.topbar-actions .menu-wrap{flex:1 1 auto}
     .topbar-actions .menu-wrap > button{width:100%;justify-content:center}
