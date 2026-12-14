@@ -212,6 +212,20 @@
   .res-card{background:linear-gradient(135deg,rgba(21,159,227,.18),var(--card2));border:1px solid rgba(21,159,227,.45);border-radius:var(--radius-md);padding:16px;margin-top:14px;word-break:break-word}
   .res-code{font-size:clamp(22px,4vw,28px);font-weight:900;letter-spacing:3px;color:var(--accent);margin:4px 0}
   .res-meta{font-size:clamp(12px,1.5vw,13px);color:#CBD5E1;line-height:1.55}
+  .msg-fmt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;margin-bottom:7px}
+  .msg-fmt-tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .msg-fmt-tab{background:var(--sidebar);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;min-height:28px;cursor:pointer;transition:all .15s var(--ease)}
+  .msg-fmt-tab:hover{color:var(--text);border-color:var(--border2)}
+  .msg-fmt-tab.active{background:rgba(54,197,240,.16);color:var(--accent);border-color:rgba(54,197,240,.45)}
+  .msg-preview-box{width:100%;min-height:175px;resize:vertical;background:var(--sidebar);color:#e2e8f0;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;font-family:inherit;outline:none;transition:border-color .15s var(--ease)}
+  .msg-preview-box:focus{border-color:var(--accent)}
+  .share-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn-wa{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:600}
+  .btn-wa:hover:not(:disabled){filter:brightness(1.08)}
+  .btn-msgr{background:linear-gradient(135deg,#0084ff,#6366f1);color:#fff;font-weight:600}
+  .btn-msgr:hover:not(:disabled){filter:brightness(1.08)}
+  .btn-tg{background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:600}
+  .btn-tg:hover:not(:disabled){filter:brightness(1.08)}
   .pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap;gap:8px}
 
   /* Tablas y Directorio */
@@ -876,19 +890,49 @@
         </div>
 
         <div id="genCard" class="res-card hide">
-          <div style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:.04em">Código Activado con Éxito</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div id="resCardTitle" style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:.04em">Código Activado con Éxito</div>
+            <button type="button" class="btn-sec btn-sm" style="padding:3px 10px;min-height:26px;font-size:11px" onclick="document.getElementById('genCard').classList.add('hide')">Ocultar</button>
+          </div>
           <div class="res-code" id="resCode">000000</div>
           <div class="res-meta" id="resMeta"></div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-primary btn-sm" onclick="copyCodeOnly()">
+
+          <div class="msg-fmt-bar">
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Vista previa del mensaje</span>
+            <div class="msg-fmt-tabs">
+              <button type="button" id="fmtBtnClean" class="msg-fmt-tab active" onclick="setResMsgFmt('clean')">Texto Limpio (Messenger / Todas)</button>
+              <button type="button" id="fmtBtnWa" class="msg-fmt-tab" onclick="setResMsgFmt('wa')">Formato WhatsApp</button>
+            </div>
+          </div>
+          <textarea id="resMsgPreview" class="msg-preview-box" rows="9" oninput="onResMsgManualEdit()" aria-label="Vista previa del mensaje"></textarea>
+
+          <div class="share-actions">
+            <button type="button" class="btn-primary btn-sm" onclick="copyClientMsg()">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              Copiar Solo Código
+              Copiar Mensaje
             </button>
-            <button class="btn-success btn-sm" onclick="copyWa()">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              Copiar Mensaje WhatsApp
+            <button type="button" class="btn-wa btn-sm" onclick="shareClientWhatsApp()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp
+            </button>
+            <button type="button" class="btn-msgr btn-sm" onclick="shareClientMessenger()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.83 1.45 5.35 3.72 7V22l3.43-1.88c.91.25 1.87.38 2.85.38 5.52 0 10-4.03 10-9S17.52 2 12 2z"/><polyline points="7 13 10.5 9.5 13 12 17 9.5 13.5 13 11 10.5 7 13"/></svg>
+              Messenger
+            </button>
+            <button type="button" class="btn-tg btn-sm" onclick="shareClientTelegram()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Telegram
+            </button>
+            <button type="button" id="btnNativeShare" class="btn-sec btn-sm hide" onclick="shareClientNative()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Más Apps
+            </button>
+            <button type="button" class="btn-sec btn-sm" onclick="copyCodeOnly()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              Solo Código
             </button>
           </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:7px">En Messenger el mensaje limpio (sin asteriscos) se copia automáticamente al abrir el chat para que solo pegues y envíes.</div>
         </div>
       </div>
 
@@ -1509,7 +1553,7 @@
       </h3>
       <button class="btn-sec btn-sm" onclick="closeDownloadsModal()">Cerrar</button>
     </div>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Comparte la versión oficial según el dispositivo de tu cliente. Ambas plataformas usan los mismos códigos de 6 dígitos.</p>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Comparte la versión oficial según el dispositivo de tu cliente. Android, Windows y Roku usan los mismos códigos de 6 dígitos.</p>
     <div class="price-grid">
       <div class="price-col">
         <h4>Android / Smart TV / Fire TV</h4>
@@ -1528,6 +1572,17 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <a id="dlWinLink" href="#" target="_blank" class="btn-primary btn-sm hide" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Descargar .EXE</a>
           <button id="dlWinCopyBtn" class="btn-sec btn-sm hide" onclick="copyWinLink()">Copiar Enlace PC</button>
+        </div>
+      </div>
+      <div class="price-col" style="border-color:rgba(168,85,247,.42);grid-column:1 / -1">
+        <h4>Roku TV / Roku Stick (.zip)</h4>
+        <div class="price-row"><span>Versión actual</span><span class="price-val" id="dlRokuVer">v1.0.0</span></div>
+        <div class="price-row"><span>Método</span><span class="price-val">Modo Desarrollador (.zip)</span></div>
+        <div class="price-row"><span>Estado</span><span class="price-val" id="dlRokuState">-</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <a id="dlRokuLink" href="#" target="_blank" class="btn-primary btn-sm hide" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Descargar .ZIP</a>
+          <button id="dlRokuCopyBtn" class="btn-sec btn-sm hide" onclick="copyRokuLink()">Copiar Enlace Roku</button>
+          <button id="dlRokuGuideBtn" class="btn-sec btn-sm" onclick="copyRokuGuide()">Copiar Guía Roku</button>
         </div>
       </div>
     </div>
@@ -1569,6 +1624,18 @@
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;margin:4px 0 12px">
         <input id="pWinDlEnabled" type="checkbox" checked style="width:auto;margin:0">
         <span>Permitir descarga manual del .EXE (desmarca para bloquear mientras actualizas)</span>
+      </label>
+
+      <div style="font-size:11.5px;color:#c084fc;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.04em">Roku TV / Stick (.zip)</div>
+      <div class="form-grid" style="margin-top:6px">
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Versión Roku</label><input id="pRokuVer" placeholder="ej: 1.0.0"></div>
+        <div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Versión Mínima</label><input id="pRokuMin" placeholder="ej: 1.0.0"></div>
+      </div>
+      <div style="margin-bottom:8px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Enlace descarga Roku .ZIP (MediaFire, Drive o directo)</label><input id="pRokuUrl" style="margin:0" placeholder="https://www.mediafire.com/file/..."></div>
+      <div style="margin-bottom:10px"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px">Mensaje / Nota Roku</label><input id="pRokuMsg" style="margin:0" placeholder="Instala mediante Modo Desarrollador (.zip)..."></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;margin:4px 0 12px">
+        <input id="pRokuDlEnabled" type="checkbox" checked style="width:auto;margin:0">
+        <span>Permitir descarga manual de Roku (.zip)</span>
       </label>
       <button class="btn-success btn-sm" onclick="savePlatforms()">Guardar y Publicar Actualización</button>
     </details>
@@ -1649,8 +1716,43 @@ if(window.location.origin === VP_API_NODES[1] && !vpPrimaryDown){
     updateFailoverBanner();
   });
 }
-let lastWa = "", lastCode = "", lastAdmWa = "", allCodes = [], filteredCodes = [], curPage = 1, pageSize = 10, renewTarget = "";
+const PANEL_NL = String.fromCharCode(10);
+let lastWa = "", lastCleanMsg = "", lastMsgFmt = "clean", lastMsgEdited = false, lastCode = "", lastAdmWa = "", allCodes = [], filteredCodes = [], curPage = 1, pageSize = 10, renewTarget = "";
+try{
+  const savedFmt = localStorage.getItem("vp_msg_fmt");
+  if(savedFmt === "clean" || savedFmt === "wa") lastMsgFmt = savedFmt;
+}catch(_e){}
 let allAdmins = [], filteredAdmins = [], admPage = 1, myDownloader = "";
+async function copyTextSafe(text, okMsg){
+  const s = String(text || "");
+  if(!s) return false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(s);
+      if(okMsg) showToast(okMsg, "ok");
+      return true;
+    }
+  }catch(_e){}
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if(ok){
+      if(okMsg) showToast(okMsg, "ok");
+      return true;
+    }
+  }catch(_e){}
+  showToast("No se pudo copiar automáticamente. Selecciona el texto y copia.", "warn");
+  return false;
+}
 async function _fetchOnNode(nodeBase, pathOrUrl, baseOpts){
   const fullUrl = pathOrUrl.startsWith("http") ? pathOrUrl : (nodeBase + pathOrUrl);
   const reqOpts = Object.assign({}, baseOpts);
@@ -2092,6 +2194,7 @@ function updateDownloadsView(){
   const p = window.myPlatforms || {};
   const a = p.android || {};
   const w = p.windows || {};
+  const rk = p.roku || {};
   const dlCode = a.downloader_code || myDownloader || "-";
   document.getElementById("dlAndVer").textContent = a.latest_version_name ? ("v" + a.latest_version_name) : "-";
   document.getElementById("dlAndCode").textContent = dlCode;
@@ -2150,6 +2253,40 @@ function updateDownloadsView(){
     winLink.textContent = "Descarga Pausada";
   }
 
+  const rokuUrl = String(rk.download_url || "").trim();
+  const rokuEnabled = (rk.download_enabled !== false) && !!rokuUrl;
+  const rokuVerEl = document.getElementById("dlRokuVer");
+  if(rokuVerEl) rokuVerEl.textContent = rk.latest_version ? ("v" + rk.latest_version) : "v1.0.0";
+  const rokuStateEl = document.getElementById("dlRokuState");
+  if(rokuStateEl){
+    rokuStateEl.innerHTML = rokuEnabled
+      ? '<span class="badge ok">DISPONIBLE</span>'
+      : (rokuUrl ? '<span class="badge warn-b">EN ACTUALIZACIÓN</span>' : '<span class="badge warn-b">EN PREPARACIÓN</span>');
+  }
+  const rokuLink = document.getElementById("dlRokuLink");
+  const rokuCopy = document.getElementById("dlRokuCopyBtn");
+  if(rokuLink){
+    rokuLink.classList.toggle("hide", !rokuUrl);
+    if(rokuEnabled){
+      rokuLink.href = rokuUrl;
+      rokuLink.className = "btn-primary btn-sm";
+      rokuLink.style.pointerEvents = "";
+      rokuLink.style.opacity = "";
+      rokuLink.removeAttribute("aria-disabled");
+      rokuLink.onclick = null;
+      rokuLink.textContent = "Descargar .ZIP";
+    } else if(rokuUrl){
+      rokuLink.href = "#";
+      rokuLink.className = "btn-sec btn-sm";
+      rokuLink.style.pointerEvents = "none";
+      rokuLink.style.opacity = "0.48";
+      rokuLink.setAttribute("aria-disabled", "true");
+      rokuLink.onclick = function(){ return false; };
+      rokuLink.textContent = "Descarga Pausada";
+    }
+  }
+  if(rokuCopy) rokuCopy.classList.toggle("hide", !rokuEnabled);
+
   const admPlat = document.getElementById("admPlatBox");
   const isSup = window.myRole === "SUPERADMIN";
   const andNotes = String(a.update_notes || "").trim();
@@ -2178,10 +2315,21 @@ function updateDownloadsView(){
     document.getElementById("pWinMsg").value = w.update_message || "";
     const pWinDlEl = document.getElementById("pWinDlEnabled");
     if(pWinDlEl) pWinDlEl.checked = (w.download_enabled !== false);
+    const pRkVer = document.getElementById("pRokuVer");
+    const pRkMin = document.getElementById("pRokuMin");
+    const pRkUrl = document.getElementById("pRokuUrl");
+    const pRkMsg = document.getElementById("pRokuMsg");
+    const pRkEn = document.getElementById("pRokuDlEnabled");
+    if(pRkVer) pRkVer.value = rk.latest_version || "1.0.0";
+    if(pRkMin) pRkMin.value = rk.min_version || "1.0.0";
+    if(pRkUrl) pRkUrl.value = rokuUrl;
+    if(pRkMsg) pRkMsg.value = rk.update_message || "";
+    if(pRkEn) pRkEn.checked = (rk.download_enabled !== false);
   }
   const andVerTxt = a.latest_version_name ? ("v" + a.latest_version_name) : "Última versión";
   const andUrlTxt = andEnabled ? (a.short_url || a.apk_url || a.update_url || (dlCode && dlCode !== "-" ? ("https://aftv.news/" + dlCode) : "")).trim() : "";
   const winVerTxt = w.latest_version ? ("v" + w.latest_version) : "v1.0.0";
+  const rokuVerTxt = rk.latest_version ? ("v" + rk.latest_version) : "v1.0.0";
   let shareLines = [
     `NUEVA ACTUALIZACIÓN — VP Play+`,
     ``,
@@ -2193,21 +2341,55 @@ function updateDownloadsView(){
   if(winEnabled){
     shareLines.push(``, `Windows PC: ${winVerTxt}`, `Enlace de descarga PC (.exe): ${winUrl}`);
   }
+  if(rokuEnabled){
+    shareLines.push(``, `Roku TV / Stick: ${rokuVerTxt}`, `Enlace paquete Roku (.zip): ${rokuUrl}`);
+  }
   const shareEl = document.getElementById("dlShareMsg");
-  if(shareEl) shareEl.value = shareLines.filter((x, i)=> x !== "" || (i === 1 || (winUrl && x === ""))).join(String.fromCharCode(10));
+  if(shareEl){
+    const cleaned = [];
+    for(let i = 0; i < shareLines.length; i++){
+      if(shareLines[i] !== "" || (cleaned.length > 0 && cleaned[cleaned.length - 1] !== "")){
+        cleaned.push(shareLines[i]);
+      }
+    }
+    shareEl.value = cleaned.join(PANEL_NL);
+  }
 }
 function copyDlShareMsg(){
   const el = document.getElementById("dlShareMsg");
   if(!el || !el.value) return;
-  navigator.clipboard.writeText(el.value);
-  showToast("Mensaje de actualización copiado al portapapeles.","ok");
+  copyTextSafe(el.value, "Mensaje de actualización copiado al portapapeles.");
 }
-function copyDlCode(){ navigator.clipboard.writeText(myDownloader); showToast("Código Downloader " + myDownloader + " copiado.","ok"); }
+function copyDlCode(){ copyTextSafe(myDownloader, "Código Downloader " + myDownloader + " copiado."); }
 function copyWinLink(){
   const u = ((window.myPlatforms || {}).windows || {}).download_url || "";
   if(!u) return;
-  navigator.clipboard.writeText(u);
-  showToast("Enlace Windows (.exe) copiado.","ok");
+  copyTextSafe(u, "Enlace Windows (.exe) copiado.");
+}
+function copyRokuLink(){
+  const rk = (window.myPlatforms || {}).roku || {};
+  const u = String(rk.download_url || "").trim();
+  if(!u) return;
+  copyTextSafe(u, "Enlace Roku (.zip) copiado.");
+}
+function copyRokuGuide(){
+  const rk = (window.myPlatforms || {}).roku || {};
+  const u = String(rk.download_url || "").trim();
+  const linkLine = u ? u : "(Configura el enlace Roku .zip en Descargas)";
+  const guide = [
+    "INSTALACIÓN VP PLAY+ EN ROKU TV / ROKU STICK",
+    "",
+    "1. Descarga el paquete (.zip) sin descomprimir:",
+    linkLine,
+    "",
+    "2. En el control del Roku presiona rápido:",
+    "Inicio x3, Arriba x2, Derecha, Izquierda, Derecha, Izquierda, Derecha",
+    "",
+    "3. Activa Modo Desarrollador, crea una clave (ej: 1234) y anota la IP del TV.",
+    "4. Abre esa IP en tu celular o PC (mismo Wi-Fi), entra con usuario rokudev y tu clave, sube el .zip y pulsa Install.",
+    "5. Abre VP Play+ en tu Roku e ingresa tu código de 6 dígitos."
+  ].join(PANEL_NL);
+  copyTextSafe(guide, "Guía completa de instalación Roku copiada.");
 }
 async function savePlatforms(){
   const payload = {
@@ -2223,7 +2405,12 @@ async function savePlatforms(){
     windows_min_version: document.getElementById("pWinMin").value.trim(),
     windows_download_url: document.getElementById("pWinUrl").value.trim(),
     windows_update_message: document.getElementById("pWinMsg").value.trim(),
-    windows_download_enabled: (document.getElementById("pWinDlEnabled") ? !!document.getElementById("pWinDlEnabled").checked : true)
+    windows_download_enabled: (document.getElementById("pWinDlEnabled") ? !!document.getElementById("pWinDlEnabled").checked : true),
+    roku_latest_version: (document.getElementById("pRokuVer") ? document.getElementById("pRokuVer").value.trim() : "1.0.0"),
+    roku_min_version: (document.getElementById("pRokuMin") ? document.getElementById("pRokuMin").value.trim() : "1.0.0"),
+    roku_download_url: (document.getElementById("pRokuUrl") ? document.getElementById("pRokuUrl").value.trim() : ""),
+    roku_update_message: (document.getElementById("pRokuMsg") ? document.getElementById("pRokuMsg").value.trim() : ""),
+    roku_download_enabled: (document.getElementById("pRokuDlEnabled") ? !!document.getElementById("pRokuDlEnabled").checked : true)
   };
   const {data} = await api("/panel/api/admin/platforms",{method:"POST",body:JSON.stringify(payload)});
   if(!data.ok){ showToast(data.error,"err"); return; }
@@ -2634,13 +2821,14 @@ async function changeMySettlementMonth(mes){
 function copyMySettlementSummary(){
   if(!lastMySettlement) return;
   const l = lastMySettlement;
-  const txt = `*Estado de Cuenta VP Play+ — ${l.etiqueta_mes || l.mes}*\\n`
-    + `• Créditos activados en el corte: ${l.creditos_mes}\\n`
-    + `• Total recaudado (100%): ${fmtMoney(l.bruto_mes)}\\n`
-    + `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}\\n`
-    + `• *Valor a enviar a Administración (${l.admin_pct}%): ${fmtMoney(l.enviar_admin)}*`;
-  navigator.clipboard.writeText(txt);
-  showToast("Resumen del corte copiado al portapapeles.","ok");
+  const txt = [
+    `*Estado de Cuenta VP Play+ — ${l.etiqueta_mes || l.mes}*`,
+    `• Créditos activados en el corte: ${l.creditos_mes}`,
+    `• Total recaudado (100%): ${fmtMoney(l.bruto_mes)}`,
+    `• Mi comisión (${l.comision_pct}%): ${fmtMoney(l.mi_ganancia)}`,
+    `• *Valor a enviar a Administración (${l.admin_pct}%): ${fmtMoney(l.enviar_admin)}*`
+  ].join(PANEL_NL);
+  copyTextSafe(txt, "Resumen del corte copiado al portapapeles.");
 }
 function onAdmRolChange(){
   const canPickRol = (window.myRole === "SUPERADMIN" || window.myRole === "MANAGER");
@@ -2706,7 +2894,17 @@ async function admCreate(demoHoras){
     ? `<br><b>Esquema:</b> ${data.comision_pct}% ganancia / ${100 - (data.comision_pct||30)}% Admin`
     : (data.precio_credito > 0 ? `<br><b>Precio pactado:</b> $${data.precio_credito}/crédito` : "");
   const dl = data.downloader_code || myDownloader;
-  lastAdmWa = `*Acceso Panel ${rolLabel} — VP Play+*\\n\\n*Panel Oficial (Instalable):* ${PANEL_OFFICIAL_URL}\\n*Correo:* ${data.email}${data.password ? `\\n*Clave:* ${data.password}` : ''}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `\\n*Créditos:* ${data.creditos} meses` : ''}${data.demo_hasta ? `\\n*Demo válida hasta:* ${String(data.demo_hasta).slice(0,16).replace('T',' ')}` : ''}\\n*Downloader App:* ${dl}`;
+  const admLines = [
+    `*Acceso Panel ${rolLabel} — VP Play+*`,
+    ``,
+    `*Panel Oficial (Instalable):* ${PANEL_OFFICIAL_URL}`,
+    `*Correo:* ${data.email}`
+  ];
+  if(data.password) admLines.push(`*Clave:* ${data.password}`);
+  if(rolRaw !== "MANAGER" && rolRaw !== "SUBMANAGER") admLines.push(`*Créditos:* ${data.creditos} meses`);
+  if(data.demo_hasta) admLines.push(`*Demo válida hasta:* ${String(data.demo_hasta).slice(0,16).replace("T"," ")}`);
+  admLines.push(`*Downloader App:* ${dl}`);
+  lastAdmWa = admLines.join(PANEL_NL);
   document.getElementById("admNewText").innerHTML = `<b>${rolLabel} Creado</b><br><b>Correo:</b> <code>${data.email}</code>${pwdLine}${(rolRaw !== 'MANAGER' && rolRaw !== 'SUBMANAGER') ? `<br><b>Créditos:</b> ${data.creditos} meses` : ''}${extraRate}${demoLine}<br><code>${PANEL_OFFICIAL_URL}</code>`;
   card.classList.remove("hide");
   document.getElementById("aUser").value=""; document.getElementById("aName").value=""; document.getElementById("aCreds").value="";
@@ -2714,7 +2912,7 @@ async function admCreate(demoHoras){
   showToast(`${rolLabel} creado correctamente.`,"ok");
   loadMe();
 }
-function copyAdmWa(){ navigator.clipboard.writeText(lastAdmWa); showToast("Datos de acceso copiados para WhatsApp.","ok"); }
+function copyAdmWa(){ copyTextSafe(lastAdmWa, "Datos de acceso copiados."); }
 async function admEditRate(email, rolU, curPrecio, curPct){
   if(rolU === "MANAGER" || rolU === "SUBMANAGER"){
     const askedPct = prompt(`¿Qué porcentaje de ganancia (%) tendrá ${email}? (Ej: 30 para 30/70 o 40 para 40/60)`, String(curPct || 30));
@@ -2815,7 +3013,13 @@ async function admResetPwd(email){
     return;
   }
   lastGenPlainPwd = String(data.password || "");
-  lastAdmWa = `*Nueva Clave Panel VP Play+*\\n\\n*Panel Oficial:* ${PANEL_OFFICIAL_URL}\\n*Correo:* ${data.email}\\n*Nueva Clave:* ${data.password}`;
+  lastAdmWa = [
+    `*Nueva Clave Panel VP Play+*`,
+    ``,
+    `*Panel Oficial:* ${PANEL_OFFICIAL_URL}`,
+    `*Correo:* ${data.email}`,
+    `*Nueva Clave:* ${data.password}`
+  ].join(PANEL_NL);
   const card = document.getElementById("admNewCard");
   if(card){
     document.getElementById("admNewText").innerHTML = `<b>Nueva Clave Generada</b><br><b>Correo:</b> <code>${escHtmlVr(data.email)}</code><br><b>Clave:</b> <code>${escHtmlVr(data.password)}</code>`;
@@ -2857,10 +3061,11 @@ function renderTable(){
     const tr = document.createElement("tr");
     const planTxt = c.es_demo_10min ? `Demo ${c.demo_minutos||10}m` : (c.meses + (c.meses===1?" Mes":" Meses"));
     const st = c.activo ? '<span class="badge ok">ACTIVO</span>' : '<span class="badge bad">VENCIDO</span>';
+    const sendBtn = `<button class="btn-sec btn-sm" onclick="loadCodeIntoShareCard('${c.codigo}')" title="Copiar o enviar por WhatsApp, Messenger o Telegram">Enviar</button>`;
     const devsBtn = `<button class="btn-sec btn-sm" onclick="openCodeDevsModal('${c.codigo}')" title="Ver y liberar dispositivos conectados">Equipos (${c.pantallas})</button>`;
     const renBtn = c.es_demo_10min ? `<button class="btn-success btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">Activar</button>` : `${devsBtn}<button class="btn-primary btn-sm" onclick="openRenewModal('${c.codigo}','${String(c.cliente).replace(/'/g,"")}')">+Mes</button>`;
     const delBtn = `<button class="btn-danger btn-sm" onclick="deleteCode('${c.codigo}')">Eliminar</button>`;
-    tr.innerHTML = `<td data-label="Código" class="nowrap"><b>${c.codigo}</b></td><td data-label="Cliente">${c.cliente}</td><td data-label="Plan" class="nowrap">${planTxt}</td><td data-label="Estado">${st}</td><td data-label="Vence" class="nowrap">${c.vence}</td><td data-label="Pantallas" class="nowrap">${c.pantallas}</td><td data-label="Acciones"><div class="act-row">${renBtn}${delBtn}</div></td>`;
+    tr.innerHTML = `<td data-label="Código" class="nowrap"><b>${c.codigo}</b></td><td data-label="Cliente">${c.cliente}</td><td data-label="Plan" class="nowrap">${planTxt}</td><td data-label="Estado">${st}</td><td data-label="Vence" class="nowrap">${c.vence}</td><td data-label="Pantallas" class="nowrap">${c.pantallas}</td><td data-label="Acciones"><div class="act-row">${sendBtn}${renBtn}${delBtn}</div></td>`;
     tb.appendChild(tr);
   });
 }
@@ -2895,6 +3100,146 @@ function genCustom(){
   if(!m || m < 1 || m > 60){ showToast("Ingresa una cantidad válida de meses (1 a 60).","warn"); return; }
   genCode(m, false);
 }
+function buildClientShareMessages(info){
+  const codigo = String((info && info.codigo) || "").trim();
+  const cliente = String((info && info.cliente) || "Cliente").trim() || "Cliente";
+  const isDemo = !!(info && info.es_demo_10min);
+  const dm = parseInt((info && info.demo_minutos) || 10, 10) || 10;
+  const meses = parseInt((info && info.meses) || 1, 10) || 1;
+  const maxDisp = parseInt((info && info.max_dispositivos) || (isDemo ? 1 : 2), 10) || (isDemo ? 1 : 2);
+  const dias = parseInt((info && info.duracion_dias) || (meses * 30), 10) || (meses * 30);
+  const dlCode = String((info && info.downloader_code) || myDownloader || "").trim();
+  const dur = isDemo
+    ? `${dm} minutos (1 pantalla)`
+    : `${meses} ${meses === 1 ? "mes" : "meses"} — ${dias} días (${maxDisp} pantallas)`;
+  const winPlat = (window.myPlatforms || {}).windows || {};
+  const winDlUrl = (winPlat.download_enabled !== false) ? String(winPlat.download_url || "").trim() : "";
+  const rokuPlat = (window.myPlatforms || {}).roku || {};
+  const rokuDlUrl = (rokuPlat.download_enabled !== false) ? String(rokuPlat.download_url || "").trim() : "";
+
+  const cleanLines = [
+    isDemo ? "VP PLAY+ — ACCESO DEMO ACTIVADO" : "VP PLAY+ — ACCESO ACTIVADO",
+    "",
+    `Cliente: ${cliente}`,
+    `Código de acceso: ${codigo}`,
+    `Plan: ${dur}`,
+    "",
+    "TV / FIRE STICK / ANDROID"
+  ];
+  if(dlCode){
+    cleanLines.push(`1. Abre la app Downloader e ingresa el código: ${dlCode}`);
+    cleanLines.push(`   Descarga directa: https://aftv.news/${dlCode}`);
+    cleanLines.push("2. Instala la app VP Play+");
+    cleanLines.push(`3. Ingresa tu código: ${codigo}`);
+  } else {
+    cleanLines.push("1. Instala la app VP Play+");
+    cleanLines.push(`2. Ingresa tu código: ${codigo}`);
+  }
+  if(winDlUrl){
+    cleanLines.push("");
+    cleanLines.push("PC WINDOWS (.exe)");
+    cleanLines.push(`1. Descarga aquí: ${winDlUrl}`);
+    cleanLines.push(`2. Descomprime, abre VP Play+ e ingresa tu código: ${codigo}`);
+  }
+  if(rokuDlUrl){
+    cleanLines.push("");
+    cleanLines.push("ROKU TV / STICK (.zip - Modo Desarrollador)");
+    cleanLines.push(`Descarga el paquete aquí: ${rokuDlUrl}`);
+  }
+
+  const waLines = [
+    isDemo ? "*VP PLAY+ — ACCESO DEMO ACTIVADO*" : "*VP PLAY+ — ACCESO ACTIVADO*",
+    "",
+    `*Cliente:* ${cliente}`,
+    `*Código de acceso:* ${codigo}`,
+    `*Plan:* ${dur}`,
+    "",
+    "*TV / Fire Stick / Android*"
+  ];
+  if(dlCode){
+    waLines.push(`1. Abre *Downloader* e ingresa el código: *${dlCode}*`);
+    waLines.push(`   Descarga directa: https://aftv.news/${dlCode}`);
+    waLines.push("2. Instala la app *VP Play+*");
+    waLines.push(`3. Ingresa tu código: *${codigo}*`);
+  } else {
+    waLines.push("1. Instala la app *VP Play+*");
+    waLines.push(`2. Ingresa tu código: *${codigo}*`);
+  }
+  if(winDlUrl){
+    waLines.push("");
+    waLines.push("*PC Windows (.exe)*");
+    waLines.push(`1. Descarga aquí: ${winDlUrl}`);
+    waLines.push(`2. Descomprime, abre *VP Play+* e ingresa tu código: *${codigo}*`);
+  }
+  if(rokuDlUrl){
+    waLines.push("");
+    waLines.push("*Roku TV / Stick (.zip)*");
+    waLines.push(`Descarga el paquete aquí: ${rokuDlUrl}`);
+  }
+
+  return {
+    clean: cleanLines.join(PANEL_NL),
+    wa: waLines.join(PANEL_NL),
+    dur,
+    isDemo,
+    dlCode,
+    winDlUrl,
+    rokuDlUrl
+  };
+}
+function applyClientShareCard(info, shouldScroll=false){
+  const built = buildClientShareMessages(info);
+  lastCode = String((info && info.codigo) || "").trim();
+  lastCleanMsg = built.clean;
+  lastWa = built.wa;
+  lastMsgEdited = false;
+
+  const titleEl = document.getElementById("resCardTitle");
+  if(titleEl){
+    titleEl.textContent = built.isDemo ? "Demo Activado · Listo para Enviar" : "Código Activado con Éxito";
+  }
+  document.getElementById("resCode").textContent = lastCode;
+  const safeCliente = escHtmlVr((info && info.cliente) || "Cliente");
+  const safeDl = escHtmlVr(built.dlCode || "-");
+  const dlHtml = built.dlCode
+    ? `<b>Downloader:</b> <code>${safeDl}</code> &nbsp;|&nbsp; <a href="https://aftv.news/${encodeURIComponent(built.dlCode)}" target="_blank" rel="noopener" style="color:#38bdf8">https://aftv.news/${safeDl}</a>`
+    : `<b>Downloader:</b> <code>-</code>`;
+  const winHtml = built.winDlUrl
+    ? `<br><b>PC Windows (.exe):</b> <a href="${escHtmlVr(built.winDlUrl)}" target="_blank" rel="noopener" style="color:#38bdf8">${escHtmlVr(built.winDlUrl)}</a>`
+    : "";
+  const rokuHtml = built.rokuDlUrl
+    ? `<br><b>Roku (.zip):</b> <a href="${escHtmlVr(built.rokuDlUrl)}" target="_blank" rel="noopener" style="color:#c084fc">${escHtmlVr(built.rokuDlUrl)}</a>`
+    : "";
+  document.getElementById("resMeta").innerHTML = `<b>Cliente:</b> ${safeCliente} &nbsp;|&nbsp; <b>Plan:</b> ${escHtmlVr(built.dur)}<br>${dlHtml}${winHtml}${rokuHtml}`;
+
+  setResMsgFmt(lastMsgFmt);
+  const nativeBtn = document.getElementById("btnNativeShare");
+  if(nativeBtn) nativeBtn.classList.toggle("hide", !(typeof navigator !== "undefined" && typeof navigator.share === "function"));
+
+  const card = document.getElementById("genCard");
+  card.classList.remove("hide");
+  if(shouldScroll){
+    try{ card.scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(_e){}
+  }
+}
+function setResMsgFmt(fmt){
+  lastMsgFmt = (fmt === "wa") ? "wa" : "clean";
+  try{ localStorage.setItem("vp_msg_fmt", lastMsgFmt); }catch(_e){}
+  const btnClean = document.getElementById("fmtBtnClean");
+  const btnWa = document.getElementById("fmtBtnWa");
+  if(btnClean) btnClean.classList.toggle("active", lastMsgFmt === "clean");
+  if(btnWa) btnWa.classList.toggle("active", lastMsgFmt === "wa");
+  const pv = document.getElementById("resMsgPreview");
+  if(pv) pv.value = (lastMsgFmt === "wa") ? lastWa : lastCleanMsg;
+  lastMsgEdited = false;
+}
+function onResMsgManualEdit(){ lastMsgEdited = true; }
+function getShareMessage(preferFmt){
+  const pv = document.getElementById("resMsgPreview");
+  if(lastMsgEdited && pv && pv.value.trim()) return pv.value;
+  if(preferFmt === "wa") return lastWa || (pv ? pv.value : "");
+  return lastCleanMsg || (pv ? pv.value : "");
+}
 async function genCode(meses, demo10){
   const cliente = document.getElementById("cName").value || "Cliente";
   const pantallas = parseInt(document.getElementById("cPantallas").value || "2", 10);
@@ -2902,22 +3247,67 @@ async function genCode(meses, demo10){
   const {data} = await api("/panel/api/generate",{method:"POST",body:JSON.stringify({meses,demo10,cliente,pantallas,demo_minutos})});
   if(!data.ok){ showToast(data.error,"warn"); return; }
   const d = data.data;
-  lastCode = d.codigo;
-  const dm = d.demo_minutos || 10;
-  const dur = d.es_demo_10min ? `${dm} minutos (1 pantalla)` : (d.meses + (d.meses===1?" mes":" meses") + " — " + d.duracion_dias + " días (" + (d.max_dispositivos||2) + " pantallas)");
-  const winDlUrl = (((window.myPlatforms || {}).windows || {}).download_url || "").trim();
-  const winWaLine = winDlUrl ? `\\n*PC Windows (.exe):* ${winDlUrl}` : "";
-  lastWa = `*Acceso VP Play+ Activado*\\n\\n*Cliente:* ${d.cliente}\\n*Código:* ${d.codigo}\\n*Plan:* ${dur}\\n\\n*Instalación (TV / Fire Stick / Celular):*\\n1. Abre *Downloader* e ingresa el código: *${d.downloader_code}*\\n   Descarga directa: https://aftv.news/${d.downloader_code}${winWaLine}\\n2. Instala la app VP Play+\\n3. Ingresa tu código: *${d.codigo}*`;
-  document.getElementById("resCode").textContent = d.codigo;
-  document.getElementById("resMeta").innerHTML = `<b>Cliente:</b> ${d.cliente} &nbsp;|&nbsp; <b>Plan:</b> ${dur}<br><b>Downloader:</b> <code>${d.downloader_code}</code> &nbsp;|&nbsp; <a href="https://aftv.news/${d.downloader_code}" target="_blank" style="color:#38bdf8">https://aftv.news/${d.downloader_code}</a>`;
-  document.getElementById("genCard").classList.remove("hide");
+  applyClientShareCard(d, false);
   document.getElementById("cName").value="";
   document.getElementById("customMonths").value="";
   showToast(`Código ${d.codigo} generado.`,"ok");
   loadMe();
 }
-function copyWa(){ navigator.clipboard.writeText(lastWa); showToast("Mensaje completo copiado para WhatsApp.","ok"); }
-function copyCodeOnly(){ navigator.clipboard.writeText(lastCode); showToast("Código " + lastCode + " copiado.","ok"); }
+function copyClientMsg(){
+  const pv = document.getElementById("resMsgPreview");
+  const txt = (pv && pv.value) ? pv.value : (lastMsgFmt === "wa" ? lastWa : lastCleanMsg);
+  copyTextSafe(txt, lastMsgFmt === "wa" ? "Mensaje para WhatsApp copiado." : "Mensaje limpio copiado al portapapeles.");
+}
+function copyWa(){ copyClientMsg(); }
+function copyCodeOnly(){ copyTextSafe(lastCode, "Código " + lastCode + " copiado."); }
+function shareClientWhatsApp(){
+  const txt = getShareMessage("wa");
+  if(!txt){ showToast("Genera o selecciona un código primero.","warn"); return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  showToast("Abriendo WhatsApp con el mensaje listo.","ok");
+}
+function shareClientMessenger(){
+  const txt = getShareMessage("clean");
+  if(!txt){ showToast("Genera o selecciona un código primero.","warn"); return; }
+  copyTextSafe(txt, "Mensaje limpio copiado (sin asteriscos). Pégalo en Messenger.");
+  window.open("https://www.messenger.com/", "_blank", "noopener");
+}
+function shareClientTelegram(){
+  const txt = getShareMessage("clean");
+  if(!txt){ showToast("Genera o selecciona un código primero.","warn"); return; }
+  window.open("https://t.me/share/url?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  showToast("Abriendo Telegram con el mensaje listo.","ok");
+}
+async function shareClientNative(){
+  const txt = getShareMessage("clean");
+  if(!txt){ showToast("Genera o selecciona un código primero.","warn"); return; }
+  if(typeof navigator !== "undefined" && typeof navigator.share === "function"){
+    try{
+      await navigator.share({title: "Acceso VP Play+", text: txt});
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError") return;
+    }
+  }
+  copyClientMsg();
+}
+function loadCodeIntoShareCard(codigo){
+  const c = allCodes.find(x => String(x.codigo) === String(codigo));
+  if(!c){ showToast("No se encontró el código seleccionado.","warn"); return; }
+  const parts = String(c.pantallas || "").split("/");
+  const maxD = parseInt(parts[1] || (c.es_demo_10min ? "1" : "2"), 10) || (c.es_demo_10min ? 1 : 2);
+  applyClientShareCard({
+    codigo: c.codigo,
+    cliente: c.cliente,
+    es_demo_10min: !!c.es_demo_10min,
+    demo_minutos: c.demo_minutos || 10,
+    meses: c.meses || 1,
+    duracion_dias: (parseInt(c.meses || 1, 10) || 1) * 30,
+    max_dispositivos: maxD,
+    downloader_code: myDownloader
+  }, true);
+  showToast("Mensaje listo para enviar · Código " + c.codigo, "ok");
+}
 let cdTargetCode = "";
 function openCodeDevsModal(codigo){
   cdTargetCode = codigo;
@@ -3493,8 +3883,8 @@ function renderVrFiltersAndResults(){
     byList[k] = (byList[k] || 0) + 1;
   });
   const listKeys = Object.keys(byList).sort((a,b)=>{
-    const na = parseInt(a.replace(/\\D+/g,"")||"99",10);
-    const nb = parseInt(b.replace(/\\D+/g,"")||"99",10);
+    const na = parseInt(a.replace(/\D+/g,"")||"99",10);
+    const nb = parseInt(b.replace(/\D+/g,"")||"99",10);
     return na - nb;
   });
   lTabs.innerHTML = [
@@ -3792,8 +4182,8 @@ function renderLvFiltersAndResults(){
     byList[k] = (byList[k] || 0) + 1;
   });
   const listKeys = Object.keys(byList).sort((a,b)=>{
-    const na = parseInt(a.replace(/\\D+/g,"")||"99",10);
-    const nb = parseInt(b.replace(/\\D+/g,"")||"99",10);
+    const na = parseInt(a.replace(/\D+/g,"")||"99",10);
+    const nb = parseInt(b.replace(/\D+/g,"")||"99",10);
     return na - nb;
   });
   lTabs.innerHTML = [
