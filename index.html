@@ -496,6 +496,52 @@
     .sug-card{flex-direction:column;gap:10px;padding:12px}
     .sug-vote-btn{flex-direction:row;width:100%;justify-content:center;gap:8px;padding:7px 12px}
   }
+  .mora-banner{
+    border-radius:var(--radius-md);
+    padding:12px 15px;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    border:1px solid rgba(245,185,66,.4);
+    background:rgba(245,185,66,.12);
+    color:#FDE68A;
+  }
+  .mora-banner.danger{
+    border-color:rgba(240,100,115,.55);
+    background:linear-gradient(90deg,rgba(240,100,115,.18),rgba(17,28,45,.96));
+    color:#FECDD3;
+  }
+  .mora-banner.info{
+    border-color:rgba(54,197,240,.4);
+    background:rgba(21,159,227,.12);
+    color:#BAE6FD;
+  }
+  .alerts-cfg-bar{
+    background:var(--sidebar);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .fin-acts-row{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:10px;
+    padding:9px 11px;
+    background:rgba(15,23,42,.55);
+    border:1px solid var(--border);
+    border-radius:9px;
+  }
 </style>
 </head>
 <body>
@@ -610,6 +656,17 @@
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Salir
         </button>
+      </div>
+    </div>
+
+    <div id="moraAlertBanner" class="mora-banner hide">
+      <div style="min-width:220px;flex:1">
+        <div id="moraAlertTitle" style="font-size:13.5px;font-weight:800">Recordatorio de Corte Día 15</div>
+        <div id="moraAlertDesc" style="font-size:12px;opacity:.92;margin-top:2px;line-height:1.4"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnMoraPayNow" type="button" class="btn-primary btn-sm" onclick="openMoraPayNow()">Reportar Pago Ahora</button>
+        <button id="btnEnableMobileAlerts" type="button" class="btn-sec btn-sm" onclick="focusAlertsConfig()">Alertas al Celular</button>
       </div>
     </div>
 
@@ -841,6 +898,23 @@
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
           <span>Reportar Pago del Corte</span>
         </button>
+      </div>
+
+      <!-- Configuración de Notificaciones al Celular (Telegram + PWA + WhatsApp) -->
+      <div id="alertsConfigBar" class="alerts-cfg-bar">
+        <div style="min-width:220px;flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="font-size:12.5px;color:#f8fafc">Notificaciones de Corte en tu Celular</b>
+            <span id="tgAlertStatusBadge" class="badge warn-b">Telegram: Sin vincular</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px">Recibe avisos automáticos los días 13–15 y evita el Modo Solo Pago por atraso de 3 días.</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <a id="btnLinkTgAlerts" href="#" target="_blank" rel="noopener" class="btn-tg btn-sm" style="text-decoration:none">Vincular Telegram</a>
+          <button id="btnBrowserNotif" type="button" class="btn-sec btn-sm" onclick="requestBrowserNotif()">Avisos en Celular/PC</button>
+          <input id="myWaInput" style="width:155px;margin:0;padding:6px 10px;height:34px;font-size:12px" placeholder="WhatsApp ej: 57300...">
+          <button type="button" class="btn-sec btn-sm" onclick="saveMyAlertsWa()">Guardar WA</button>
+        </div>
       </div>
 
       <!-- Informes Desplegables por Rol (Revendedores, Distribuidores, Socios Supervisados, Movimientos) -->
@@ -1925,6 +1999,16 @@ async function loadMe(silent=false){
     if(hasSettle){
       renderMySettlement(data.liquidacion_mensual);
     }
+    window.myMoraInfo = data.mora_info || null;
+    window.myBotUsername = data.bot_username || "VPTV_jamc_bot";
+    window.myAlertsContact = {
+      telegram_vinculado: !!r.telegram_vinculado,
+      whatsapp_num: r.whatsapp_num || "",
+      usuario: r.usuario || ""
+    };
+    renderMoraAlertBanner(window.myMoraInfo);
+    renderAlertsConfigBar();
+    maybeFireBrowserCutoffNotification(window.myMoraInfo);
 
     if(hasNetwork){
       const isSup = r.rol === "SUPERADMIN";
@@ -3512,6 +3596,12 @@ function renderFinManagersView(){
       : `<span class="role-tag role-mgr">Manager ${m.comision_pct}/${m.admin_pct}</span>`;
     const supInfo = m.supervisor ? ` · <span style="color:#38bdf8">Sup: ${escHtmlVr(String(m.supervisor).replace('@vpmas.com',''))}</span>` : "";
     const stBadge = _renderPaymentBadgeHtml(Number(m.estado_pago || 0), m.tu_parte_60);
+    const moraM = m.mora_info || {};
+    let moraBadge = "";
+    if(moraM.nivel === "restringido") moraBadge = `<span class="badge bad">Modo Solo Pago (+${moraM.dias_mora||3}d)</span>`;
+    else if(moraM.nivel === "mora_gracia") moraBadge = `<span class="badge warn-b">Mora +${moraM.dias_mora||1}d</span>`;
+    else if(moraM.nivel === "prorroga") moraBadge = `<span class="badge info-b">Prórroga hasta ${escHtmlVr(moraM.prorroga_hasta||"")}</span>`;
+    else if(moraM.nivel === "corte_hoy") moraBadge = `<span class="badge warn-b">Cierra hoy día 15</span>`;
 
     const actionBtn = (m.estado_pago === 1)
       ? `<button type="button" class="btn-sec btn-sm" style="border-color:rgba(52,211,153,.4);color:#34d399" onclick="event.preventDefault();event.stopPropagation();toggleFinPaid('${escHtmlVr(m.email)}','${escHtmlVr(m.mes_liq)}',0)">${vpSvg('check')}<span>Liquidado</span></button>`
@@ -3525,6 +3615,26 @@ function renderFinManagersView(){
 
     const noteBanner = m.nota_pago
       ? `<div style="margin-top:10px;background:rgba(14,116,144,.22);border:1px solid rgba(56,189,248,.38);border-radius:8px;padding:9px 12px;font-size:12px;color:#e0f2fe"><b>Comprobante / Referencia enviada por el gestor:</b> ${escHtmlVr(m.nota_pago)}${m.fecha_pago ? ` <span style="color:#94a3b8">(${escHtmlVr(m.fecha_pago)})</span>` : ''}</div>`
+      : "";
+
+    const montoCobro = Number(moraM.monto_pendiente || m.tu_parte_60 || 0);
+    const mesCobro = String(moraM.mes_pendiente || m.mes_liq || "");
+    const safeEmail = escHtmlVr(m.email);
+    const safeNombre = escHtmlVr(String(m.nombre || m.email).replace(/'/g, ""));
+    const safeWa = escHtmlVr(m.whatsapp_num || "");
+    const hasPend = (montoCobro > 0 && m.estado_pago !== 1);
+    const finCollectRow = hasPend
+      ? `<div class="fin-acts-row">`
+        + `<span style="font-size:11.5px;font-weight:700;color:var(--muted);margin-right:4px">Cobro y Prórroga:</span>`
+        + (moraM.prorroga_activa
+            ? `<button type="button" class="btn-sec btn-sm" onclick="grantFinProrroga('${safeEmail}','${escHtmlVr(mesCobro)}',0)">Quitar Prórroga</button>`
+            : `<button type="button" class="btn-warn btn-sm" onclick="grantFinProrroga('${safeEmail}','${escHtmlVr(mesCobro)}',48)">Prórroga 48h</button>`)
+        + `<button type="button" class="btn-wa btn-sm" onclick="remindFinWhatsApp('${safeEmail}','${safeNombre}','${escHtmlVr(mesCobro)}',${montoCobro},${Number(moraM.dias_mora||0)},'${safeWa}')">Cobrar WhatsApp</button>`
+        + `<button type="button" class="btn-sec btn-sm" onclick="copyFinRemind('${safeNombre}','${escHtmlVr(mesCobro)}',${montoCobro},${Number(moraM.dias_mora||0)})">Copiar Cobro (Messenger)</button>`
+        + (m.telegram_vinculado
+            ? `<button type="button" class="btn-tg btn-sm" onclick="sendFinTelegramRemind('${safeEmail}','${escHtmlVr(mesCobro)}',${montoCobro})">Enviar Telegram</button>`
+            : `<span style="font-size:11px;color:#94a3b8">Telegram sin vincular</span>`)
+        + `</div>`
       : "";
 
     const roleSplitHtml = `<div class="role-split-grid">`
@@ -3552,7 +3662,7 @@ function renderFinManagersView(){
       + `<summary>`
       + `<div style="display:flex;align-items:center;gap:10px;min-width:220px;flex:1;flex-wrap:wrap">`
       + chev
-      + `<div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:14px;color:#f8fafc">${escHtmlVr(m.nombre)}</b>${rolTag}${stBadge}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px"><code>${escHtmlVr(m.email)}</code> · Red: ${m.total_reclutados} cuentas (${m.creditos_cargados} cr. en corte)${supInfo}</div></div>`
+      + `<div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:14px;color:#f8fafc">${escHtmlVr(m.nombre)}</b>${rolTag}${stBadge}${moraBadge}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px"><code>${escHtmlVr(m.email)}</code> · Red: ${m.total_reclutados} cuentas (${m.creditos_cargados} cr. en corte)${supInfo}</div></div>`
       + `</div>`
       + `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end">`
       + `<div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Bruto 100%</div><b style="font-size:13.5px">${fmtMoney(m.monto_generado)}</b></div>`
@@ -3561,7 +3671,7 @@ function renderFinManagersView(){
       + actionBtn
       + `</div>`
       + `</summary>`
-      + `<div class="fin-acc-body">${noteBanner}${roleSplitHtml}${movTbl}</div>`
+      + `<div class="fin-acc-body">${finCollectRow}${noteBanner}${roleSplitHtml}${movTbl}</div>`
       + `</details>`
     );
   });
@@ -3599,6 +3709,187 @@ async function toggleFinPaid(gestorEmail, mesStr, nextStateInt){
   const {data} = await api("/panel/api/admin/finances_mark_paid",{method:"POST",body:JSON.stringify({gestor_email:gestorEmail, mes:mesStr, estado_pago:Number(nextStateInt)})});
   if(!data.ok){ showToast(data.error || "Error actualizando estado.","err"); return; }
   showToast(isPaid ? `Pago confirmado: ${gestorEmail} está al día.` : `Corte reabierto como pendiente.`,"ok");
+  openFinModal(curFinMonth);
+}
+function renderMoraAlertBanner(mora){
+  const box = document.getElementById("moraAlertBanner");
+  if(!box) return;
+  if(!mora || (window.myRole !== "MANAGER" && window.myRole !== "SUBMANAGER")){
+    box.classList.add("hide");
+    return;
+  }
+  const nv = mora.nivel || "al_dia";
+  const showLevels = ["proximo", "corte_hoy", "mora_gracia", "restringido", "prorroga", "en_revision"];
+  if(!showLevels.includes(nv)){
+    box.classList.add("hide");
+    return;
+  }
+  box.classList.remove("hide", "danger", "info");
+  const ttl = document.getElementById("moraAlertTitle");
+  const desc = document.getElementById("moraAlertDesc");
+  const payBtn = document.getElementById("btnMoraPayNow");
+  if(nv === "restringido"){
+    box.classList.add("danger");
+    if(ttl) ttl.textContent = "Cuenta en Modo Solo Pago (Mora en Corte Día 15)";
+  } else if(nv === "mora_gracia"){
+    box.classList.add("danger");
+    if(ttl) ttl.textContent = `Corte Día 15 Vencido (${mora.dias_mora || 1} día(s) de mora)`;
+  } else if(nv === "corte_hoy"){
+    if(ttl) ttl.textContent = "Hoy Día 15 Cierra tu Corte Mensual";
+  } else if(nv === "prorroga"){
+    box.classList.add("info");
+    if(ttl) ttl.textContent = "Prórroga Activa en tu Cuenta";
+  } else if(nv === "en_revision"){
+    box.classList.add("info");
+    if(ttl) ttl.textContent = "Comprobante de Pago en Revisión";
+  } else {
+    if(ttl) ttl.textContent = `Tu Corte Cierra en ${mora.dias_para_corte || 1} Día(s)`;
+  }
+  if(desc) desc.textContent = mora.mensaje || "";
+  if(payBtn) payBtn.classList.toggle("hide", nv === "en_revision");
+}
+function openMoraPayNow(){
+  switchWsTab("settle");
+  openPaySettlementModal();
+}
+function focusAlertsConfig(){
+  switchWsTab("settle");
+  const el = document.getElementById("alertsConfigBar");
+  if(el){ try{ el.scrollIntoView({behavior:"smooth", block:"center"}); }catch(_e){} }
+}
+function renderAlertsConfigBar(){
+  const cfg = window.myAlertsContact || {};
+  const tgBadge = document.getElementById("tgAlertStatusBadge");
+  const tgBtn = document.getElementById("btnLinkTgAlerts");
+  const waInp = document.getElementById("myWaInput");
+  if(tgBadge){
+    if(cfg.telegram_vinculado){
+      tgBadge.className = "badge ok";
+      tgBadge.textContent = "Telegram: Conectado";
+    } else {
+      tgBadge.className = "badge warn-b";
+      tgBadge.textContent = "Telegram: Sin vincular";
+    }
+  }
+  if(tgBtn){
+    const botU = window.myBotUsername || "VPTV_jamc_bot";
+    const uParam = encodeURIComponent("vincular_" + (cfg.usuario || ""));
+    tgBtn.href = `https://t.me/${botU}?start=${uParam}`;
+    tgBtn.textContent = cfg.telegram_vinculado ? "Re-vincular Telegram" : "Vincular Telegram";
+  }
+  if(waInp && !waInp.value && cfg.whatsapp_num){
+    waInp.value = cfg.whatsapp_num;
+  }
+}
+async function requestBrowserNotif(){
+  if(typeof Notification === "undefined"){
+    showToast("Tu navegador no soporta notificaciones web. Usa Vincular Telegram para recibir alertas en tu celular.","warn");
+    return;
+  }
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){
+      showToast("Permiso denegado en el navegador. Te recomendamos vincular Telegram para alertas directas.","warn");
+      return;
+    }
+    const title = "Alertas VP Play+ Activadas";
+    const opts = { body: "Te avisaremos antes de cada corte del día 15 y ante pagos pendientes.", icon: "./icon-192.png" };
+    if(navigator.serviceWorker){
+      const reg = await navigator.serviceWorker.getRegistration();
+      if(reg && typeof reg.showNotification === "function"){
+        await reg.showNotification(title, opts);
+        showToast("Notificaciones activadas en este dispositivo.","ok");
+        return;
+      }
+    }
+    new Notification(title, opts);
+    showToast("Notificaciones activadas en este dispositivo.","ok");
+  }catch(_e){
+    showToast("No se pudo activar aquí; usa Vincular Telegram para recibir alertas al celular.","warn");
+  }
+}
+function maybeFireBrowserCutoffNotification(mora){
+  if(!mora || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  const nv = mora.nivel || "";
+  if(!["proximo", "corte_hoy", "mora_gracia", "restringido"].includes(nv)) return;
+  const todayKey = new Date().toISOString().slice(0, 10) + "_" + nv;
+  try{
+    if(localStorage.getItem("vp_last_cutoff_notif") === todayKey) return;
+    localStorage.setItem("vp_last_cutoff_notif", todayKey);
+  }catch(_e){}
+  const title = nv === "restringido" ? "VP Play+: Cuenta en Modo Solo Pago" : "VP Play+: Recordatorio Corte Día 15";
+  const body = mora.mensaje || "Tienes una liquidación pendiente por reportar.";
+  try{
+    if(navigator.serviceWorker){
+      navigator.serviceWorker.getRegistration().then(reg=>{
+        if(reg && typeof reg.showNotification === "function") reg.showNotification(title, {body, icon:"./icon-192.png"}).catch(()=>{});
+        else new Notification(title, {body});
+      }).catch(()=>{});
+    } else {
+      new Notification(title, {body});
+    }
+  }catch(_e){}
+}
+async function saveMyAlertsWa(){
+  const inp = document.getElementById("myWaInput");
+  const num = inp ? inp.value.trim() : "";
+  const {data} = await api("/panel/api/my_alerts_contact", {method:"POST", body:JSON.stringify({whatsapp_num:num})});
+  if(!data || !data.ok){ showToast((data && data.error) || "No se pudo guardar WhatsApp.","err"); return; }
+  if(window.myAlertsContact) window.myAlertsContact.whatsapp_num = num;
+  showToast("Número de WhatsApp guardado para recordatorios.","ok");
+}
+function buildFinRemindText(nombre, mesStr, monto, diasMora){
+  const mTxt = fmtMoney(monto || 0);
+  const lines = [`Hola ${nombre || "Gestor"}, te recordamos tu liquidación de VP Play+.`];
+  if(diasMora >= 3){
+    lines.push(`Tu corte (${mesStr}) tiene ${diasMora} días de vencido y la cuenta pasó a Modo Solo Pago.`);
+  } else if(diasMora > 0){
+    lines.push(`Tu corte (${mesStr}) venció hace ${diasMora} día(s). Evita restricción automática en tu panel.`);
+  } else {
+    lines.push(`Período: ${mesStr} (cierre día 15).`);
+  }
+  lines.push(`Valor a transferir: ${mTxt}`);
+  lines.push(`Reporta tu comprobante directo en el panel: ${PANEL_OFFICIAL_URL}`);
+  return lines.join(PANEL_NL);
+}
+function copyFinRemind(nombre, mesStr, monto, diasMora){
+  const txt = buildFinRemindText(nombre, mesStr, monto, diasMora);
+  copyTextSafe(txt, "Mensaje limpio de cobro copiado (listo para Messenger/WhatsApp).");
+}
+function remindFinWhatsApp(email, nombre, mesStr, monto, diasMora, waNum){
+  const txt = buildFinRemindText(nombre, mesStr, monto, diasMora);
+  const cleanNum = String(waNum || "").replace(/\D+/g, "");
+  const waUrl = cleanNum
+    ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(txt)}`
+    : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+  window.open(waUrl, "_blank", "noopener");
+  showToast("Abriendo WhatsApp con el cobro listo.","ok");
+}
+async function sendFinTelegramRemind(email, mesStr, monto){
+  const {data} = await api("/panel/api/admin/finances_remind", {method:"POST", body:JSON.stringify({gestor_email:email, mes:mesStr, monto})});
+  if(!data || !data.ok){ showToast((data && data.error) || "No se pudo enviar recordatorio.","err"); return; }
+  if(data.telegram_enviado){
+    showToast("Notificación enviada al Telegram de " + email,"ok");
+  } else {
+    copyTextSafe(data.texto_cobro || "", "No tiene Telegram vinculado. Texto de cobro copiado.");
+  }
+}
+async function grantFinProrroga(email, mesStr, horas){
+  const h = Number(horas || 0);
+  const ok = await askVpConfirm({
+    svg: "clock",
+    tone: h > 0 ? "info" : "warn",
+    badge: "Gestión de Mora · Corte Día 15",
+    title: h > 0 ? `¿Otorgar prórroga de ${h} horas?` : "¿Quitar prórroga activa?",
+    okText: h > 0 ? "Sí, dar prórroga 48h" : "Quitar prórroga",
+    bodyHtml: h > 0
+      ? `La cuenta <code>${escHtmlVr(email)}</code> podrá seguir operando durante <b>${h} horas</b> antes de entrar en Modo Solo Pago.`
+      : `Se eliminará la prórroga activa de <code>${escHtmlVr(email)}</code> en el corte <b>${escHtmlVr(mesStr)}</b>.`
+  });
+  if(!ok) return;
+  const {data} = await api("/panel/api/admin/finances_prorroga", {method:"POST", body:JSON.stringify({gestor_email:email, mes:mesStr, horas:h})});
+  if(!data || !data.ok){ showToast((data && data.error) || "No se pudo aplicar prórroga.","err"); return; }
+  showToast(h > 0 ? `Prórroga de ${h}h otorgada a ${email}.` : "Prórroga removida.","ok");
   openFinModal(curFinMonth);
 }
 function reqManagerCharge(email){
