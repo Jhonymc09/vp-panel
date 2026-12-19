@@ -1515,11 +1515,26 @@
       <input id="vrQuery" style="flex:1;min-width:220px;margin:0" placeholder="Escribe película o serie (ej: Mario, Gladiador, Moana)..." onkeydown="if(event.key==='Enter')runVodSearch()">
       <button id="vrSearchBtn" class="btn-primary btn-sm" onclick="runVodSearch()" style="padding:0 16px;height:38px">Buscar Ahora</button>
     </div>
-    <details style="margin-bottom:10px;font-size:12px;color:var(--muted)">
+    <details style="margin-bottom:8px;font-size:12px;color:var(--muted)">
       <summary style="cursor:pointer;user-select:none">Opciones avanzadas (personalizar nombre o pegar URL M3U extra)</summary>
       <div class="form-grid" style="margin-top:8px">
         <input id="vrCustomTitle" style="margin:0" placeholder="Nombre personalizado en la App (opcional)">
         <input id="vrExtraUrl" style="margin:0;font-family:monospace;font-size:11.5px" placeholder="URL M3U/Xtream externa adicional (opcional)...">
+      </div>
+    </details>
+    <details id="vrDirectBox" style="margin-bottom:10px;background:rgba(14,116,144,.12);border:1px solid rgba(56,189,248,.32);border-radius:10px;padding:9px 12px;font-size:12px;color:#e0f2fe">
+      <summary style="cursor:pointer;user-select:none;font-weight:700;color:#38bdf8">Publicar Estreno / Novedad por Enlace Directo (.mp4 / .mkv / .m3u8 / Cloudflare R2)</summary>
+      <div style="font-size:11.5px;color:#94a3b8;margin:6px 0 8px">Se agrega de primera en el catálogo general de la App (sin tocar la APK). Si dejas la portada vacía, se busca automáticamente en TMDB.</div>
+      <div class="form-grid" style="margin-bottom:8px">
+        <input id="vrDirTitle" style="margin:0" placeholder="Título (ej: Avengers: Doomsday (2026))">
+        <input id="vrDirCat" style="margin:0" value="Estrenos 2026" placeholder="Categoría (ej: Estrenos 2026)">
+      </div>
+      <div class="form-grid" style="margin-bottom:8px">
+        <input id="vrDirUrl" style="margin:0;font-family:monospace;font-size:11.5px" placeholder="https://.../pelicula.mp4 o .mkv o .m3u8">
+        <input id="vrDirCover" style="margin:0" placeholder="URL portada (opcional — vacío = buscar en TMDB)">
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button id="vrDirBtn" type="button" class="btn-success btn-sm" onclick="addDirectVodRelease()">Validar y Publicar Estreno</button>
       </div>
     </details>
     <div id="vrStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
@@ -4339,6 +4354,37 @@ async function loadSavedVodReemplazos(){
     row.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:200px;flex:1">${it.cover ? `<img src="${escHtmlVr(it.cover)}" onerror="this.style.display='none'" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ''}<div><b>${escHtmlVr(it.name)}</b> ${tipoBadge} ${catBadge}<div style="color:var(--muted);font-size:11px">Origen: ${origTxt} · Agregado: ${escHtmlVr(it.added_at || "-")}</div></div></div><button class="btn-danger btn-sm" onclick="deleteVodReplace('${escHtmlVr(it.key)}')">Quitar</button>`;
     box.appendChild(row);
   });
+}
+async function addDirectVodRelease(){
+  const titleEl = document.getElementById("vrDirTitle");
+  const urlEl = document.getElementById("vrDirUrl");
+  const catEl = document.getElementById("vrDirCat");
+  const coverEl = document.getElementById("vrDirCover");
+  const btn = document.getElementById("vrDirBtn");
+  const title = (titleEl && titleEl.value || "").trim();
+  const url = (urlEl && urlEl.value || "").trim();
+  const category = (catEl && catEl.value || "Estrenos 2026").trim() || "Estrenos 2026";
+  const cover = (coverEl && coverEl.value || "").trim();
+  if(!title){ showToast("Escribe el título del estreno.","warn"); return; }
+  if(!url.startsWith("http")){ showToast("Pega una URL directa válida (http/https).","warn"); return; }
+  if(btn){ btn.disabled = true; btn.textContent = "Validando video..."; }
+  try{
+    const {data} = await api("/panel/api/admin/vod_direct_add", {
+      method: "POST",
+      body: JSON.stringify({title, url, category, cover, type: "movie"})
+    });
+    if(!data || !data.ok){
+      showToast((data && data.error) || "No se pudo publicar el estreno.","err");
+      return;
+    }
+    showToast(data.message || "Estreno publicado correctamente.","ok");
+    if(titleEl) titleEl.value = "";
+    if(urlEl) urlEl.value = "";
+    if(coverEl) coverEl.value = "";
+    loadSavedVodReemplazos();
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "Validar y Publicar Estreno"; }
+  }
 }
 function setVrFilter(kind, val){
   if(kind === "type") vrFilterType = val;
